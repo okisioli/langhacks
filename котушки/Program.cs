@@ -17,14 +17,16 @@ class Program
             return;
         }
 
-        var service = new TranscribeService();
-
         Console.WriteLine("Sending audio to OpenAI...");
-        string result = await service.TranscribeFile(file);
-
+        var transcriber = new TranscribeService();
+        string transcript = await transcriber.TranscribeFile(file);
         Console.WriteLine();
-        Console.WriteLine(result);
+
+        Console.WriteLine("Transcription finished; rewriting in Latin...");
+        var translator = new TranslateService();
+        var latin = await translator.RewriteInLatin(transcript);
         
-        File.WriteAllText("output.srt", result);
+        Console.WriteLine(latin);
+        File.WriteAllText("output.srt", latin);
     }
 }
