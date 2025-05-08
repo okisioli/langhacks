@@ -18,7 +18,6 @@ public class LocalMediaService
         if (!Directory.Exists(workingDirectory))
             Directory.CreateDirectory(workingDirectory);
 
-        string originalWorkDir = Directory.GetCurrentDirectory();
         Directory.SetCurrentDirectory(workingDirectory);
     }
     

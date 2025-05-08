@@ -25,13 +25,13 @@ public class TranscribeService
 
     public async Task<string> TranscribeFile(string audioFilePath)
     {
-        var result = await audioClient.TranscribeAudioAsync(audioFilePath, new AudioTranscriptionOptions()
+        var options = new AudioTranscriptionOptions()
         {
             Prompt = DefaultPrompt,
             ResponseFormat = AudioTranscriptionFormat.Srt,
-        });
-
-        Console.WriteLine($"Detected language: {result.Value.Language}");
+        };
+        
+        var result = await audioClient.TranscribeAudioAsync(audioFilePath, options);
         return result.Value.Text;
     }
 }

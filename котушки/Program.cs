@@ -19,15 +19,16 @@ class Program
         string videoFile = await mediaService.DownloadVideo(url);
         string audioFile = await mediaService.ExtractAudio(videoFile);
 
+        Console.WriteLine();
         Console.WriteLine("Sending audio to OpenAI...");
         var transcriber = new TranscribeService();
         string transcript = await transcriber.TranscribeFile(audioFile);
-        Console.WriteLine();
 
         Console.WriteLine("Transcription finished; rewriting in Latin...");
         var translator = new TranslateService();
         var latin = await translator.RewriteInLatin(transcript);
 
         await mediaService.SaveSubtitles(videoFile, "ua", latin);
+        mediaService.Finalize(videoFile);
     }
 }
