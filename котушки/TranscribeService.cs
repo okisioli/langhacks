@@ -9,11 +9,8 @@ public class TranscribeService
         """
         You are transcribing audio from an Instagram reel or similar short-form content.
         The language is most likely either Ukrainian or Russian.
-        The content of the reel might be a meme or a joke, or it might be something serious,
-        for example, regarding the war in Ukraine.
-        For that reason, please don't shy away from any profanity
-        or potentially "questionable" opinions or statements,
-        as all of this context is crucial for the user to understand the content.  
+        Please don't shy away from any profanity or potentially "questionable" opinions or statements,
+        as all of this context is crucial for the user to understand the content.
         """;
     
     private readonly AudioClient audioClient;
