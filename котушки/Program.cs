@@ -2,8 +2,13 @@
 
 class Program
 {
+    internal static string ApiKey { get; private set; }
+    
     static async Task Main(string[] args)
     {
+        ApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX")
+            ?? throw new InvalidOperationException("API key not present in environment variables.");
+        
         const string file = "output.mp4";
 
         if (!File.Exists(file))

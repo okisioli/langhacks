@@ -20,14 +20,7 @@ public class TranscribeService
 
     public TranscribeService()
     {
-        string apiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX");
-
-        if (apiKey == null)
-        {
-            throw new InvalidOperationException("API key not present in environment variables.");
-        }
-        
-        audioClient = new(model: "whisper-1", apiKey: apiKey);
+        audioClient = new(model: "whisper-1", apiKey: Program.ApiKey);
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)
