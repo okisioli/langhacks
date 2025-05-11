@@ -1,4 +1,6 @@
-﻿namespace котушки;
+﻿using котушки.Services;
+
+namespace котушки;
 
 class Program
 {

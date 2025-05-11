@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace котушки;
+namespace котушки.Services;
 
 public class LocalMediaService
 {
