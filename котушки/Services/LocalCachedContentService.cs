@@ -5,22 +5,25 @@ namespace котушки.Services;
 
 public class LocalCachedContentService : ICachedContentService
 {
-    private readonly LocalMediaService mediaService;
-    private readonly TranscribeService transcribeService;
-
     // Cached resources needed by user's browser - video and subtitle files
     private readonly string publicFolderPath;
     
     // Cached resources not needed in the browser - audio and transcripts
     private readonly string privateCachePath;
+    
+    private readonly LocalMediaService mediaService;
+    private readonly TranscribeService transcribeService;
+    private readonly TranslateService translateService;
 
     public LocalCachedContentService(
         LocalMediaService mediaService,
         TranscribeService transcribeService,
+        TranslateService translateService,
         string publicFolderPath)
     {
         this.mediaService = mediaService;
         this.transcribeService = transcribeService;
+        this.translateService = translateService;
 
         this.publicFolderPath = publicFolderPath;
         this.privateCachePath = Path.Combine(AppContext.BaseDirectory, "cache");
@@ -78,8 +81,17 @@ public class LocalCachedContentService : ICachedContentService
         string GetPath() => Path.Combine(privateCachePath, $"{mediaId.Id}.srt");
     }
 
-    public Task<string> GetTranslationUrl(MediaId mediaId, string language)
+    public async Task<string> GetTranslationUrl(MediaId mediaId, string language)
     {
-        var transcript = await GetTranscriptUrl();
+        if (!File.Exists(GetPath()))
+        {
+            string transcript = await File.ReadAllTextAsync(await GetTranscriptUrl(mediaId));
+            string translation = await translateService.Translate(transcript, language);
+            await File.WriteAllTextAsync(GetPath(), translation);
+        }
+        
+        return GetPath();
+        
+        string GetPath() => Path.Combine(privateCachePath, $"{mediaId.Id}.{language}.srt");
     }
 }
