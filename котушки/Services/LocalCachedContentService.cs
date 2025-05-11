@@ -5,14 +5,27 @@ namespace котушки.Services;
 public class LocalCachedContentService : ICachedContentService
 {
     private readonly LocalMediaService mediaService;
-    private readonly string cacheFolderPath;
+    
+    // Cached resources needed by user's browser - video and subtitle files
+    private readonly string publicFolderPath;
+    
+    // Cached resources not needed in the browser - audio and transcripts
+    private readonly string privateCachePath;
 
     public LocalCachedContentService(
         LocalMediaService mediaService,
-        string cacheFolderPath)
+        string publicFolderPath)
     {
         this.mediaService = mediaService;
-        this.cacheFolderPath = cacheFolderPath;
+        
+        this.publicFolderPath = publicFolderPath;
+        this.privateCachePath = Path.Combine(AppContext.BaseDirectory, "cache");
+
+        if (!Directory.Exists(publicFolderPath))
+            Directory.CreateDirectory(publicFolderPath);
+        
+        if (!Directory.Exists(privateCachePath))
+            Directory.CreateDirectory(privateCachePath);
     }
 
     public async Task CheckIfMediaCached(MediaId mediaId)
@@ -40,12 +53,12 @@ public class LocalCachedContentService : ICachedContentService
     
     public string GetVideoUrl(MediaId mediaId)
     {
-        return Path.Combine(cacheFolderPath, $"{mediaId.Id}.mp4");
+        return Path.Combine(publicFolderPath, $"{mediaId.Id}.mp4");
     }
 
     public string GetAudioUrl(MediaId mediaId)
     {
-        return Path.Combine(cacheFolderPath, $"{mediaId.Id}_audio.mp4");
+        return Path.Combine(privateCachePath, $"{mediaId.Id}_audio.mp4");
     }
 
     public Task<string> GetTranscriptUrl(MediaId mediaId)
