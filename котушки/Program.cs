@@ -35,12 +35,14 @@ class Program
                 string detectedLanguage = await translator.DetectLanguage(transcript);
                 Console.WriteLine($"Detected language is: {detectedLanguage}");
                 await mediaService.SaveSubtitles(videoFile, detectedLanguage, transcript);
+                Console.WriteLine("Original subtitles saved.");
                 
                 var rewriteService = new LatinRewriteService();
                 if (rewriteService.CanRewrite(detectedLanguage))
                 {
                     string rewritten = await rewriteService.RewriteInLatin(transcript, detectedLanguage);
-                    await mediaService.SaveSubtitles(videoFile, PrimarySubtitlesSuffix, rewritten);   
+                    await mediaService.SaveSubtitles(videoFile, PrimarySubtitlesSuffix, rewritten);
+                    Console.WriteLine("Original subtitles in Latin saved.");
                 }
             }),
             Task.Run(async () =>
@@ -48,14 +50,14 @@ class Program
                 Console.WriteLine("Starting English translation...");
                 string english = await translator.Translate(transcript, "English");
                 await mediaService.SaveSubtitles(videoFile, "en", english);
-                Console.WriteLine("English translation done.");
+                Console.WriteLine("English subtitles saved.");
             }),
             Task.Run(async () =>
             {
                 Console.WriteLine("Starting Czech translation...");
                 string english = await translator.Translate(transcript, "Czech");
                 await mediaService.SaveSubtitles(videoFile, "cz", english);
-                Console.WriteLine("Czech translation done.");
+                Console.WriteLine("Czech subtitles saved.");
             })
         );
         

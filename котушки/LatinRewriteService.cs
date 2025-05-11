@@ -1,10 +1,12 @@
-﻿namespace котушки;
+﻿using Cyrillic.Convert;
+
+namespace котушки;
 
 public class LatinRewriteService
 {
     public bool CanRewrite(string detectedLanguage)
     {
-        return (detectedLanguage) switch
+        return detectedLanguage switch
         {
             "uk" => true,
             "ru" => true,
@@ -14,6 +16,14 @@ public class LatinRewriteService
     
     public async Task<string> RewriteInLatin(string text, string detectedLanguage)
     {
-        return text;
+        var conversion = new Conversion();
+        await Task.CompletedTask;
+        
+        return detectedLanguage switch
+        {
+            "uk" => conversion.UkrainianCyrillicToLatin(text),
+            "ru" => conversion.RussianCyrillicToLatin(text),
+            _ => throw new ArgumentException($"Language not supported or not in Cyrillic: {detectedLanguage}")
+        };
     }
 }
