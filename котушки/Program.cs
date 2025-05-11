@@ -3,6 +3,7 @@
 class Program
 {
     private static string OutputPath = "C:\\Users\\olive\\Reels"; 
+    private static string PrimarySubtitlesSuffix = "00";
     
     internal static string ApiKey { get; private set; }
     
@@ -33,8 +34,14 @@ class Program
                 Console.WriteLine("Starting language detection...");
                 string detectedLanguage = await translator.DetectLanguage(transcript);
                 Console.WriteLine($"Detected language is: {detectedLanguage}");
-                string rewritten = await translator.RewriteInLatin(transcript, detectedLanguage);
-                await mediaService.SaveSubtitles(videoFile, detectedLanguage, rewritten);
+                await mediaService.SaveSubtitles(videoFile, detectedLanguage, transcript);
+                
+                var rewriteService = new LatinRewriteService();
+                if (rewriteService.CanRewrite(detectedLanguage))
+                {
+                    string rewritten = await rewriteService.RewriteInLatin(transcript, detectedLanguage);
+                    await mediaService.SaveSubtitles(videoFile, PrimarySubtitlesSuffix, rewritten);   
+                }
             }),
             Task.Run(async () =>
             {
