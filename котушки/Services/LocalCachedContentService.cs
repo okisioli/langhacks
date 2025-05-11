@@ -1,11 +1,13 @@
 ﻿using котушки.Services.Interfaces;
+using котушки.Services.OpenAI;
 
 namespace котушки.Services;
 
 public class LocalCachedContentService : ICachedContentService
 {
     private readonly LocalMediaService mediaService;
-    
+    private readonly TranscribeService transcribeService;
+
     // Cached resources needed by user's browser - video and subtitle files
     private readonly string publicFolderPath;
     
@@ -14,10 +16,12 @@ public class LocalCachedContentService : ICachedContentService
 
     public LocalCachedContentService(
         LocalMediaService mediaService,
+        TranscribeService transcribeService,
         string publicFolderPath)
     {
         this.mediaService = mediaService;
-        
+        this.transcribeService = transcribeService;
+
         this.publicFolderPath = publicFolderPath;
         this.privateCachePath = Path.Combine(AppContext.BaseDirectory, "cache");
 
@@ -61,13 +65,21 @@ public class LocalCachedContentService : ICachedContentService
         return Path.Combine(privateCachePath, $"{mediaId.Id}_audio.mp4");
     }
 
-    public Task<string> GetTranscriptUrl(MediaId mediaId)
+    public async Task<string> GetTranscriptUrl(MediaId mediaId)
     {
-        throw new NotImplementedException();
+        if (!File.Exists(GetPath()))
+        {
+            string transcript = await transcribeService.TranscribeFile(GetAudioUrl(mediaId));
+            await File.WriteAllTextAsync(GetPath(), transcript);
+        }
+        
+        return GetPath();
+        
+        string GetPath() => Path.Combine(privateCachePath, $"{mediaId.Id}.srt");
     }
 
     public Task<string> GetTranslationUrl(MediaId mediaId, string language)
     {
-        throw new NotImplementedException();
+        var transcript = await GetTranscriptUrl();
     }
 }
