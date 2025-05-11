@@ -5,6 +5,7 @@ namespace котушки.Services;
 public class LocalMediaService
 {
     private readonly string outputDirectory;
+    private readonly string workingDirectory;
     
     public LocalMediaService(string outputDirectory)
     {
@@ -13,12 +14,10 @@ public class LocalMediaService
         if (!Directory.Exists(outputDirectory))
             Directory.CreateDirectory(outputDirectory);
         
-        string workingDirectory = Path.Combine(Path.GetTempPath(), "Kotushky");
+        workingDirectory = Path.Combine(Path.GetTempPath(), "Kotushky");
         
         if (!Directory.Exists(workingDirectory))
             Directory.CreateDirectory(workingDirectory);
-
-        Directory.SetCurrentDirectory(workingDirectory);
     }
     
     public async Task<string> DownloadVideo(string url)
@@ -75,7 +74,7 @@ public class LocalMediaService
                 RedirectStandardError = true,
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                WorkingDirectory = Directory.GetCurrentDirectory(),
+                WorkingDirectory = workingDirectory,
             }
         };
 
