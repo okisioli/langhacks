@@ -1,7 +1,6 @@
-﻿using System.Diagnostics;
-using OpenAI.Audio;
+﻿using OpenAI.Audio;
 
-namespace котушки;
+namespace котушки.Services.OpenAI;
 
 public class TranscribeService
 {

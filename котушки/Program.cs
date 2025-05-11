@@ -1,4 +1,5 @@
 ﻿using котушки.Services;
+using котушки.Services.OpenAI;
 
 namespace котушки;
 

@@ -1,4 +1,4 @@
-﻿namespace котушки.Services;
+﻿namespace котушки.Services.Interfaces;
 
 public interface IMediaIdService
 {

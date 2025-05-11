@@ -1,7 +1,6 @@
-﻿using System.Runtime.CompilerServices;
-using OpenAI.Chat;
+﻿using OpenAI.Chat;
 
-namespace котушки;
+namespace котушки.Services.OpenAI;
 
 public class TranslateService
 {

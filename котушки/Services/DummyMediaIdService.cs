@@ -1,4 +1,6 @@
-﻿namespace котушки.Services;
+﻿using котушки.Services.Interfaces;
+
+namespace котушки.Services;
 
 public class DummyMediaIdService : IMediaIdService
 {
