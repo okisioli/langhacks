@@ -55,8 +55,11 @@ public class LocalMediaService
 
     public void Finalize(string fileName)
     {
-        File.Move(fileName, Path.Combine(outputDirectory, fileName));
-        File.Delete(fileName);
+        string destination = Path.Combine(outputDirectory, fileName);
+        if (File.Exists(destination))
+            File.Delete(destination);
+        
+        File.Move(fileName, destination);
         File.Delete($"{NoExt(fileName)}_audio.mp4");
     }
 
