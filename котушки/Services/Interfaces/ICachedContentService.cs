@@ -2,11 +2,13 @@
 
 public interface ICachedContentService
 {
-    Task<string> GetVideoUrl(MediaId mediaId);
+    Task CheckIfMediaCached(MediaId mediaId);
+    
+    string GetVideoUrl(MediaId mediaId);
 
-    Task<string> GetAudioUrl(MediaId mediaId);
+    string GetAudioUrl(MediaId mediaId);
 
     Task<string> GetTranscriptUrl(MediaId mediaId);
 
-    Task<string> GetTranslationUrl(MediaId mediaId);
+    Task<string> GetTranslationUrl(MediaId mediaId, string language);
 }

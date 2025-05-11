@@ -6,6 +6,6 @@ public class DummyMediaIdService : IMediaIdService
 {
     public MediaId GetMediaId(string contentUrl)
     {
-        return new MediaId(Guid.NewGuid().ToString());
+        return new MediaId(Guid.NewGuid().ToString(), contentUrl);
     }
 }
