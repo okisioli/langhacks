@@ -24,11 +24,35 @@ class Program
         var transcriber = new TranscribeService();
         string transcript = await transcriber.TranscribeFile(audioFile);
 
-        Console.WriteLine("Transcription finished; rewriting in Latin...");
         var translator = new TranslateService();
-        var latin = await translator.RewriteInLatin(transcript);
 
-        await mediaService.SaveSubtitles(videoFile, "ua", latin);
+        await Task.WhenAll
+        (
+            Task.Run(async () =>
+            {
+                Console.WriteLine("Starting language detection...");
+                string detectedLanguage = await translator.DetectLanguage(transcript);
+                Console.WriteLine($"Detected language is: {detectedLanguage}");
+                string rewritten = await translator.RewriteInLatin(transcript, detectedLanguage);
+                await mediaService.SaveSubtitles(videoFile, detectedLanguage, rewritten);
+            }),
+            Task.Run(async () =>
+            {
+                Console.WriteLine("Starting English translation...");
+                string english = await translator.Translate(transcript, "English");
+                await mediaService.SaveSubtitles(videoFile, "en", english);
+                Console.WriteLine("English translation done.");
+            }),
+            Task.Run(async () =>
+            {
+                Console.WriteLine("Starting Czech translation...");
+                string english = await translator.Translate(transcript, "Czech");
+                await mediaService.SaveSubtitles(videoFile, "cz", english);
+                Console.WriteLine("Czech translation done.");
+            })
+        );
+        
         mediaService.Finalize(videoFile);
+        Console.WriteLine("Video saved.");
     }
 }
