@@ -22,15 +22,11 @@ public class LocalMediaService
     
     public async Task<string> DownloadVideo(string url)
     {
-        await RunProcess("yt-dlp", url);
-
-        string newestFileName = Directory.EnumerateFiles(Directory.GetCurrentDirectory())
-            .Select(filePath => new FileInfo(filePath))
-            .OrderBy(fileInfo => fileInfo.CreationTime)
-            .Last()
-            .Name;
-
-        return newestFileName;
+        string filename = DateTime.Now.ToShortDateString() + "_" + DateTime.Now.ToShortTimeString() + ".mp4";
+        
+        await RunProcess($"yt-dlp -o {filename}", url);
+        
+        return filename;
     }
 
     public async Task<string> ExtractAudio(string fileName)
