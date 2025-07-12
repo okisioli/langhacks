@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton<HttpClient>();
 
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
@@ -32,13 +33,6 @@ app.Run();
 async Task<IResult> OnUpdateReceived([FromBody] Update update)
 {
     Console.WriteLine($"Update type: {update.Type}");
-
-    if (update.Message != null)
-    {
-        Console.WriteLine($"From: {update.Message.From?.Username}");
-        Console.WriteLine($"Text: {update.Message.Text}");
-    }
-
     await telegramService.ProcessUpdate(update);
     return Results.Ok();
 }
