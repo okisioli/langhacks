@@ -13,12 +13,12 @@ public class LocalCachedContentService : ICachedContentService
     
     private readonly LocalMediaService mediaService;
     private readonly TranscribeService transcribeService;
-    private readonly TranslateService translateService;
+    private readonly TranslateServiceBase translateService;
 
     public LocalCachedContentService(
         LocalMediaService mediaService,
         TranscribeService transcribeService,
-        TranslateService translateService,
+        TranslateServiceBase translateService,
         string publicFolderPath)
     {
         this.mediaService = mediaService;

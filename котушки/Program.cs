@@ -28,7 +28,7 @@ class Program
         var transcriber = new TranscribeService(DefaultPrompt);
         string transcript = await transcriber.TranscribeFile(audioFile);
 
-        var translator = new TranslateService();
+        var translator = new ReelTranslateService();
 
         await Task.WhenAll
         (

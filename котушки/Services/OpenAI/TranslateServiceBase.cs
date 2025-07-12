@@ -2,7 +2,7 @@
 
 namespace котушки.Services.OpenAI;
 
-public class TranslateService
+public abstract class TranslateServiceBase
 {
     private const string SystemPromptLatin =
         """
@@ -12,11 +12,7 @@ public class TranslateService
         so people unfamiliar with Cyrillic characters can read them. Make sure to keep the timestamps intact.
         """;
 
-    private string SystemPromptTranslate(string targetLanguage) =>
-        $"""
-         You are given an audio transcription that is most likely either in Ukrainian or Russian.
-         Please translate it to {targetLanguage} while keeping the timestamps intact.
-         """;
+    protected abstract string GetSystemPrompt(string targetLanguage);
 
     private string SystemPromptDetectLanguage =
         """
@@ -26,7 +22,7 @@ public class TranslateService
     
     private readonly ChatClient client;
 
-    public TranslateService()
+    public TranslateServiceBase()
     {
         client = new(model: "gpt-4o", Program.ApiKey);
     }
@@ -42,11 +38,13 @@ public class TranslateService
         return completion.Content.Last().Text;
     }
     
-    public async Task<string> Translate(string text, string language)
+    public async Task<string> Translate(string text, string targetLanguage)
     {
+        string systemPrompt = GetSystemPrompt(targetLanguage);
+
         ChatCompletion completion = await client.CompleteChatAsync(
         [
-            new SystemChatMessage(SystemPromptTranslate(language)),
+            new SystemChatMessage(systemPrompt),
             new UserChatMessage(text),
         ]);
 
