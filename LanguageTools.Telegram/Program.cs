@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Mvc;
+using Telegram.Bot.Types;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -35,6 +38,19 @@ app.MapGet("/weatherforecast", () =>
     })
     .WithName("GetWeatherForecast")
     .WithOpenApi();
+
+app.MapPost("/api/telegram/webhook", async ([FromBody] Update update) =>
+{
+    Console.WriteLine($"Update type: {update.Type}");
+
+    if (update.Message != null)
+    {
+        Console.WriteLine($"From: {update.Message.From?.Username}");
+        Console.WriteLine($"Text: {update.Message.Text}");
+    }
+
+    return Results.Ok();
+});
 
 app.Run();
 
