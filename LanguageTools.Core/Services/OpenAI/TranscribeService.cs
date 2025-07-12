@@ -1,16 +1,16 @@
 ﻿using OpenAI.Audio;
 
-namespace котушки.Services.OpenAI;
+namespace LanguageTools.Core.Services.OpenAI;
 
 public class TranscribeService
 {
     private readonly string systemPrompt;
     private readonly AudioClient audioClient;
 
-    public TranscribeService(string systemPrompt)
+    public TranscribeService(string apiKey, string systemPrompt)
     {
         this.systemPrompt = systemPrompt;
-        audioClient = new(model: "whisper-1", apiKey: Program.ApiKey);
+        audioClient = new(model: "whisper-1", apiKey);
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)

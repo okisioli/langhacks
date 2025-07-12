@@ -1,5 +1,5 @@
-﻿using котушки.Services;
-using котушки.Services.OpenAI;
+﻿using LanguageTools.Core.Services.OpenAI;
+using котушки.Services;
 
 namespace котушки;
 
@@ -25,10 +25,10 @@ class Program
 
         Console.WriteLine();
         Console.WriteLine("Sending audio to OpenAI...");
-        var transcriber = new TranscribeService(DefaultPrompt);
+        var transcriber = new TranscribeService(ApiKey, DefaultPrompt);
         string transcript = await transcriber.TranscribeFile(audioFile);
 
-        var translator = new ReelTranslateService();
+        var translator = new ReelTranslateService(ApiKey);
 
         await Task.WhenAll
         (

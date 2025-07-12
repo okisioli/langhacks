@@ -1,9 +1,13 @@
-﻿using котушки.Services.OpenAI;
+﻿using LanguageTools.Core.Services.OpenAI;
 
 namespace котушки.Services;
 
 public class ReelTranslateService : TranslateServiceBase
 {
+    public ReelTranslateService(string apiKey) : base(apiKey)
+    {
+    }
+
     protected override string GetSystemPrompt(string targetLanguage)
     {
         return $"""

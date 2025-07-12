@@ -1,5 +1,5 @@
-﻿using котушки.Services.Interfaces;
-using котушки.Services.OpenAI;
+﻿using LanguageTools.Core.Services.OpenAI;
+using котушки.Services.Interfaces;
 
 namespace котушки.Services;
 

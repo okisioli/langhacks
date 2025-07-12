@@ -1,6 +1,6 @@
 ﻿using OpenAI.Chat;
 
-namespace котушки.Services.OpenAI;
+namespace LanguageTools.Core.Services.OpenAI;
 
 public abstract class TranslateServiceBase
 {
@@ -22,9 +22,9 @@ public abstract class TranslateServiceBase
     
     private readonly ChatClient client;
 
-    public TranslateServiceBase()
+    public TranslateServiceBase(string apiKey)
     {
-        client = new(model: "gpt-4o", Program.ApiKey);
+        client = new(model: "gpt-4o", apiKey);
     }
     
     public async Task<string> DetectLanguage(string text)
