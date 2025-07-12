@@ -1,0 +1,6 @@
+@LanguageTools.Telegram_HostAddress = http://localhost:5262
+
+GET {{LanguageTools.Telegram_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
