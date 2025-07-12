@@ -13,19 +13,19 @@ public class LocalCachedContentService : ICachedContentService
     private readonly string privateCachePath;
 
     private readonly MediaService mediaService;
-    private readonly LocalMediaService localMediaService;
+    private readonly ReelDownloadService reelDownloadService;
     private readonly TranscribeService transcribeService;
     private readonly TranslateServiceBase translateService;
 
     public LocalCachedContentService(
         MediaService mediaService,
-        LocalMediaService localMediaService,
+        ReelDownloadService reelDownloadService,
         TranscribeService transcribeService,
         TranslateServiceBase translateService,
         string publicFolderPath)
     {
         this.mediaService = mediaService;
-        this.localMediaService = localMediaService;
+        this.reelDownloadService = reelDownloadService;
         this.transcribeService = transcribeService;
         this.translateService = translateService;
 
@@ -46,7 +46,7 @@ public class LocalCachedContentService : ICachedContentService
         
         if (!File.Exists(cachedVideoPath))
         {
-            string downloadedVideoPath = await localMediaService.DownloadVideo(mediaId.Url);
+            string downloadedVideoPath = await reelDownloadService.DownloadVideo(mediaId.Url);
 
             if (File.Exists(cachedAudioPath))
             {

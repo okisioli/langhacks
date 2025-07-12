@@ -3,12 +3,12 @@ using LanguageTools.Core.Services;
 
 namespace котушки.Services;
 
-public class LocalMediaService
+public class ReelDownloadService
 {
     private readonly string outputDirectory;
     private readonly string workingDirectory;
     
-    public LocalMediaService(string outputDirectory)
+    public ReelDownloadService(string outputDirectory)
     {
         this.outputDirectory = outputDirectory;
         

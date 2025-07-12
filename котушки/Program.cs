@@ -20,7 +20,7 @@ class Program
         string url = Console.ReadLine();
 
         var mediaService = new MediaService();
-        var localMediaService = new LocalMediaService(OutputPath);
+        var localMediaService = new ReelDownloadService(OutputPath);
 
         string videoFile = await localMediaService.DownloadVideo(url);
         string audioFile = await mediaService.ExtractAudio(videoFile);
