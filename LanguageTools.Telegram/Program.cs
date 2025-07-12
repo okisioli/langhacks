@@ -4,6 +4,11 @@ using LanguageTools.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Telegram.Bot.Types;
 
+string workingDirectory = Path.Combine(AppContext.BaseDirectory, "temp");
+if (!Directory.Exists(workingDirectory))
+    Directory.CreateDirectory(workingDirectory);
+Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

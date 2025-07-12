@@ -70,8 +70,12 @@ public class TelegramService
     private async Task<string> ProcessVoiceMessage(Voice voice)
     {
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
+
         string transcript = await transcribeService.TranscribeFile(tempFilePath);
         string translation = await translateService.Translate(transcript, "English"); // TODO language
+        
+        File.Delete(tempFilePath);
+        
         return translation;
     }
     
@@ -79,8 +83,13 @@ public class TelegramService
     {
         string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await mediaService.ExtractAudio(tempFilePath);
+        
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, "English"); // TODO language
+        
+        File.Delete(tempFilePath);
+        File.Delete(tempAudioPath);
+        
         return translation;
     }
 
