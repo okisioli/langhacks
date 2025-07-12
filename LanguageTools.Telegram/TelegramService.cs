@@ -1,4 +1,5 @@
 ﻿using LanguageTools.Core.Services.OpenAI;
+using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -7,19 +8,22 @@ namespace LanguageTools.Telegram;
 public class TelegramService
 {
     private readonly string botToken;
+    private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
     private readonly HttpClient httpClient;
 
     public TelegramService(
+        MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         TranscribeService transcribeService,
         HttpClient httpClient)
     {
+        this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.httpClient = httpClient;
-        botToken = Environment.GetEnvironmentVariable("DEV_APIKEY_TELEGRAM_TRANSLATORBOT")
+        botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
             ?? throw new Exception("Bot token environment variable not set");
     }
     
@@ -37,13 +41,12 @@ public class TelegramService
         
         if (msg.Type == MessageType.Voice)
         {
-            string text = await TranscribeAudio();
+            string text = await ProcessVoiceMessage(msg.Voice);
             reply = await TranslateText(text);
         }
         else if (msg.Type == MessageType.VideoNote)
         {
-            string audioFilePath = await ExtractAudio();
-            string text = await TranscribeAudio();
+            string text = await ProcessVideoNote(msg.VideoNote);
             reply = await TranslateText(text);
         }
         else if (msg.Type == MessageType.Text)
@@ -60,16 +63,20 @@ public class TelegramService
         return await translateService.Translate(sourceText, "en");
     }
 
-    private async Task<string> ExtractAudio()
+    private async Task<string> ProcessVoiceMessage(Voice voice)
     {
-        //throw new NotImplementedException();
-        return await Task.FromResult("");
+        string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
+        // string transcript = await transcribeService.TranscribeFile(tempFilePath);
+        // string translation = await translateService.Translate(transcript);
+        return "Check your console :)";
     }
-
-    private async Task<string> TranscribeAudio()
+    
+    private async Task<string> ProcessVideoNote(VideoNote videoNote)
     {
-        //throw new NotImplementedException();
-        return await Task.FromResult("");
+        await mediaDownloadService.DownloadVideo(videoNote);
+        // TODO demux
+        
+        return "Check your console :)";
     }
 
     private async Task SendMessage(string chatId, string message)

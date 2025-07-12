@@ -16,6 +16,7 @@ string openAiApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SAND
 
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
+builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
 builder.Services.AddSingleton(new TranslateService(openAiApiKey));
 
