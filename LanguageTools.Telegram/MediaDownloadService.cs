@@ -18,30 +18,31 @@ public class MediaDownloadService
     public async Task<string> DownloadAudio(Voice voiceMessage)
     {
         string filePath = await GetTelegramFilePath(voiceMessage.FileId);
-        await DownloadFile(filePath);
-        return ""; // TODO
+        return await DownloadFile(filePath);
     }
 
     public async Task<string> DownloadVideo(VideoNote videoNote)
     {
         string filePath = await GetTelegramFilePath(videoNote.FileId);
-        await DownloadFile(filePath);
-        return ""; // TODO
+        return await DownloadFile(filePath);
     }
 
     private async Task<string> DownloadFile(string telegramPath)
     {
-        if (!string.IsNullOrEmpty(telegramPath))
-        {
-            // Step 2: Download the file
-            var fileUrl = $"https://api.telegram.org/file/bot{botToken}/{telegramPath}";
-            Console.WriteLine($"Media URL: {fileUrl}");
-            var fileStream = await httpClient.GetStreamAsync(fileUrl);
+        if (string.IsNullOrEmpty(telegramPath))
+            throw new ArgumentNullException(nameof(telegramPath));
+        
+        string fileUrl = $"https://api.telegram.org/file/bot{botToken}/{telegramPath}";
+        Console.WriteLine($"Media URL: {fileUrl}");
 
-            // Now you can send voiceStream to OpenAI or save it locally
-            // TODO
-        }
-        return ""; // TODO
+        string ext = Path.GetExtension(telegramPath);
+        string tempFileName = $"{DateTime.Now.Ticks}{ext}";
+        
+        var httpStream = await httpClient.GetStreamAsync(fileUrl);
+        await using var fileStream = File.Create(tempFileName);
+        await httpStream.CopyToAsync(fileStream);
+
+        return tempFileName;
     }
 
     private async Task<string> GetTelegramFilePath(string fileId)
