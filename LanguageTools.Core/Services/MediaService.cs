@@ -26,27 +26,11 @@ public class MediaService : IMediaService
         // FFmpeg command to extract audio without reencoding
         // -vn: disable video
         // -acodec copy: copy audio codec without reencoding
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = "ffmpeg",
-            Arguments = $"-i \"{fileName}\" -vn -acodec copy \"{outputPath}\"",
-            RedirectStandardError = true,
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-
-        using var process = new Process { StartInfo = startInfo };
-        process.Start();
-        await process.WaitForExitAsync();
-
-        if (process.ExitCode != 0)
-        {
-            string error = await process.StandardError.ReadToEndAsync();
-            throw new InvalidOperationException($"FFmpeg failed to extract audio. Error: {error}");
-        }
+        string arguments = $"-i \"{fileName}\" -vn -acodec copy \"{outputPath}\"";
+        await ProcessHelper.Run("ffmpeg", arguments);
 
         if (!File.Exists(outputPath))
             throw new InvalidOperationException("Audio extraction completed but output file was not created");
+
     }
 }

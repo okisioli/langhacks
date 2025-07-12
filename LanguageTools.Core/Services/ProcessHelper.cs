@@ -4,9 +4,17 @@ using LanguageTools.Core.Services.Interfaces;
 
 namespace LanguageTools.Core.Services;
 
-public class ProcessHelperService : IProcessHelperService
+public static class ProcessHelper
 {
-    public async Task Run(string fileName, string arguments, string? workingDirectory = null)
+    /// <summary>
+    /// Runs a process with the specified executable name and arguments
+    /// </summary>
+    /// <param name="fileName">The name of the executable to run</param>
+    /// <param name="arguments">The command line arguments</param>
+    /// <param name="workingDirectory">Optional working directory for the process</param>
+    /// <returns>True if the process completed successfully (exit code 0), false otherwise</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the process exits with a non-zero code</exception>
+    public static async Task Run(string fileName, string arguments, string? workingDirectory = null)
     {
         using var process = new Process
         {
