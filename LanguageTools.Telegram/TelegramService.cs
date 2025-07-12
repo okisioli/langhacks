@@ -1,4 +1,5 @@
-﻿using LanguageTools.Core.Services.OpenAI;
+﻿using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -8,17 +9,20 @@ namespace LanguageTools.Telegram;
 public class TelegramService
 {
     private readonly string botToken;
+    private readonly MediaService mediaService;
     private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
     private readonly HttpClient httpClient;
 
     public TelegramService(
+        MediaService mediaService,
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         TranscribeService transcribeService,
         HttpClient httpClient)
     {
+        this.mediaService = mediaService;
         this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
@@ -73,10 +77,11 @@ public class TelegramService
     
     private async Task<string> ProcessVideoNote(VideoNote videoNote)
     {
-        await mediaDownloadService.DownloadVideo(videoNote);
-        // TODO demux
-        
-        return "Check your console :)";
+        string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
+        string tempAudioPath = await mediaService.ExtractAudio(tempFilePath);
+        string transcript = await transcribeService.TranscribeFile(tempAudioPath);
+        string translation = await translateService.Translate(transcript, "English"); // TODO language
+        return translation;
     }
 
     private async Task SendMessage(string chatId, string message)
