@@ -4,26 +4,20 @@ namespace котушки.Services.OpenAI;
 
 public class TranscribeService
 {
-    private const string DefaultPrompt =
-        """
-        You are transcribing audio from an Instagram reel or similar short-form content.
-        The language is most likely either Ukrainian or Russian.
-        Please don't shy away from any profanity or potentially "questionable" opinions or statements,
-        as all of this context is crucial for the user to understand the content.
-        """;
-    
+    private readonly string systemPrompt;
     private readonly AudioClient audioClient;
 
-    public TranscribeService()
+    public TranscribeService(string systemPrompt)
     {
+        this.systemPrompt = systemPrompt;
         audioClient = new(model: "whisper-1", apiKey: Program.ApiKey);
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)
     {
-        var options = new AudioTranscriptionOptions()
+        var options = new AudioTranscriptionOptions
         {
-            Prompt = DefaultPrompt,
+            Prompt = systemPrompt,
             ResponseFormat = AudioTranscriptionFormat.Srt,
         };
         
