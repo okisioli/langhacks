@@ -1,4 +1,5 @@
-﻿using LanguageTools.Core.Services.OpenAI;
+﻿using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.OpenAI;
 using котушки.Services.Interfaces;
 
 namespace котушки.Services;
@@ -10,18 +11,21 @@ public class LocalCachedContentService : ICachedContentService
     
     // Cached resources not needed in the browser - audio and transcripts
     private readonly string privateCachePath;
-    
-    private readonly LocalMediaService mediaService;
+
+    private readonly MediaService mediaService;
+    private readonly LocalMediaService localMediaService;
     private readonly TranscribeService transcribeService;
     private readonly TranslateServiceBase translateService;
 
     public LocalCachedContentService(
-        LocalMediaService mediaService,
+        MediaService mediaService,
+        LocalMediaService localMediaService,
         TranscribeService transcribeService,
         TranslateServiceBase translateService,
         string publicFolderPath)
     {
         this.mediaService = mediaService;
+        this.localMediaService = localMediaService;
         this.transcribeService = transcribeService;
         this.translateService = translateService;
 
@@ -42,7 +46,7 @@ public class LocalCachedContentService : ICachedContentService
         
         if (!File.Exists(cachedVideoPath))
         {
-            string downloadedVideoPath = await mediaService.DownloadVideo(mediaId.Url);
+            string downloadedVideoPath = await localMediaService.DownloadVideo(mediaId.Url);
 
             if (File.Exists(cachedAudioPath))
             {

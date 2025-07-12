@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using LanguageTools.Core.Services;
 
 namespace котушки.Services;
 
@@ -24,22 +25,9 @@ public class LocalMediaService
     {
         string filename = DateTime.Now.ToShortDateString() + "_" + DateTime.Now.ToShortTimeString() + ".mp4";
         
-        await RunProcess($"yt-dlp -o {filename}", url);
+        await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}");
         
         return filename;
-    }
-
-    public async Task<string> ExtractAudio(string fileName)
-    {
-        string tempOutputAudio = $"{NoExt(fileName)}_audio.mp4";
-
-        if (File.Exists(tempOutputAudio))
-            File.Delete(tempOutputAudio);
-
-        string args = $"-i \"{fileName}\" -vn -acodec copy \"{tempOutputAudio}\"";
-        await RunProcess("ffmpeg", args);
-
-        return tempOutputAudio;
     }
 
     public async Task SaveSubtitles(string fileName, string language, string subtitlesContent)
@@ -56,32 +44,6 @@ public class LocalMediaService
         
         File.Move(fileName, destination);
         File.Delete($"{NoExt(fileName)}_audio.mp4");
-    }
-
-    private async Task RunProcess(string name, string args)
-    {
-        var process = new Process
-        {
-            StartInfo = new ProcessStartInfo
-            {
-                FileName = name,
-                Arguments = args,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WorkingDirectory = workingDirectory,
-            }
-        };
-
-        process.OutputDataReceived += (_, e) => { if (e.Data != null) Console.Out.WriteLine(e.Data); };
-        process.ErrorDataReceived += (_, e) => { if (e.Data != null) Console.Error.WriteLine(e.Data); };
-
-        process.Start();
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
-
-        await process.WaitForExitAsync();
     }
 
     private string NoExt(string fileName) => Path.GetFileNameWithoutExtension(fileName);

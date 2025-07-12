@@ -1,4 +1,5 @@
-﻿using LanguageTools.Core.Services.OpenAI;
+﻿using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.OpenAI;
 using котушки.Services;
 
 namespace котушки;
@@ -18,9 +19,10 @@ class Program
         Console.WriteLine("Enter the reel's URL:");
         string url = Console.ReadLine();
 
-        var mediaService = new LocalMediaService(OutputPath);
+        var mediaService = new MediaService();
+        var localMediaService = new LocalMediaService(OutputPath);
 
-        string videoFile = await mediaService.DownloadVideo(url);
+        string videoFile = await localMediaService.DownloadVideo(url);
         string audioFile = await mediaService.ExtractAudio(videoFile);
 
         Console.WriteLine();
@@ -37,14 +39,14 @@ class Program
                 Console.WriteLine("Starting language detection...");
                 string detectedLanguage = await translator.DetectLanguage(transcript);
                 Console.WriteLine($"Detected language is: {detectedLanguage}");
-                await mediaService.SaveSubtitles(videoFile, detectedLanguage, transcript);
+                await localMediaService.SaveSubtitles(videoFile, detectedLanguage, transcript);
                 Console.WriteLine("Original subtitles saved.");
                 
                 var rewriteService = new LatinRewriteService();
                 if (rewriteService.CanRewrite(detectedLanguage))
                 {
                     string rewritten = await rewriteService.RewriteInLatin(transcript, detectedLanguage);
-                    await mediaService.SaveSubtitles(videoFile, PrimarySubtitlesSuffix, rewritten);
+                    await localMediaService.SaveSubtitles(videoFile, PrimarySubtitlesSuffix, rewritten);
                     Console.WriteLine("Original subtitles in Latin saved.");
                 }
             }),
@@ -52,19 +54,19 @@ class Program
             {
                 Console.WriteLine("Starting English translation...");
                 string english = await translator.Translate(transcript, "English");
-                await mediaService.SaveSubtitles(videoFile, "en", english);
+                await localMediaService.SaveSubtitles(videoFile, "en", english);
                 Console.WriteLine("English subtitles saved.");
             }),
             Task.Run(async () =>
             {
                 Console.WriteLine("Starting Czech translation...");
                 string english = await translator.Translate(transcript, "Czech");
-                await mediaService.SaveSubtitles(videoFile, "cz", english);
+                await localMediaService.SaveSubtitles(videoFile, "cz", english);
                 Console.WriteLine("Czech subtitles saved.");
             })
         );
         
-        mediaService.Finalize(videoFile);
+        localMediaService.Finalize(videoFile);
         Console.WriteLine("Video saved.");
     }
     

@@ -18,5 +18,5 @@ public interface IMediaService
     /// <returns>
     /// Full path to the extracted audio file.
     /// </returns>
-    Task ExtractAudio(string fileName, string? outputFileName = null);
+    Task<string> ExtractAudio(string fileName, string? outputFileName = null);
 }

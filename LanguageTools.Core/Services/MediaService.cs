@@ -5,7 +5,7 @@ namespace LanguageTools.Core.Services;
 
 public class MediaService : IMediaService
 {
-    public async Task ExtractAudio(string fileName, string? outputFileName = null)
+    public async Task<string> ExtractAudio(string fileName, string? outputFileName = null)
     {
         if (string.IsNullOrEmpty(fileName))
             throw new ArgumentNullException(nameof(fileName));
@@ -22,6 +22,10 @@ public class MediaService : IMediaService
             : $"{Path.GetFileNameWithoutExtension(fileName)}_audio.mp4";
             
         string outputPath = Path.Combine(directory, finalOutputFileName);
+        
+        // FFmpeg could ask about overwriting, which would block
+        if (File.Exists(outputPath))
+            File.Delete(outputPath);
 
         // FFmpeg command to extract audio without reencoding
         // -vn: disable video
@@ -32,5 +36,6 @@ public class MediaService : IMediaService
         if (!File.Exists(outputPath))
             throw new InvalidOperationException("Audio extraction completed but output file was not created");
 
+        return outputPath;
     }
 }
