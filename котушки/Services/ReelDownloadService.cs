@@ -6,7 +6,6 @@ namespace котушки.Services;
 public class ReelDownloadService
 {
     private readonly string outputDirectory;
-    private readonly string workingDirectory;
     
     public ReelDownloadService(string outputDirectory)
     {
@@ -14,16 +13,11 @@ public class ReelDownloadService
         
         if (!Directory.Exists(outputDirectory))
             Directory.CreateDirectory(outputDirectory);
-        
-        workingDirectory = Path.Combine(Path.GetTempPath(), "Kotushky");
-        
-        if (!Directory.Exists(workingDirectory))
-            Directory.CreateDirectory(workingDirectory);
     }
     
     public async Task<string> DownloadVideo(string url)
     {
-        string filename = DateTime.Now.ToShortDateString() + "_" + DateTime.Now.ToShortTimeString() + ".mp4";
+        string filename = DateTime.Now.Ticks + ".mp4";
         
         await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}");
         
