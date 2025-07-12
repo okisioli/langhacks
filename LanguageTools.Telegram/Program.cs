@@ -25,27 +25,11 @@ app.UseHttpsRedirection();
 
 var telegramService = app.Services.GetRequiredService<TelegramService>();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 
-app.MapGet("/weatherforecast", () =>
-    {
-        var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast
-                (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-                ))
-            .ToArray();
-        return forecast;
-    })
-    .WithName("GetWeatherForecast")
-    .WithOpenApi();
+app.Run();
 
-app.MapPost("/api/telegram/webhook", async ([FromBody] Update update) =>
+async Task<IResult> OnUpdateReceived([FromBody] Update update)
 {
     Console.WriteLine($"Update type: {update.Type}");
 
@@ -55,11 +39,9 @@ app.MapPost("/api/telegram/webhook", async ([FromBody] Update update) =>
         Console.WriteLine($"Text: {update.Message.Text}");
     }
 
-    telegramService.ProcessUpdate(update);
+    await telegramService.ProcessUpdate(update);
     return Results.Ok();
-});
-
-app.Run();
+}
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {

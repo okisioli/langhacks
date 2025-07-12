@@ -4,8 +4,8 @@ namespace LanguageTools.Telegram;
 
 public class TelegramService
 {
-    public void ProcessUpdate(Update update)
+    public async Task ProcessUpdate(Update update)
     {
-        
+        await Task.CompletedTask;
     }
 }
