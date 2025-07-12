@@ -1,4 +1,5 @@
 ﻿using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 
 namespace LanguageTools.Telegram;
 
@@ -16,10 +17,26 @@ public class TelegramService
     
     public async Task ProcessUpdate(Update update)
     {
-        if (update.Message != null)
+        if (update.Message == null)
+            return;
+
+        Console.WriteLine($"From: {update.Message.From?.Username}");
+        Console.WriteLine($"Text: {update.Message.Text}");
+        
+        if (update.Message.Type == MessageType.Voice)
         {
-            Console.WriteLine($"From: {update.Message.From?.Username}");
-            Console.WriteLine($"Text: {update.Message.Text}");
+            string text = TranscribeAudio();
+            TranslateText(text);
+        }
+        else if (update.Message.Type == MessageType.VideoNote)
+        {
+            string audioFilePath = ExtractAudio();
+            string text = TranscribeAudio();
+            TranslateText(text);
+        }
+        else if (update.Message.Type == MessageType.Text)
+        {
+            TranslateText();
         }
         
         await SendMessage(update.Message?.Chat.Id.ToString() ?? "", "Hello, Oliver!");
