@@ -66,9 +66,9 @@ public class TelegramService
     private async Task<string> ProcessVoiceMessage(Voice voice)
     {
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
-        // string transcript = await transcribeService.TranscribeFile(tempFilePath);
-        // string translation = await translateService.Translate(transcript);
-        return "Check your console :)";
+        string transcript = await transcribeService.TranscribeFile(tempFilePath);
+        string translation = await translateService.Translate(transcript, "English"); // TODO language
+        return translation;
     }
     
     private async Task<string> ProcessVideoNote(VideoNote videoNote)
