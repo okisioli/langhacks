@@ -1,4 +1,4 @@
-﻿namespace котушки.Services.Interfaces;
+﻿namespace LanguageTools.Reels.Services.Interfaces;
 
 public interface ICachedContentService
 {

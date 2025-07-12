@@ -1,6 +1,6 @@
 ﻿using LanguageTools.Core.Services.OpenAI;
 
-namespace котушки.Services;
+namespace LanguageTools.Reels.Services;
 
 public class ReelTranslateService : TranslateServiceBase
 {

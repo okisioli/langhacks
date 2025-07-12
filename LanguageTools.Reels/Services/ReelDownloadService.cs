@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using LanguageTools.Core.Services;
 
-namespace котушки.Services;
+namespace LanguageTools.Reels.Services;
 
 public class ReelDownloadService
 {

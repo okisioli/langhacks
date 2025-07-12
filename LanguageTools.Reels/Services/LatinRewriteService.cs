@@ -1,6 +1,6 @@
 ﻿using Cyrillic.Convert;
 
-namespace котушки.Services;
+namespace LanguageTools.Reels.Services;
 
 public class LatinRewriteService
 {

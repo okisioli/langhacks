@@ -1,8 +1,8 @@
 ﻿using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
-using котушки.Services.Interfaces;
+using LanguageTools.Reels.Services.Interfaces;
 
-namespace котушки.Services;
+namespace LanguageTools.Reels.Services;
 
 public class LocalCachedContentService : ICachedContentService
 {

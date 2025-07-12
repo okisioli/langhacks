@@ -1,8 +1,8 @@
 ﻿using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
-using котушки.Services;
+using LanguageTools.Reels.Services;
 
-namespace котушки;
+namespace LanguageTools.Reels;
 
 class Program
 {
