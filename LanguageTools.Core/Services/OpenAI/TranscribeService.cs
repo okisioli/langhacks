@@ -7,7 +7,7 @@ public class TranscribeService
     private readonly string systemPrompt;
     private readonly AudioClient audioClient;
 
-    public TranscribeService(string apiKey, string systemPrompt)
+    public TranscribeService(string apiKey, string? systemPrompt = null)
     {
         this.systemPrompt = systemPrompt;
         audioClient = new(model: "whisper-1", apiKey);

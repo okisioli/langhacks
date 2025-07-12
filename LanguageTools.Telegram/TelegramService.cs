@@ -1,4 +1,5 @@
-﻿using Telegram.Bot.Types;
+﻿using LanguageTools.Core.Services.OpenAI;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 namespace LanguageTools.Telegram;
@@ -6,10 +7,17 @@ namespace LanguageTools.Telegram;
 public class TelegramService
 {
     private readonly string botToken;
+    private readonly TranslateService translateService;
+    private readonly TranscribeService transcribeService;
     private readonly HttpClient httpClient;
 
-    public TelegramService(HttpClient httpClient)
+    public TelegramService(
+        TranslateService translateService,
+        TranscribeService transcribeService,
+        HttpClient httpClient)
     {
+        this.translateService = translateService;
+        this.transcribeService = transcribeService;
         this.httpClient = httpClient;
         botToken = Environment.GetEnvironmentVariable("DEV_APIKEY_TELEGRAM_TRANSLATORBOT")
             ?? throw new Exception("Bot token environment variable not set");
@@ -20,28 +28,50 @@ public class TelegramService
         if (update.Message == null)
             return;
 
-        Console.WriteLine($"From: {update.Message.From?.Username}");
-        Console.WriteLine($"Text: {update.Message.Text}");
+        var msg = update.Message;
+
+        Console.WriteLine($"From: {msg.From?.Username}");
+        Console.WriteLine($"Text: {msg.Text}");
+
+        string? reply = null;
         
-        if (update.Message.Type == MessageType.Voice)
+        if (msg.Type == MessageType.Voice)
         {
-            string text = TranscribeAudio();
-            TranslateText(text);
+            string text = await TranscribeAudio();
+            reply = await TranslateText(text);
         }
-        else if (update.Message.Type == MessageType.VideoNote)
+        else if (msg.Type == MessageType.VideoNote)
         {
-            string audioFilePath = ExtractAudio();
-            string text = TranscribeAudio();
-            TranslateText(text);
+            string audioFilePath = await ExtractAudio();
+            string text = await TranscribeAudio();
+            reply = await TranslateText(text);
         }
-        else if (update.Message.Type == MessageType.Text)
+        else if (msg.Type == MessageType.Text)
         {
-            TranslateText();
+            reply = await TranslateText(msg.Text);
         }
         
-        await SendMessage(update.Message?.Chat.Id.ToString() ?? "", "Hello, Oliver!");
+        await SendMessage(msg?.Chat.Id.ToString() ?? "",
+            reply ?? "Sorry, I don't understand what you said.");
     }
-    
+
+    private async Task<string> TranslateText(string sourceText)
+    {
+        return await translateService.Translate(sourceText, "en");
+    }
+
+    private async Task<string> ExtractAudio()
+    {
+        //throw new NotImplementedException();
+        return await Task.FromResult("");
+    }
+
+    private async Task<string> TranscribeAudio()
+    {
+        //throw new NotImplementedException();
+        return await Task.FromResult("");
+    }
+
     private async Task SendMessage(string chatId, string message)
     {
         var url = $"https://api.telegram.org/bot{botToken}/sendMessage";

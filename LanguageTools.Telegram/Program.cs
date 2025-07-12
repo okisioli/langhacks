@@ -1,3 +1,4 @@
+using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Telegram.Bot.Types;
@@ -10,8 +11,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<HttpClient>();
 
+string openAiApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX")
+    ?? throw new InvalidOperationException("API key not present in environment variables.");
+
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
+builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
+builder.Services.AddSingleton(new TranslateService(openAiApiKey));
 
 var app = builder.Build();
 
