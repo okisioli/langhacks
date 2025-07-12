@@ -1,3 +1,4 @@
+using LanguageTools.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Telegram.Bot.Types;
 
@@ -7,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Custom services
+builder.Services.AddSingleton<TelegramService>();
 
 var app = builder.Build();
 
@@ -18,6 +22,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+var telegramService = app.Services.GetRequiredService<TelegramService>();
 
 var summaries = new[]
 {
@@ -49,6 +55,7 @@ app.MapPost("/api/telegram/webhook", async ([FromBody] Update update) =>
         Console.WriteLine($"Text: {update.Message.Text}");
     }
 
+    telegramService.ProcessUpdate(update);
     return Results.Ok();
 });
 
