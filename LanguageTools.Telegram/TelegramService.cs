@@ -27,6 +27,7 @@ public class TelegramService
         this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.httpClient = httpClient;
+        
         botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
             ?? throw new Exception("Bot token environment variable not set");
     }

@@ -46,10 +46,7 @@ public class MediaDownloadService
     }
 
     private async Task<string> GetTelegramFilePath(string fileId)
-    {        
-        var response = await httpClient.GetAsync("https://api.telegram.org/bot{botToken}/getFile?file_id={fileId}");
-        string msg = response.Content.ToString();
-        
+    {
         var fileInfoResp = await httpClient.GetFromJsonAsync<TelegramFileResponse>(
             $"https://api.telegram.org/bot{botToken}/getFile?file_id={fileId}");
 
