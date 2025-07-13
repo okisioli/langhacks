@@ -76,10 +76,11 @@ public class TelegramService
 
     private async Task<string> TranslateText(long chatId, string sourceText)
     {
+        stateManager.SetLastMessage(chatId, sourceText);
+
         string translation = await translateService.Translate(sourceText,
             stateManager.GetTargetLanguage(chatId));
-
-        stateManager.SetLastTranslation(chatId, translation);
+        
         return translation;
     }
 
@@ -166,10 +167,11 @@ public class TelegramService
                 await SendMessage(chatId, "👍");
                 break;
             case "speak":
-                string lastTranslation = stateManager.GetLastTranslation(chatId);
-                if (string.IsNullOrEmpty(lastTranslation))
+                string lastMessage = stateManager.GetLastMessage(chatId);
+                string translation = await TranslateText(chatId, lastMessage);
+                if (string.IsNullOrEmpty(lastMessage))
                     return;
-                var voiceMessage = await transcribeService.GenerateSpeech(lastTranslation);
+                var voiceMessage = await transcribeService.GenerateSpeech(translation);
                 await SendVoiceAsync(chatId, voiceMessage);
                 break;
             default:

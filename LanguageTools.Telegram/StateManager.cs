@@ -4,7 +4,7 @@ public class StateManager
 {
     private readonly Dictionary<long, string> TargetLanguage = new();
 
-    private readonly Dictionary<long, string> LastTranslation = new();
+    private readonly Dictionary<long, string> LastMessage = new();
     
     public string GetTargetLanguage(long chatId)
     {
@@ -16,13 +16,13 @@ public class StateManager
         TargetLanguage[chatId] = language;
     }
     
-    public string GetLastTranslation(long chatId)
+    public string GetLastMessage(long chatId)
     {
-        return LastTranslation.GetValueOrDefault(chatId) ?? string.Empty;
+        return LastMessage.GetValueOrDefault(chatId) ?? string.Empty;
     }
     
-    public void SetLastTranslation(long chatId, string translation)
+    public void SetLastMessage(long chatId, string translation)
     {
-        LastTranslation[chatId] = translation;
+        LastMessage[chatId] = translation;
     }
 }
