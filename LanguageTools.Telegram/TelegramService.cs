@@ -117,12 +117,13 @@ public class TelegramService
 
         string url = $"https://api.telegram.org/bot{botToken}/sendMessage";
 
-        var content = new FormUrlEncodedContent(new[]
+        var payload = new Dictionary<string, string>
         {
-            new KeyValuePair<string, string>("chat_id", chatId.ToString()),
-            new KeyValuePair<string, string>("text", message)
-        });
+            [Constants.KEY_CHAT_ID] = chatId.ToString(),
+            [Constants.KEY_TEXT] = message
+        };
         
+        var content = new FormUrlEncodedContent(payload);
         await httpClient.PostAsync(url, content);
     }
     
@@ -134,7 +135,7 @@ public class TelegramService
         voiceContent.Headers.ContentType = new MediaTypeHeaderValue("audio/mpeg");
 
         content.Add(voiceContent, "voice", "voice.mp3");
-        content.Add(new StringContent(chatId.ToString()), "chat_id");
+        content.Add(new StringContent(chatId.ToString()), Constants.KEY_CHAT_ID);
 
         var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendVoice", content);
         response.EnsureSuccessStatusCode();
@@ -144,8 +145,8 @@ public class TelegramService
     {
         var payload = new Dictionary<string, string>
         {
-            ["chat_id"] = chatId.ToString(),
-            ["action"] = "typing"
+            [Constants.KEY_CHAT_ID] = chatId.ToString(),
+            [Constants.KEY_ACTION] = "typing"
         };
 
         var content = new FormUrlEncodedContent(payload);
