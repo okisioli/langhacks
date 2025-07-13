@@ -52,19 +52,19 @@ public class TelegramService
         
         if (msg.Type == MessageType.Voice)
         {
-            string text = await ProcessVoiceMessage(msg.Voice!);
+            string text = await ProcessVoiceMessage(chatId, msg.Voice!);
             reply = await TranslateText(chatId, text);
         }
         else if (msg.Type == MessageType.VideoNote)
         {
-            string text = await ProcessVideoNote(msg.VideoNote!);
+            string text = await ProcessVideoNote(chatId, msg.VideoNote!);
             reply = await TranslateText(chatId, text);
         }
         else if (msg.Type == MessageType.Text)
         {
             if (msg.Text!.StartsWith('/')) 
             {
-                await HandleSlashCommand(msg.Chat.Id, msg.Text);
+                await HandleSlashCommand(chatId, msg.Text);
                 return;
             }
             
@@ -84,25 +84,25 @@ public class TelegramService
         return translation;
     }
 
-    private async Task<string> ProcessVoiceMessage(Voice voice)
+    private async Task<string> ProcessVoiceMessage(long chatId, Voice voice)
     {
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await transcribeService.TranscribeFile(tempFilePath);
-        string translation = await translateService.Translate(transcript, "English"); // TODO language
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         File.Delete(tempFilePath);
         
         return translation;
     }
     
-    private async Task<string> ProcessVideoNote(VideoNote videoNote)
+    private async Task<string> ProcessVideoNote(long chatId, VideoNote videoNote)
     {
         string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await mediaService.ExtractAudio(tempFilePath);
         
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
-        string translation = await translateService.Translate(transcript, "English"); // TODO language
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         File.Delete(tempFilePath);
         File.Delete(tempAudioPath);
