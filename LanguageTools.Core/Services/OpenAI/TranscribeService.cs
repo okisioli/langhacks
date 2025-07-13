@@ -28,4 +28,9 @@ public class TranscribeService
         var result = await audioClient.TranscribeAudioAsync(audioFilePath, options);
         return result.Value.Text;
     }
+
+    public async Task<BinaryData> GenerateSpeech(string text)
+    {
+        return await audioClient.GenerateSpeechAsync(text, GeneratedSpeechVoice.Echo);
+    }
 }

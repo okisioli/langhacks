@@ -1,4 +1,5 @@
-﻿using LanguageTools.Core.Services;
+﻿using System.Net.Http.Headers;
+using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -14,6 +15,8 @@ public class TelegramService
     private readonly TranscribeService transcribeService;
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
+
+    private string lastTranslation;
 
     public TelegramService(
         MediaService mediaService,
@@ -59,7 +62,7 @@ public class TelegramService
         }
         else if (msg.Type == MessageType.Text)
         {
-            if (msg.Text!.StartsWith('/') && HandleSlashCommand(msg.Chat.Id, msg.Text))
+            if (msg.Text!.StartsWith('/') && await HandleSlashCommand(msg.Chat.Id, msg.Text))
                 reply = "👍";
             else
                 reply = await TranslateText(chatId, msg.Text);
@@ -70,7 +73,8 @@ public class TelegramService
 
     private async Task<string> TranslateText(long chatId, string sourceText)
     {
-        return await translateService.Translate(sourceText, stateManager.GetTargetLanguage(chatId));
+        lastTranslation = await translateService.Translate(sourceText, stateManager.GetTargetLanguage(chatId));
+        return lastTranslation;
     }
 
     private async Task<string> ProcessVoiceMessage(Voice voice)
@@ -114,8 +118,22 @@ public class TelegramService
         
         await httpClient.PostAsync(url, content);
     }
+    
+    public async Task SendVoiceAsync(long chatId, BinaryData speechData)
+    {
+        using var content = new MultipartFormDataContent();
 
-    private bool HandleSlashCommand(long chatId, string command)
+        var voiceContent = new StreamContent(speechData.ToStream());
+        voiceContent.Headers.ContentType = new MediaTypeHeaderValue("audio/mpeg");
+
+        content.Add(voiceContent, "voice", "voice.mp3");
+        content.Add(new StringContent(chatId.ToString()), "chat_id");
+
+        var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendVoice", content);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task<bool> HandleSlashCommand(long chatId, string command)
     {
         if (!command.StartsWith('/'))
             return false;
@@ -129,6 +147,10 @@ public class TelegramService
         {
             case "to":
                 stateManager.SetTargetLanguage(chatId, split[1]);
+                return true;
+            case "speak":
+                var voiceMessage = await transcribeService.GenerateSpeech(lastTranslation);
+                await SendVoiceAsync(chatId, voiceMessage);
                 return true;
         }
 
