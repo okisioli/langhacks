@@ -23,17 +23,16 @@ public class TelegramService
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         TranscribeService transcribeService,
-        ReelDownloadService reelDownloadService,
-        StateManager stateManager,
-        HttpClient httpClient)
+        ReelDownloadService reelDownloadService)
     {
         this.mediaService = mediaService;
         this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.reelDownloadService = reelDownloadService;
-        this.stateManager = stateManager;
-        this.httpClient = httpClient;
+        
+        httpClient = new HttpClient();
+        stateManager = new StateManager();
         
         botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
             ?? throw new Exception("Bot token environment variable not set");

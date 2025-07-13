@@ -15,16 +15,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<HttpClient>();
 
 string openAiApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX")
     ?? throw new InvalidOperationException("API key not present in environment variables.");
 
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
-builder.Services.AddSingleton<StateManager>();
-builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton<MediaService>();
+builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
 builder.Services.AddSingleton(new TranslateService(openAiApiKey));
 
