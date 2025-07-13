@@ -4,7 +4,7 @@ namespace LanguageTools.Core.Services.OpenAI;
 
 public class TranscribeService
 {
-    private readonly string systemPrompt;
+    private readonly string? systemPrompt;
     private readonly AudioClient audioClient;
     
     public bool Timestamps { get; set; }
