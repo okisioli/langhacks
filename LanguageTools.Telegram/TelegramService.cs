@@ -1,6 +1,5 @@
 ﻿using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
-using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -13,6 +12,7 @@ public class TelegramService
     private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
+    private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
     public TelegramService(
@@ -20,12 +20,14 @@ public class TelegramService
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         TranscribeService transcribeService,
+        StateManager stateManager,
         HttpClient httpClient)
     {
         this.mediaService = mediaService;
         this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
+        this.stateManager = stateManager;
         this.httpClient = httpClient;
         
         botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
@@ -38,6 +40,7 @@ public class TelegramService
             return;
 
         var msg = update.Message;
+        long chatId = msg.Chat.Id;
 
         Console.WriteLine($"From: {msg.From?.Username}");
         Console.WriteLine($"Text: {msg.Text}");
@@ -46,26 +49,28 @@ public class TelegramService
         
         if (msg.Type == MessageType.Voice)
         {
-            string text = await ProcessVoiceMessage(msg.Voice);
-            reply = await TranslateText(text);
+            string text = await ProcessVoiceMessage(msg.Voice!);
+            reply = await TranslateText(chatId, text);
         }
         else if (msg.Type == MessageType.VideoNote)
         {
-            string text = await ProcessVideoNote(msg.VideoNote);
-            reply = await TranslateText(text);
+            string text = await ProcessVideoNote(msg.VideoNote!);
+            reply = await TranslateText(chatId, text);
         }
         else if (msg.Type == MessageType.Text)
         {
-            reply = await TranslateText(msg.Text);
+            if (msg.Text!.StartsWith('/') && HandleSlashCommand(msg.Chat.Id, msg.Text))
+                reply = "👍";
+            else
+                reply = await TranslateText(chatId, msg.Text);
         }
         
-        await SendMessage(msg?.Chat.Id.ToString() ?? "",
-            reply ?? "Sorry, I don't understand what you said.");
+        await SendMessage(chatId, reply ?? "❓❓❓");
     }
 
-    private async Task<string> TranslateText(string sourceText)
+    private async Task<string> TranslateText(long chatId, string sourceText)
     {
-        return await translateService.Translate(sourceText, "en");
+        return await translateService.Translate(sourceText, stateManager.GetTargetLanguage(chatId));
     }
 
     private async Task<string> ProcessVoiceMessage(Voice voice)
@@ -94,16 +99,39 @@ public class TelegramService
         return translation;
     }
 
-    private async Task SendMessage(string chatId, string message)
+    private async Task SendMessage(long? chatId, string message)
     {
-        var url = $"https://api.telegram.org/bot{botToken}/sendMessage";
+        if (chatId == null)
+            return;
+
+        string url = $"https://api.telegram.org/bot{botToken}/sendMessage";
 
         var content = new FormUrlEncodedContent(new[]
         {
-            new KeyValuePair<string, string>("chat_id", chatId),
+            new KeyValuePair<string, string>("chat_id", chatId.ToString()),
             new KeyValuePair<string, string>("text", message)
         });
         
         await httpClient.PostAsync(url, content);
+    }
+
+    private bool HandleSlashCommand(long chatId, string command)
+    {
+        if (!command.StartsWith('/'))
+            return false;
+        
+        string[] split = command[1..].Split(' ');
+
+        if (split.Length < 2)
+            return false;
+
+        switch (split[0])
+        {
+            case "to":
+                stateManager.SetTargetLanguage(chatId, split[1]);
+                return true;
+        }
+
+        return false;
     }
 }
