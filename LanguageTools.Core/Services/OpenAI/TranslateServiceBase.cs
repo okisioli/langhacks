@@ -11,6 +11,13 @@ public abstract class TranslateServiceBase
         You are given a piece of text and your goal is to detect its language.
         Please respond using only a single, two-letter ISO 639 language code.
         """;
+
+    private string SystemPromptReformulate =
+        """
+        Given this sentence or piece of text, please provide any alternative way
+        of expressing the same thing, using different words. The goal is for the user
+        to learn a language, and there's always multiple ways of saying the same thing.
+        """;
     
     private readonly ChatClient client;
 
@@ -37,6 +44,17 @@ public abstract class TranslateServiceBase
         ChatCompletion completion = await client.CompleteChatAsync(
         [
             new SystemChatMessage(systemPrompt),
+            new UserChatMessage(text),
+        ]);
+
+        return completion.Content.Last().Text;
+    }
+
+    public async Task<string> Reformulate(string text)
+    {
+        ChatCompletion completion = await client.CompleteChatAsync(
+        [
+            new SystemChatMessage(SystemPromptReformulate),
             new UserChatMessage(text),
         ]);
 

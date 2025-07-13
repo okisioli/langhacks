@@ -81,6 +81,8 @@ public class TelegramService
         string translation = await translateService.Translate(sourceText,
             stateManager.GetTargetLanguage(chatId));
         
+        stateManager.SetLastTranslation(chatId, translation);
+        
         return translation;
     }
 
@@ -160,6 +162,7 @@ public class TelegramService
             return;
         
         string[] split = command[1..].Split(' ');
+        string lastMessage = stateManager.GetLastMessage(chatId);
 
         switch (split[0])
         {
@@ -167,11 +170,13 @@ public class TelegramService
                 stateManager.SetTargetLanguage(chatId, split[1]);
                 await SendMessage(chatId, "👍");
                 break;
-            case "speak":
-                string lastMessage = stateManager.GetLastMessage(chatId);
-                string translation = await TranslateText(chatId, lastMessage);
-                if (string.IsNullOrEmpty(lastMessage))
-                    return;
+            case "alt" when !string.IsNullOrEmpty(lastMessage):
+                string alternative = await translateService.Reformulate(stateManager.GetLastTranslation(chatId));
+                stateManager.SetLastTranslation(chatId, alternative);
+                await SendMessage(chatId, alternative);
+                break;
+            case "speak" when !string.IsNullOrEmpty(lastMessage):
+                string translation = stateManager.GetLastTranslation(chatId);
                 var voiceMessage = await transcribeService.GenerateSpeech(translation);
                 await SendVoiceAsync(chatId, voiceMessage);
                 break;
