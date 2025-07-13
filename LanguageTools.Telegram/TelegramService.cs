@@ -1,6 +1,7 @@
 ﻿using System.Net.Http.Headers;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
+using LanguageTools.Reels.Services;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -13,6 +14,7 @@ public class TelegramService
     private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
+    private readonly ReelDownloadService reelDownloadService;
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
@@ -21,6 +23,7 @@ public class TelegramService
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         TranscribeService transcribeService,
+        ReelDownloadService reelDownloadService,
         StateManager stateManager,
         HttpClient httpClient)
     {
@@ -28,6 +31,7 @@ public class TelegramService
         this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
+        this.reelDownloadService = reelDownloadService;
         this.stateManager = stateManager;
         this.httpClient = httpClient;
         
@@ -179,6 +183,8 @@ public class TelegramService
                 string translation = stateManager.GetLastTranslation(chatId);
                 var voiceMessage = await transcribeService.GenerateSpeech(translation);
                 await SendVoiceAsync(chatId, voiceMessage);
+                break;
+            case "reel": // TODO accept just pure URLs without the /reel command
                 break;
             default:
                 await SendMessage(chatId, "❓");

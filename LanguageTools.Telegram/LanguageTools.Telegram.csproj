@@ -14,6 +14,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Core.csproj" />
+      <ProjectReference Include="..\LanguageTools.Reels\LanguageTools.Reels.csproj" />
     </ItemGroup>
 
 </Project>
