@@ -6,6 +6,8 @@ public class TranscribeService
 {
     private readonly string systemPrompt;
     private readonly AudioClient audioClient;
+    
+    public bool Timestamps { get; set; }
 
     public TranscribeService(string apiKey, string? systemPrompt = null)
     {
@@ -18,7 +20,9 @@ public class TranscribeService
         var options = new AudioTranscriptionOptions
         {
             Prompt = systemPrompt,
-            ResponseFormat = AudioTranscriptionFormat.Srt,
+            ResponseFormat = Timestamps
+                ? AudioTranscriptionFormat.Srt
+                : AudioTranscriptionFormat.Text,
         };
         
         var result = await audioClient.TranscribeAudioAsync(audioFilePath, options);

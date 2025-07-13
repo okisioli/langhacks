@@ -27,7 +27,9 @@ class Program
 
         Console.WriteLine();
         Console.WriteLine("Sending audio to OpenAI...");
+        
         var transcriber = new TranscribeService(ApiKey, DefaultPrompt);
+        transcriber.Timestamps = true;
         string transcript = await transcriber.TranscribeFile(audioFile);
 
         var translator = new ReelTranslateService(ApiKey);
