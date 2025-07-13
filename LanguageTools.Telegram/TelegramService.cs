@@ -16,8 +16,6 @@ public class TelegramService
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
-    private string lastTranslation;
-
     public TelegramService(
         MediaService mediaService,
         MediaDownloadService mediaDownloadService,
@@ -50,6 +48,8 @@ public class TelegramService
 
         string? reply = null;
         
+        await SendTypingIndicatorAsync(botToken, chatId);
+        
         if (msg.Type == MessageType.Voice)
         {
             string text = await ProcessVoiceMessage(msg.Voice!);
@@ -62,19 +62,25 @@ public class TelegramService
         }
         else if (msg.Type == MessageType.Text)
         {
-            if (msg.Text!.StartsWith('/') && await HandleSlashCommand(msg.Chat.Id, msg.Text))
-                reply = "👍";
-            else
-                reply = await TranslateText(chatId, msg.Text);
+            if (msg.Text!.StartsWith('/')) 
+            {
+                await HandleSlashCommand(msg.Chat.Id, msg.Text);
+                return;
+            }
+            
+            reply = await TranslateText(chatId, msg.Text);
         }
         
-        await SendMessage(chatId, reply ?? "❓❓❓");
+        await SendMessage(chatId, reply);
     }
 
     private async Task<string> TranslateText(long chatId, string sourceText)
     {
-        lastTranslation = await translateService.Translate(sourceText, stateManager.GetTargetLanguage(chatId));
-        return lastTranslation;
+        string translation = await translateService.Translate(sourceText,
+            stateManager.GetTargetLanguage(chatId));
+
+        stateManager.SetLastTranslation(chatId, translation);
+        return translation;
     }
 
     private async Task<string> ProcessVoiceMessage(Voice voice)
@@ -132,28 +138,43 @@ public class TelegramService
         var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendVoice", content);
         response.EnsureSuccessStatusCode();
     }
+    
+    public async Task SendTypingIndicatorAsync(string botToken, long chatId)
+    {
+        var payload = new Dictionary<string, string>
+        {
+            ["chat_id"] = chatId.ToString(),
+            ["action"] = "typing"
+        };
 
-    private async Task<bool> HandleSlashCommand(long chatId, string command)
+        var content = new FormUrlEncodedContent(payload);
+        var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendChatAction", content);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task HandleSlashCommand(long chatId, string command)
     {
         if (!command.StartsWith('/'))
-            return false;
+            return;
         
         string[] split = command[1..].Split(' ');
 
-        if (split.Length < 2)
-            return false;
-
         switch (split[0])
         {
-            case "to":
+            case "to" when split.Length == 2:
                 stateManager.SetTargetLanguage(chatId, split[1]);
-                return true;
+                await SendMessage(chatId, "👍");
+                break;
             case "speak":
+                string lastTranslation = stateManager.GetLastTranslation(chatId);
+                if (string.IsNullOrEmpty(lastTranslation))
+                    return;
                 var voiceMessage = await transcribeService.GenerateSpeech(lastTranslation);
                 await SendVoiceAsync(chatId, voiceMessage);
-                return true;
+                break;
+            default:
+                await SendMessage(chatId, "❓");
+                break;
         }
-
-        return false;
     }
 }

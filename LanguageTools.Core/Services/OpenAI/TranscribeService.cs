@@ -5,14 +5,16 @@ namespace LanguageTools.Core.Services.OpenAI;
 public class TranscribeService
 {
     private readonly string? systemPrompt;
-    private readonly AudioClient audioClient;
+    private readonly AudioClient speechToTextClient;
+    private readonly AudioClient textToSpeechClient;
     
     public bool Timestamps { get; set; }
 
     public TranscribeService(string apiKey, string? systemPrompt = null)
     {
         this.systemPrompt = systemPrompt;
-        audioClient = new(model: "whisper-1", apiKey);
+        speechToTextClient = new(model: "whisper-1", apiKey);
+        textToSpeechClient = new(model: "tts-1", apiKey);
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)
@@ -25,12 +27,12 @@ public class TranscribeService
                 : AudioTranscriptionFormat.Text,
         };
         
-        var result = await audioClient.TranscribeAudioAsync(audioFilePath, options);
+        var result = await speechToTextClient.TranscribeAudioAsync(audioFilePath, options);
         return result.Value.Text;
     }
 
     public async Task<BinaryData> GenerateSpeech(string text)
     {
-        return await audioClient.GenerateSpeechAsync(text, GeneratedSpeechVoice.Echo);
+        return await textToSpeechClient.GenerateSpeechAsync(text, GeneratedSpeechVoice.Echo);
     }
 }
