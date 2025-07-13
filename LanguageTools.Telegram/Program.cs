@@ -49,8 +49,3 @@ async Task<IResult> OnUpdateReceived([FromBody] Update update)
     await telegramService.ProcessUpdate(update);
     return Results.Ok();
 }
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
