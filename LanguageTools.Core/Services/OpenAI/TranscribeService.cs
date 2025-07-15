@@ -44,8 +44,8 @@ public class TranscribeService
         };
         
         var result = await speechToTextClient.TranscribeAudioAsync(audioFilePath, options);
-        Debug.WriteLine("Transcription received:");
-        Debug.WriteLine(result.Value.Text);
+        Console.WriteLine("Transcription received:");
+        Console.WriteLine(result.Value.Text);
         return result.Value.Text;
     }
 

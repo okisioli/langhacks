@@ -71,7 +71,14 @@ public class TelegramService
                 return;
             }
             
-            reply = await TranslateText(chatId, msg.Text);
+            if (Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri))
+            {
+                reply = await ProcessReelUrl(chatId, uri);
+            }
+            else
+            {
+                reply = await TranslateText(chatId, msg.Text);
+            }
         }
         
         await SendMessage(chatId, reply);
@@ -96,7 +103,7 @@ public class TelegramService
         string transcript = await transcribeService.TranscribeFile(tempFilePath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
-        File.Delete(tempFilePath);
+        DeleteFile(tempFilePath);
         
         return translation;
     }
@@ -109,8 +116,25 @@ public class TelegramService
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
-        File.Delete(tempFilePath);
-        File.Delete(tempAudioPath);
+        DeleteFile(tempFilePath);
+        DeleteFile(tempAudioPath);
+        
+        return translation;
+    }
+
+    private async Task<string> ProcessReelUrl(long chatId, Uri uri)
+    {
+        // TODO handle arbitrary URL that is not supported by yt-dlp
+
+        string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
+        string audioFile = await mediaService.ExtractAudio(videoFile);
+        
+        string transcript = await transcribeService.TranscribeFile(audioFile);
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        
+        // TODO keep files cached for a couple of days
+        DeleteFile(videoFile);
+        DeleteFile(audioFile);
         
         return translation;
     }
@@ -189,5 +213,11 @@ public class TelegramService
                 await SendMessage(chatId, "❓");
                 break;
         }
+    }
+
+    private void DeleteFile(string path)
+    {
+        Console.WriteLine($"Deleting file {Path.GetFullPath(path)}");
+        File.Delete(path);
     }
 }

@@ -31,6 +31,8 @@ public class MediaService : IMediaService
         // -vn: disable video
         // -acodec copy: copy audio codec without reencoding
         string arguments = $"-i \"{fileName}\" -vn -acodec copy \"{outputPath}\"";
+        
+        Debug.WriteLine("Extracting audio...");
         await ProcessHelper.Run("ffmpeg", arguments);
 
         if (!File.Exists(outputPath))
