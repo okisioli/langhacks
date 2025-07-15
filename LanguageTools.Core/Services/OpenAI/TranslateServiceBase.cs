@@ -17,7 +17,7 @@ public abstract class TranslateServiceBase
         Given this sentence or piece of text, please provide any alternative way
         of expressing the same thing, using different words. The goal is for the user
         to learn a language, and there's always multiple ways of saying the same thing.
-        """;
+        """ ;
     
     private readonly ChatClient client;
 
@@ -40,6 +40,9 @@ public abstract class TranslateServiceBase
     public async Task<string> Translate(string text, string targetLanguage)
     {
         string systemPrompt = GetSystemPrompt(targetLanguage);
+        
+        Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
+        Console.WriteLine(text);
 
         ChatCompletion completion = await client.CompleteChatAsync(
         [
