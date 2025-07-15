@@ -1,5 +1,6 @@
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
+using LanguageTools.Reels.Services;
 using LanguageTools.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Telegram.Bot.Types;
@@ -25,6 +26,10 @@ builder.Services.AddSingleton<MediaService>();
 builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
 builder.Services.AddSingleton(new TranslateService(openAiApiKey));
+
+builder.Services.AddSingleton(new ReelDownloadService());
+
+builder.Services.AddTransient<HttpClient>();
 
 var app = builder.Build();
 
