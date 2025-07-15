@@ -1,4 +1,5 @@
-﻿using OpenAI.Audio;
+﻿using System.Diagnostics;
+using OpenAI.Audio;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
@@ -12,13 +13,28 @@ public class TranscribeService
 
     public TranscribeService(string apiKey, string? systemPrompt = null)
     {
-        this.systemPrompt = systemPrompt;
+        this.systemPrompt = systemPrompt ?? string.Empty;
         speechToTextClient = new(model: "whisper-1", apiKey);
         textToSpeechClient = new(model: "tts-1", apiKey);
+
+        if (!Timestamps)
+        {
+            // If not in subtitle format, we can at least denote dialogue this way
+            this.systemPrompt += Environment.NewLine +
+                """
+                If the audio sounds like a conversation between two or more people,
+                please put each line of dialogue on a new line, and, if possible,
+                mark the different participants as A, B, etc.                
+                """;
+        }
+
+        this.systemPrompt += Constants.PROMPT_PROFANITY_OVERRIDE;
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)
     {
+        Console.WriteLine($"Uploading audio for transcription; timestamps? {Timestamps} ({new FileInfo(audioFilePath).Length / 1024:0.00} kB)...");
+        
         var options = new AudioTranscriptionOptions
         {
             Prompt = systemPrompt,
@@ -28,6 +44,8 @@ public class TranscribeService
         };
         
         var result = await speechToTextClient.TranscribeAudioAsync(audioFilePath, options);
+        Debug.WriteLine("Transcription received:");
+        Debug.WriteLine(result.Value.Text);
         return result.Value.Text;
     }
 
