@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <ApplicationName>LangHacks.Telegram</ApplicationName>
+    <Version>1.0.0</Version>
+    <BaseOutputPath>$(SolutionDir)..\build\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
