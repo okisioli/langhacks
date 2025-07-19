@@ -1,15 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
-
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
     <ItemGroup>
-      <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Reels.csproj" />
-      <ProjectReference Include="..\LanguageTools.Reels\LanguageTools.Reels.csproj" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.12"/>
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2"/>
+        <PackageReference Include="Telegram.Bot" Version="22.6.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Core.csproj" />
+      <ProjectReference Include="..\LanguageTools.Reels\LanguageTools.Reels.csproj" />
+    </ItemGroup>
 </Project>

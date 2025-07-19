@@ -2,6 +2,11 @@
   <PropertyGroup>
     <ApplicationName>LangHacks.Telegram</ApplicationName>
     <Version>1.0.0</Version>
+
     <BaseOutputPath>$(SolutionDir)..\build\</BaseOutputPath>
+
+	<TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>
