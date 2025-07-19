@@ -39,7 +39,8 @@ public abstract class TranslateServiceBase
     
     public async Task<string> Translate(string text, string targetLanguage)
     {
-        string systemPrompt = GetSystemPrompt(targetLanguage);
+        string systemPrompt = GetSystemPrompt(targetLanguage)
+            + Environment.NewLine + Constants.PROMPT_PROFANITY_OVERRIDE;
         
         Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
         Console.WriteLine(text);

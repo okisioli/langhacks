@@ -23,8 +23,6 @@ public class MultiPurposeTranslateService : TranslateServiceBase
              Please never 'reply' or 'answer', only repeat what you receive in the target language.
              The source of the message might be direct text input, a voice message transcription,
              or even a reel / clip being forwarded among users.
-             """
-            + Environment.NewLine
-            + Core.Constants.PROMPT_PROFANITY_OVERRIDE;
+             """;
     }
 }
