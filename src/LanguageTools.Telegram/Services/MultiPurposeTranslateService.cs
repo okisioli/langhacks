@@ -12,7 +12,7 @@ public class MultiPurposeTranslateService : TranslateServiceBase
 
     public void SetMode(TranslationMode mode)
     {
-        this.currentMode = mode;
+        currentMode = mode;
     }
 
     protected override string GetSystemPrompt(string targetLanguage)
