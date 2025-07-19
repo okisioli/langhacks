@@ -17,8 +17,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-string openAiApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX")
-    ?? throw new InvalidOperationException("API key not present in environment variables.");
+string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_OPENAI_APIKEY)
+    ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
 
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
