@@ -4,6 +4,6 @@ curl -X POST https://api.telegram.org/bot_TOKEN_/setMyCommands \
         "commands": [
             {"command": "to", "description": "Translate to the provided language from now on"},
             {"command": "alt", "description": "Alternative way of saying the last message"},
-            {"command": "speak", "description": "Repeat last reply as a voice message"},
+            {"command": "speak", "description": "Repeat last reply as a voice message"}
         ]
       }'
