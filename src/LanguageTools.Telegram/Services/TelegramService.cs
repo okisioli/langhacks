@@ -5,7 +5,7 @@ using LanguageTools.Reels.Services;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace LanguageTools.Telegram;
+namespace LanguageTools.Telegram.Services;
 
 public class TelegramService
 {

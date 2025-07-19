@@ -1,4 +1,4 @@
-﻿namespace LanguageTools.Telegram;
+﻿namespace LanguageTools.Core;
 
 public enum TranslationMode
 {

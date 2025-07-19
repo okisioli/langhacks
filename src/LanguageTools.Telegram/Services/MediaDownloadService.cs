@@ -1,7 +1,7 @@
 ﻿using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 
-namespace LanguageTools.Telegram;
+namespace LanguageTools.Telegram.Services;
 
 public class MediaDownloadService
 {

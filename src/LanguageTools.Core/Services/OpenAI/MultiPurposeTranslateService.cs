@@ -1,6 +1,4 @@
-﻿using LanguageTools.Core.Services.OpenAI;
-
-namespace LanguageTools.Telegram;
+﻿namespace LanguageTools.Core.Services.OpenAI;
 
 public class MultiPurposeTranslateService : TranslateServiceBase
 {
