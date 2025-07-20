@@ -6,6 +6,8 @@ public class StateManager
     private readonly Dictionary<long, string> lastMessage = new();
     private readonly Dictionary<long, string> lastTranslation = new();
     
+    public bool IsBusy { get; set; }
+    
     public string GetTargetLanguage(long chatId)
     {
         return targetLanguage.GetValueOrDefault(chatId) ?? "en";

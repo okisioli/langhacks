@@ -57,6 +57,14 @@ public class TelegramMessageService
         var msg = update.Message;
         long chatId = msg.Chat.Id;
 
+        if (stateManager.IsBusy)
+        {
+            ShowBusyMessage(chatId);
+            return;
+        }
+
+        stateManager.IsBusy = true;
+
         Console.WriteLine($"From: {msg.From?.Username}");
         Console.WriteLine($"Text: {msg.Text}");
 
@@ -79,6 +87,7 @@ public class TelegramMessageService
             if (msg.Text!.StartsWith('/')) 
             {
                 await HandleSlashCommand(chatId, msg.Text);
+                stateManager.IsBusy = false;
                 return;
             }
             
@@ -91,6 +100,8 @@ public class TelegramMessageService
                 reply = await TranslateText(chatId, msg.Text);
             }
         }
+        
+        stateManager.IsBusy = false;
         
         await SendMessage(chatId, reply);
     }
@@ -227,6 +238,11 @@ public class TelegramMessageService
         }
     }
 
+    private async Task ShowBusyMessage(long chatId)
+    {
+        await SendMessage(chatId, "⏰ Please wait..");
+    }
+    
     private void DeleteFile(string path)
     {
         Console.WriteLine($"Deleting file {Path.GetFullPath(path)}");
