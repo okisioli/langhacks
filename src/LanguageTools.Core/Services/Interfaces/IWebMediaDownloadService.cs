@@ -1,6 +1,6 @@
 ﻿namespace LanguageTools.Core.Services.Interfaces;
 
-public interface IWebMediaService
+public interface IWebMediaDownloadService
 {
     /// <summary>
     /// Uses FFmpeg to losslessly extract audio from a media file

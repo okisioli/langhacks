@@ -1,22 +1,23 @@
-﻿using OpenAI.Chat;
+﻿using LanguageTools.Core.Services.Interfaces;
+using OpenAI.Chat;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
-public abstract class ChatCompleteServiceBase(string apiKey)
+public class ChatServiceOpenAI(string apiKey) : IChatService
 {
     private readonly ChatClient client = new(model: "gpt-4o", apiKey);
     
-    protected async Task<string> Complete(string systemPrompt, string prompt)
+    public async Task<string> Complete(string systemPrompt, string message)
     {
         Console.WriteLine($"System prompt set to:");
         Console.WriteLine(systemPrompt);
-        Console.WriteLine($"Sending user prompt:");
-        Console.WriteLine(prompt);
+        Console.WriteLine($"Sending user message:");
+        Console.WriteLine(message);
 
         ChatCompletion completion = await client.CompleteChatAsync(
         [
             new SystemChatMessage(systemPrompt),
-            new UserChatMessage(prompt),
+            new UserChatMessage(message),
         ]);
 
         return completion.Content.Last().Text;

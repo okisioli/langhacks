@@ -1,8 +1,8 @@
-﻿using OpenAI.Chat;
+﻿using LanguageTools.Core.Services.Interfaces;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
-public class TranslateService(string apiKey) : ChatCompleteServiceBase(apiKey)
+public class TranslateService(IChatService chatService)
 {
     private const string SystemPromptDetectLanguage =
         """
@@ -27,7 +27,7 @@ public class TranslateService(string apiKey) : ChatCompleteServiceBase(apiKey)
 
     public async Task<string> DetectLanguage(string text)
     {
-        return await Complete(SystemPromptDetectLanguage, text);
+        return await chatService.Complete(SystemPromptDetectLanguage, text);
     }
     
     public async Task<string> Translate(string text, string targetLanguage, string? additionalContext = null)
@@ -37,11 +37,11 @@ public class TranslateService(string apiKey) : ChatCompleteServiceBase(apiKey)
             + Environment.NewLine + additionalContext ?? string.Empty;
         
         Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
-        return await Complete(systemPrompt, text);
+        return await chatService.Complete(systemPrompt, text);
     }
 
     public async Task<string> Reformulate(string text)
     {
-        return await Complete(SystemPromptReformulate, text);
+        return await chatService.Complete(SystemPromptReformulate, text);
     }
 }

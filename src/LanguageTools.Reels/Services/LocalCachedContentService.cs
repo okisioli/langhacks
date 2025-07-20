@@ -13,19 +13,19 @@ public class LocalCachedContentService : ICachedContentService
     // Cached resources not needed in the browser - audio and transcripts
     private readonly string privateCachePath;
 
-    private readonly IWebMediaService webMediaService;
+    private readonly IWebMediaDownloadService webMediaDownloadService;
     private readonly ReelDownloadService reelDownloadService;
     private readonly TranscribeService transcribeService;
     private readonly TranslateService translateService;
 
     public LocalCachedContentService(
-        IWebMediaService webMediaService,
+        IWebMediaDownloadService webMediaDownloadService,
         ReelDownloadService reelDownloadService,
         TranscribeService transcribeService,
         TranslateService translateService,
         string publicFolderPath)
     {
-        this.webMediaService = webMediaService;
+        this.webMediaDownloadService = webMediaDownloadService;
         this.reelDownloadService = reelDownloadService;
         this.transcribeService = transcribeService;
         this.translateService = translateService;
@@ -56,7 +56,7 @@ public class LocalCachedContentService : ICachedContentService
                 File.Delete(cachedAudioPath);
             }
             
-            string extractedAudioPath = await webMediaService.ExtractAudio(downloadedVideoPath);
+            string extractedAudioPath = await webMediaDownloadService.ExtractAudio(downloadedVideoPath);
             
             File.Move(downloadedVideoPath, cachedVideoPath);
             File.Move(extractedAudioPath, cachedAudioPath);

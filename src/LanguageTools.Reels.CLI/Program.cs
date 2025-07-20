@@ -19,7 +19,7 @@ class Program
         Console.WriteLine("Enter the reel's URL:");
         string url = Console.ReadLine();
 
-        var mediaService = new WebMediaService();
+        var mediaService = new WebMediaDownloadService();
         var localMediaService = new ReelDownloadService(OutputPath);
 
         string videoFile = await localMediaService.DownloadVideo(url);

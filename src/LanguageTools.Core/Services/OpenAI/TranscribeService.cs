@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using OpenAI.Audio;
+﻿using OpenAI.Audio;
 
 namespace LanguageTools.Core.Services.OpenAI;
 

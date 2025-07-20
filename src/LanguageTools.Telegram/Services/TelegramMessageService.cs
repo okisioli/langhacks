@@ -8,11 +8,11 @@ using Telegram.Bot.Types.Enums;
 
 namespace LanguageTools.Telegram.Services;
 
-public class TelegramService
+public class TelegramMessageService
 {
     private readonly string botToken;
     
-    private readonly IWebMediaService webMediaService;
+    private readonly IWebMediaDownloadService webMediaDownloadService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
@@ -21,15 +21,15 @@ public class TelegramService
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
-    public TelegramService(
-        IWebMediaService webMediaService,
+    public TelegramMessageService(
+        IWebMediaDownloadService webMediaDownloadService,
         TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
         TranscribeService transcribeService,
         ReelDownloadService reelDownloadService)
     {
-        this.webMediaService = webMediaService;
+        this.webMediaDownloadService = webMediaDownloadService;
         this.telegramMediaDownloadService = telegramMediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
@@ -116,7 +116,7 @@ public class TelegramService
     private async Task<string> ProcessVideoNote(long chatId, VideoNote videoNote)
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
-        string tempAudioPath = await webMediaService.ExtractAudio(tempFilePath);
+        string tempAudioPath = await webMediaDownloadService.ExtractAudio(tempFilePath);
         
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
@@ -132,7 +132,7 @@ public class TelegramService
         // TODO handle arbitrary URL that is not supported by yt-dlp
 
         string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
-        string audioFile = await webMediaService.ExtractAudio(videoFile);
+        string audioFile = await webMediaDownloadService.ExtractAudio(videoFile);
         
         string transcript = await transcribeService.TranscribeFile(audioFile);
         string translation = await reelTranslateService.TranslateReel(transcript,
