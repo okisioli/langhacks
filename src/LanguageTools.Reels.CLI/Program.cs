@@ -19,7 +19,7 @@ class Program
         Console.WriteLine("Enter the reel's URL:");
         string url = Console.ReadLine();
 
-        var mediaService = new WebMediaDownloadService();
+        var mediaService = new AudioExtractService();
         var localMediaService = new ReelDownloadService(OutputPath);
 
         string videoFile = await localMediaService.DownloadVideo(url);
@@ -28,18 +28,20 @@ class Program
         Console.WriteLine();
         Console.WriteLine("Sending audio to OpenAI...");
         
-        var transcriber = new TranscribeService(ApiKey, DefaultPrompt);
+        var transcriber = new SpeechServiceOpenAI(ApiKey, DefaultPrompt);
         transcriber.Timestamps = true;
         string transcript = await transcriber.TranscribeFile(audioFile);
 
-        var translator = new ReelTranslateService(ApiKey);
+        var chatService = new ChatServiceOpenAI(ApiKey);
+        var translateService = new TranslateService(chatService);
+        var reelTranslator = new ReelTranslateService(translateService);
 
         await Task.WhenAll
         (
             Task.Run(async () =>
             {
                 Console.WriteLine("Starting language detection...");
-                string detectedLanguage = await translator.DetectLanguage(transcript);
+                string detectedLanguage = await translateService.DetectLanguage(transcript);
                 Console.WriteLine($"Detected language is: {detectedLanguage}");
                 await localMediaService.SaveSubtitles(videoFile, detectedLanguage, transcript);
                 Console.WriteLine("Original subtitles saved.");
@@ -55,14 +57,14 @@ class Program
             Task.Run(async () =>
             {
                 Console.WriteLine("Starting English translation...");
-                string english = await translator.Translate(transcript, "English");
+                string english = await reelTranslator.TranslateReel(transcript, "English");
                 await localMediaService.SaveSubtitles(videoFile, "en", english);
                 Console.WriteLine("English subtitles saved.");
             }),
             Task.Run(async () =>
             {
                 Console.WriteLine("Starting Czech translation...");
-                string english = await translator.Translate(transcript, "Czech");
+                string english = await reelTranslator.TranslateReel(transcript, "Czech");
                 await localMediaService.SaveSubtitles(videoFile, "cz", english);
                 Console.WriteLine("Czech subtitles saved.");
             })

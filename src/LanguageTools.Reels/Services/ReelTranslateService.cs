@@ -1,9 +1,8 @@
-﻿using LanguageTools.Core.Services.OpenAI;
+﻿using LanguageTools.Core.Services;
 
 namespace LanguageTools.Reels.Services;
 
-public class ReelTranslateService(string apiKey)
-    : TranslateService(apiKey)
+public class ReelTranslateService(TranslateService translateService)
 {
     private const string AdditionalContext = 
         $"""
@@ -22,6 +21,6 @@ public class ReelTranslateService(string apiKey)
 
     public async Task<string> TranslateReel(string transcription, string targetLanguage)
     {
-        return await Translate(transcription, targetLanguage, AdditionalContext);
+        return await translateService.Translate(transcription, targetLanguage, AdditionalContext);
     }
 }

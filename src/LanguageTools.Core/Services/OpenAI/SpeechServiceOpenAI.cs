@@ -1,8 +1,9 @@
-﻿using OpenAI.Audio;
+﻿using LanguageTools.Core.Services.Interfaces;
+using OpenAI.Audio;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
-public class TranscribeService
+public class SpeechServiceOpenAI : ISpeechService
 {
     private readonly string? systemPrompt;
     private readonly AudioClient speechToTextClient;
@@ -10,7 +11,7 @@ public class TranscribeService
     
     public bool Timestamps { get; set; }
 
-    public TranscribeService(string apiKey, string? systemPrompt = null)
+    public SpeechServiceOpenAI(string apiKey, string? systemPrompt = null)
     {
         this.systemPrompt = systemPrompt ?? string.Empty;
         speechToTextClient = new(model: "whisper-1", apiKey);

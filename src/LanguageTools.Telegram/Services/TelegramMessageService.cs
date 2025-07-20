@@ -12,27 +12,27 @@ public class TelegramMessageService
 {
     private readonly string botToken;
     
-    private readonly IWebMediaDownloadService webMediaDownloadService;
+    private readonly AudioExtractService audioExtractService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
     private readonly TranslateService translateService;
-    private readonly TranscribeService transcribeService;
+    private readonly SpeechServiceOpenAI speechServiceOpenAi;
     private readonly ReelDownloadService reelDownloadService;
     private readonly ReelTranslateService reelTranslateService;
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
     public TelegramMessageService(
-        IWebMediaDownloadService webMediaDownloadService,
+        AudioExtractService audioExtractService,
         TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
-        TranscribeService transcribeService,
+        SpeechServiceOpenAI speechServiceOpenAi,
         ReelDownloadService reelDownloadService)
     {
-        this.webMediaDownloadService = webMediaDownloadService;
+        this.audioExtractService = audioExtractService;
         this.telegramMediaDownloadService = telegramMediaDownloadService;
         this.translateService = translateService;
-        this.transcribeService = transcribeService;
+        this.speechServiceOpenAi = speechServiceOpenAi;
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         
@@ -105,7 +105,7 @@ public class TelegramMessageService
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
 
-        string transcript = await transcribeService.TranscribeFile(tempFilePath);
+        string transcript = await speechServiceOpenAi.TranscribeFile(tempFilePath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
@@ -116,9 +116,9 @@ public class TelegramMessageService
     private async Task<string> ProcessVideoNote(long chatId, VideoNote videoNote)
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
-        string tempAudioPath = await webMediaDownloadService.ExtractAudio(tempFilePath);
+        string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
-        string transcript = await transcribeService.TranscribeFile(tempAudioPath);
+        string transcript = await speechServiceOpenAi.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
@@ -132,9 +132,9 @@ public class TelegramMessageService
         // TODO handle arbitrary URL that is not supported by yt-dlp
 
         string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
-        string audioFile = await webMediaDownloadService.ExtractAudio(videoFile);
+        string audioFile = await audioExtractService.ExtractAudio(videoFile);
         
-        string transcript = await transcribeService.TranscribeFile(audioFile);
+        string transcript = await speechServiceOpenAi.TranscribeFile(audioFile);
         string translation = await reelTranslateService.TranslateReel(transcript,
             stateManager.GetTargetLanguage(chatId));
         
@@ -210,7 +210,7 @@ public class TelegramMessageService
                 break;
             case "speak" when !string.IsNullOrEmpty(lastMessage):
                 string translation = stateManager.GetLastTranslation(chatId);
-                var voiceMessage = await transcribeService.GenerateSpeech(translation);
+                var voiceMessage = await speechServiceOpenAi.GenerateSpeech(translation);
                 await SendVoiceAsync(chatId, voiceMessage);
                 break;
             case "reel": // TODO accept just pure URLs without the /reel command

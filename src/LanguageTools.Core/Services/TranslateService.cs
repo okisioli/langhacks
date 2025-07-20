@@ -1,6 +1,6 @@
 ﻿using LanguageTools.Core.Services.Interfaces;
 
-namespace LanguageTools.Core.Services.OpenAI;
+namespace LanguageTools.Core.Services;
 
 public class TranslateService(IChatService chatService)
 {

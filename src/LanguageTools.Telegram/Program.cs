@@ -25,14 +25,14 @@ string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_
 // Custom services
 builder.Services.AddSingleton<TelegramMessageService>();
 builder.Services.AddSingleton<TelegramMediaDownloadService>();
-builder.Services.AddSingleton<IWebMediaDownloadService, WebMediaDownloadService>();
+builder.Services.AddSingleton<AudioExtractService>();
+builder.Services.AddSingleton<TranslateService>();
+builder.Services.AddSingleton<ReelTranslateService>();;
+builder.Services.AddSingleton(new ReelDownloadService(workingDirectory));
 
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
-builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
-builder.Services.AddSingleton(new TranslateService(openAiApiKey));
-builder.Services.AddSingleton(new ReelTranslateService(openAiApiKey));
+builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey));
 
-builder.Services.AddSingleton(new ReelDownloadService(workingDirectory));
 builder.Services.AddSingleton<HttpClient>();
 
 var app = builder.Build();

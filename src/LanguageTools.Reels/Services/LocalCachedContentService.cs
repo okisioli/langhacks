@@ -13,21 +13,21 @@ public class LocalCachedContentService : ICachedContentService
     // Cached resources not needed in the browser - audio and transcripts
     private readonly string privateCachePath;
 
-    private readonly IWebMediaDownloadService webMediaDownloadService;
+    private readonly AudioExtractService audioExtractService;
     private readonly ReelDownloadService reelDownloadService;
-    private readonly TranscribeService transcribeService;
+    private readonly SpeechServiceOpenAI speechServiceOpenAi;
     private readonly TranslateService translateService;
 
     public LocalCachedContentService(
-        IWebMediaDownloadService webMediaDownloadService,
+        AudioExtractService audioExtractService,
         ReelDownloadService reelDownloadService,
-        TranscribeService transcribeService,
+        SpeechServiceOpenAI speechServiceOpenAi,
         TranslateService translateService,
         string publicFolderPath)
     {
-        this.webMediaDownloadService = webMediaDownloadService;
+        this.audioExtractService = audioExtractService;
         this.reelDownloadService = reelDownloadService;
-        this.transcribeService = transcribeService;
+        this.speechServiceOpenAi = speechServiceOpenAi;
         this.translateService = translateService;
 
         this.publicFolderPath = publicFolderPath;
@@ -56,7 +56,7 @@ public class LocalCachedContentService : ICachedContentService
                 File.Delete(cachedAudioPath);
             }
             
-            string extractedAudioPath = await webMediaDownloadService.ExtractAudio(downloadedVideoPath);
+            string extractedAudioPath = await audioExtractService.ExtractAudio(downloadedVideoPath);
             
             File.Move(downloadedVideoPath, cachedVideoPath);
             File.Move(extractedAudioPath, cachedAudioPath);
@@ -77,7 +77,7 @@ public class LocalCachedContentService : ICachedContentService
     {
         if (!File.Exists(GetPath()))
         {
-            string transcript = await transcribeService.TranscribeFile(GetAudioUrl(mediaId));
+            string transcript = await speechServiceOpenAi.TranscribeFile(GetAudioUrl(mediaId));
             await File.WriteAllTextAsync(GetPath(), transcript);
         }
         
