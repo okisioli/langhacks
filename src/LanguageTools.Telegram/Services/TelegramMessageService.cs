@@ -12,12 +12,18 @@ public class TelegramMessageService
 {
     private readonly string botToken;
     
+    // Media extraction
     private readonly AudioExtractService audioExtractService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
-    private readonly TranslateService translateService;
-    private readonly SpeechServiceOpenAI speechServiceOpenAi;
     private readonly ReelDownloadService reelDownloadService;
+    
+    // Translation
+    private readonly TranslateService translateService;
     private readonly ReelTranslateService reelTranslateService;
+    
+    // AI dependencies
+    private readonly ISpeechService speechService;
+    
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
@@ -26,13 +32,13 @@ public class TelegramMessageService
         TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
-        SpeechServiceOpenAI speechServiceOpenAi,
+        ISpeechService speechService,
         ReelDownloadService reelDownloadService)
     {
         this.audioExtractService = audioExtractService;
         this.telegramMediaDownloadService = telegramMediaDownloadService;
         this.translateService = translateService;
-        this.speechServiceOpenAi = speechServiceOpenAi;
+        this.speechService = speechService;
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         
@@ -105,7 +111,7 @@ public class TelegramMessageService
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
 
-        string transcript = await speechServiceOpenAi.TranscribeFile(tempFilePath);
+        string transcript = await speechService.TranscribeFile(tempFilePath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
@@ -118,7 +124,7 @@ public class TelegramMessageService
         string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
-        string transcript = await speechServiceOpenAi.TranscribeFile(tempAudioPath);
+        string transcript = await speechService.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
@@ -134,7 +140,7 @@ public class TelegramMessageService
         string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
         string audioFile = await audioExtractService.ExtractAudio(videoFile);
         
-        string transcript = await speechServiceOpenAi.TranscribeFile(audioFile);
+        string transcript = await speechService.TranscribeFile(audioFile);
         string translation = await reelTranslateService.TranslateReel(transcript,
             stateManager.GetTargetLanguage(chatId));
         
@@ -210,7 +216,7 @@ public class TelegramMessageService
                 break;
             case "speak" when !string.IsNullOrEmpty(lastMessage):
                 string translation = stateManager.GetLastTranslation(chatId);
-                var voiceMessage = await speechServiceOpenAi.GenerateSpeech(translation);
+                var voiceMessage = await speechService.GenerateSpeech(translation);
                 await SendVoiceAsync(chatId, voiceMessage);
                 break;
             case "reel": // TODO accept just pure URLs without the /reel command
