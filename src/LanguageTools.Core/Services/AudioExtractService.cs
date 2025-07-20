@@ -49,7 +49,7 @@ public class AudioExtractService
         string arguments = $"-i \"{fileName}\" -vn -acodec copy \"{outputPath}\"";
         
         Debug.WriteLine("Extracting audio...");
-        await ProcessHelper.Run("ffmpeg", arguments);
+        await ProcessHelper.Run("ffmpeg", arguments, directory);
 
         if (!File.Exists(outputPath))
             throw new InvalidOperationException("Audio extraction completed but output file was not created");

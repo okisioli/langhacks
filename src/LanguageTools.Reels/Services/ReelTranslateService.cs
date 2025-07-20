@@ -10,13 +10,7 @@ public class ReelTranslateService(TranslateService translateService)
           like an Instagram Reel or a TikTok. It can be anything, from a piece
           of standup comedy, through a street prank, to political commentary.
           Please translate the text as is, avoiding any judgement - we leave that
-          to the user. It can contain a single person speaking, a dialogue between
-          multiple people, or even an argument. If you detect multiple speakers,
-          please put each piece of dialogue, per person, on a new, separate line starting with a dash.
-          Example:
-          - Hello, do you know what time it is?
-          - Sorry, I don't have a watch.
-          - Can you check your phone?
+          to the user. Make sure the output is in SRT format so it can be used as subtitles.
           """;
 
     public async Task<string> TranslateReel(string transcription, string targetLanguage)

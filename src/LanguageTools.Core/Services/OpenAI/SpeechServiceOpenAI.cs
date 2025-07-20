@@ -14,6 +14,7 @@ public class SpeechServiceOpenAI : ISpeechService
     public SpeechServiceOpenAI(string apiKey, string? systemPrompt = null)
     {
         this.systemPrompt = systemPrompt ?? string.Empty;
+        
         speechToTextClient = new(model: "whisper-1", apiKey);
         textToSpeechClient = new(model: "tts-1", apiKey);
 
@@ -23,8 +24,7 @@ public class SpeechServiceOpenAI : ISpeechService
             this.systemPrompt += Environment.NewLine +
                 """
                 If the audio sounds like a conversation between two or more people,
-                please put each line of dialogue on a new line, and, if possible,
-                mark the different participants as A, B, etc.                
+                please put each line of dialogue on a new line of text, starting with a dash character.   
                 """;
         }
 

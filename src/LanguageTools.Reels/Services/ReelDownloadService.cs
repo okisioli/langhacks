@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using LanguageTools.Core;
 using LanguageTools.Core.Services;
 
 namespace LanguageTools.Reels.Services;
@@ -21,9 +22,11 @@ public class ReelDownloadService
         
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
 
+        string workingDirectory = Constants.GetFullTempFolderPath();
+        
         try
         {
-            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}");
+            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}", workingDirectory);
         }
         catch (Exception)
         {
@@ -32,7 +35,7 @@ public class ReelDownloadService
 
         Console.WriteLine("Download finished.");
         
-        return filename;
+        return Path.Combine(workingDirectory, filename);
     }
 
     public async Task SaveSubtitles(string fileName, string language, string subtitlesContent)

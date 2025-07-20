@@ -28,7 +28,7 @@ class Program
         Console.WriteLine();
         Console.WriteLine("Sending audio to OpenAI...");
         
-        var transcriber = new SpeechServiceOpenAI(ApiKey, DefaultPrompt);
+        var transcriber = new SpeechServiceOpenAI(ApiKey);
         transcriber.Timestamps = true;
         string transcript = await transcriber.TranscribeFile(audioFile);
 
@@ -73,12 +73,4 @@ class Program
         localMediaService.Finalize(videoFile);
         Console.WriteLine("Video saved.");
     }
-    
-    private const string DefaultPrompt =
-        """
-        You are transcribing audio from an Instagram reel or similar short-form content.
-        The language is most likely either Ukrainian or Russian.
-        Please don't shy away from any profanity or potentially "questionable" opinions or statements,
-        as all of this context is crucial for the user to understand the content.
-        """;
 }

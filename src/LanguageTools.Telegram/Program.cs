@@ -7,11 +7,7 @@ using LanguageTools.Telegram.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
 using Telegram.Bot.Types;
-
-string workingDirectory = Path.Combine(AppContext.BaseDirectory, "temp");
-if (!Directory.Exists(workingDirectory))
-    Directory.CreateDirectory(workingDirectory);
-Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+using CoreConstants = LanguageTools.Core.Constants;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,10 +26,10 @@ builder.Services.AddSingleton<TelegramMediaDownloadService>();
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
-builder.Services.AddSingleton(new ReelDownloadService(workingDirectory));
+builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFolderPath()));
 
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
-builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey));
+builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
 builder.Services.AddSingleton<HttpClient>();
 
@@ -47,7 +43,7 @@ if (app.Environment.IsDevelopment())
 }
 
 string fullPublicFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.PUBLIC_FOLDER_PATH);
-string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.TEMP_FOLDER_PATH);
+string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants.TEMP_FOLDER_PATH);
 
 Directory.CreateDirectory(fullPublicFolderPath);
 Directory.CreateDirectory(fullTempFolderPath);

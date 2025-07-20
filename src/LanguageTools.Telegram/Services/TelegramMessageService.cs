@@ -113,6 +113,8 @@ public class TelegramMessageService
 
     private async Task ProcessVoiceMessage(long chatId, Voice voice)
     {
+        speechService.Timestamps = false;
+        
         string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
 
         string transcript = await speechService.TranscribeFile(tempFilePath);
@@ -125,6 +127,8 @@ public class TelegramMessageService
     
     private async Task ProcessVideoNote(long chatId, VideoNote videoNote)
     {
+        speechService.Timestamps = false;
+        
         string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
@@ -142,24 +146,36 @@ public class TelegramMessageService
         // TODO handle arbitrary URL that is not supported by yt-dlp
         
         string? videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
+        
+        // TODO most of this method's code is duplicated in Telegram and CLI apps - unify
 
         if (videoFile == null)
         {
             await SendReply(chatId, "🚫 An error occurred. Please try again later.");
             return;    
         }
+        
+        speechService.Timestamps = true;
+        string targetLanguage = stateManager.GetTargetLanguage(chatId);
 
         string audioFile = await audioExtractService.ExtractAudio(videoFile);
-        
         string transcript = await speechService.TranscribeFile(audioFile);
-        string translation = await reelTranslateService.TranslateReel(transcript,
-            stateManager.GetTargetLanguage(chatId));
+        string translation = await reelTranslateService.TranslateReel(transcript, targetLanguage);
+
+        string targetPath = Path.Combine(Constants.GetFullPublicFolderPath(),
+            Path.GetFileName(videoFile));
         
-        // TODO keep files cached for a couple of days
-        DeleteFile(videoFile);
-        DeleteFile(audioFile);
+        File.Move(videoFile, targetPath);
+
+        await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
         
-        await SendReply(chatId, translation);
+        File.Delete(audioFile);
+        
+        // TODO handle caching (Linear DEF-37)
+
+        string response = $"{Constants.GetServerUrl()}/public/{Path.GetFileName(videoFile)}";
+        
+        await SendReply(chatId, response);
     }
 
     private async Task SendReply(long chatId, string reply)

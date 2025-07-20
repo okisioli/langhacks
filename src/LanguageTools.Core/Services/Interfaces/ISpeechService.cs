@@ -3,6 +3,8 @@
 public interface ISpeechService
 {
     bool Timestamps { get; set; }
+    
     Task<string> TranscribeFile(string audioFilePath);
+    
     Task<BinaryData> GenerateSpeech(string text);
 }
