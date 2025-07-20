@@ -29,7 +29,7 @@ string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_
     ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
 
 // Custom services
-builder.Services.AddSingleton<TelegramMessageService>();
+builder.Services.AddSingleton<TelegramChatService>();
 builder.Services.AddSingleton<TelegramMediaDownloadService>();
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
@@ -67,7 +67,7 @@ app.UseRouting();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 
-var telegramService = app.Services.GetRequiredService<TelegramMessageService>();
+var telegramService = app.Services.GetRequiredService<TelegramService>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 //app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));
@@ -79,6 +79,6 @@ app.Run();
 async Task<IResult> OnUpdateReceived([FromBody] Update update)
 {
     Console.WriteLine($"Update type: {update.Type}");
-    await telegramService.ProcessUpdate(update);
+    await telegramService.PostUpdate(update);
     return Results.Ok();
 }

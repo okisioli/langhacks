@@ -9,9 +9,10 @@ using Telegram.Bot.Types.Enums;
 
 namespace LanguageTools.Telegram.Services;
 
-public class TelegramMessageService
+public class TelegramChatService
 {
     // Media extraction
+    private readonly long chatId;
     private readonly AudioExtractService audioExtractService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
     private readonly ReelDownloadService reelDownloadService;
@@ -24,14 +25,13 @@ public class TelegramMessageService
     private readonly ISpeechService speechService;
     
     private readonly StateManager stateManager;
-    private readonly HttpClient httpClient;
     
     private readonly ITelegramBotClient botClient;
 
     private int? progressMessageId;
     private int? pleaseWaitMessageId;
 
-    public TelegramMessageService(
+    public TelegramChatService(long chatId,
         AudioExtractService audioExtractService,
         TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
@@ -39,6 +39,7 @@ public class TelegramMessageService
         ISpeechService speechService,
         ReelDownloadService reelDownloadService)
     {
+        this.chatId = chatId;
         this.audioExtractService = audioExtractService;
         this.telegramMediaDownloadService = telegramMediaDownloadService;
         this.translateService = translateService;
@@ -46,7 +47,6 @@ public class TelegramMessageService
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         
-        httpClient = new HttpClient();
         stateManager = new StateManager();
         
         string botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
@@ -61,7 +61,6 @@ public class TelegramMessageService
             return;
 
         var msg = update.Message;
-        long chatId = msg.Chat.Id;
 
         if (stateManager.IsBusy)
         {
@@ -81,25 +80,25 @@ public class TelegramMessageService
         switch (msg.Type)
         {
             case MessageType.Voice:
-                _ = ProcessVoiceMessage(chatId, msg.Voice!);
+                _ = ProcessVoiceMessage(msg.Voice!);
                 break;
             case MessageType.VideoNote:
-                _ = ProcessVideoNote(chatId, msg.VideoNote!);
+                _ = ProcessVideoNote(msg.VideoNote!);
                 break;
             case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
-                _ = HandleSlashCommand(chatId, msg.Text);
+                _ = HandleSlashCommand(msg.Text);
                 stateManager.IsBusy = false;
                 break;
             case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
-                _ = ProcessReelUrl(chatId, uri);
+                _ = ProcessReelUrl(uri);
                 break;
             case MessageType.Text when msg.Text is not null:
-                _ = TranslateText(chatId, msg.Text);
+                _ = TranslateText(msg.Text);
                 break;
         }
     }
     
-    private async Task TranslateText(long chatId, string sourceText)
+    private async Task TranslateText(string sourceText)
     {
         stateManager.SetLastMessage(chatId, sourceText);
 
@@ -111,7 +110,7 @@ public class TelegramMessageService
         await botClient.SendMessage(chatId, translation);
     }
 
-    private async Task ProcessVoiceMessage(long chatId, Voice voice)
+    private async Task ProcessVoiceMessage(Voice voice)
     {
         speechService.Timestamps = false;
         
@@ -122,10 +121,10 @@ public class TelegramMessageService
         
         DeleteFile(tempFilePath);
         
-        await SendReply(chatId, translation);
+        await SendReply(translation);
     }
     
-    private async Task ProcessVideoNote(long chatId, VideoNote videoNote)
+    private async Task ProcessVideoNote(VideoNote videoNote)
     {
         speechService.Timestamps = false;
         
@@ -138,10 +137,10 @@ public class TelegramMessageService
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
         
-        await SendReply(chatId, translation);
+        await SendReply(translation);
     }
 
-    private async Task ProcessReelUrl(long chatId, Uri uri)
+    private async Task ProcessReelUrl(Uri uri)
     {
         // TODO handle arbitrary URL that is not supported by yt-dlp
         
@@ -151,7 +150,7 @@ public class TelegramMessageService
 
         if (videoFile == null)
         {
-            await SendReply(chatId, "🚫 Error downloading video file.");
+            await SendReply("🚫 Error downloading video file.");
             return;    
         }
         
@@ -172,7 +171,7 @@ public class TelegramMessageService
 
         if (!await audioExtractService.ConvertSubtitles(subtitlesPath))
         {
-            await SendReply(chatId, "🚫 Error creating or converting subtitles.");
+            await SendReply("🚫 Error creating or converting subtitles.");
             return;
         }
         
@@ -181,16 +180,16 @@ public class TelegramMessageService
         string response = $"{Constants.GetServerUrl()}/api/telegram/view?lang={targetLanguage}" +
             $"&v={Path.GetFileNameWithoutExtension(videoFile)}";
         
-        await SendReply(chatId, response);
+        await SendReply(response);
     }
 
-    private async Task SendReply(long chatId, string reply)
+    private async Task SendReply(string reply)
     {
         await botClient.SendMessage(chatId, reply);
         stateManager.IsBusy = false;
     }
     
-    private async Task HandleSlashCommand(long chatId, string command)
+    private async Task HandleSlashCommand(string command)
     {
         if (!command.StartsWith('/'))
             return;
