@@ -27,6 +27,7 @@ builder.Services.AddSingleton<MediaService>();
 builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
 builder.Services.AddSingleton(new TranslateService(openAiApiKey));
+builder.Services.AddSingleton(new ReelTranslateService(openAiApiKey));
 
 builder.Services.AddSingleton(new ReelDownloadService(workingDirectory));
 builder.Services.AddSingleton<HttpClient>();

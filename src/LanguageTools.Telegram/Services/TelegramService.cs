@@ -10,11 +10,13 @@ namespace LanguageTools.Telegram.Services;
 public class TelegramService
 {
     private readonly string botToken;
+    
     private readonly MediaService mediaService;
     private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
     private readonly ReelDownloadService reelDownloadService;
+    private readonly ReelTranslateService reelTranslateService;
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
 
@@ -22,6 +24,7 @@ public class TelegramService
         MediaService mediaService,
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
+        ReelTranslateService reelTranslateService,
         TranscribeService transcribeService,
         ReelDownloadService reelDownloadService)
     {
@@ -30,6 +33,7 @@ public class TelegramService
         this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.reelDownloadService = reelDownloadService;
+        this.reelTranslateService = reelTranslateService;
         
         httpClient = new HttpClient();
         stateManager = new StateManager();
@@ -130,7 +134,8 @@ public class TelegramService
         string audioFile = await mediaService.ExtractAudio(videoFile);
         
         string transcript = await transcribeService.TranscribeFile(audioFile);
-        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await reelTranslateService.TranslateReel(transcript,
+            stateManager.GetTargetLanguage(chatId));
         
         // TODO keep files cached for a couple of days
         DeleteFile(videoFile);

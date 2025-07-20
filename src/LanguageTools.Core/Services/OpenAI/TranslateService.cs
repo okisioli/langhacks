@@ -30,10 +30,11 @@ public class TranslateService(string apiKey) : ChatCompleteServiceBase(apiKey)
         return await Complete(SystemPromptDetectLanguage, text);
     }
     
-    public async Task<string> Translate(string text, string targetLanguage)
+    public async Task<string> Translate(string text, string targetLanguage, string? additionalContext = null)
     {
         string systemPrompt = SystemPromptTranslate(targetLanguage)
-            + Environment.NewLine + Constants.PROMPT_PROFANITY_OVERRIDE;
+            + Environment.NewLine + Constants.PROMPT_PROFANITY_OVERRIDE
+            + Environment.NewLine + additionalContext ?? string.Empty;
         
         Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
         return await Complete(systemPrompt, text);
