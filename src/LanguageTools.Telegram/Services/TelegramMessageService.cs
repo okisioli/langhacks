@@ -28,6 +28,9 @@ public class TelegramMessageService
     
     private readonly ITelegramBotClient botClient;
 
+    private int? progressMessageId;
+    private int? pleaseWaitMessageId;
+
     public TelegramMessageService(
         AudioExtractService audioExtractService,
         TelegramMediaDownloadService telegramMediaDownloadService,
@@ -75,44 +78,28 @@ public class TelegramMessageService
         
         await botClient.SendChatAction(chatId, ChatAction.Typing);
         
-        if (msg.Type == MessageType.Voice)
+        switch (msg.Type)
         {
-            string text = await ProcessVoiceMessage(chatId, msg.Voice!);
-            reply = await TranslateText(chatId, text);
-        }
-        else if (msg.Type == MessageType.VideoNote)
-        {
-            string text = await ProcessVideoNote(chatId, msg.VideoNote!);
-            reply = await TranslateText(chatId, text);
-        }
-        else if (msg.Type == MessageType.Text)
-        {
-            if (msg.Text!.StartsWith('/')) 
-            {
-                await HandleSlashCommand(chatId, msg.Text);
+            case MessageType.Voice:
+                _ = ProcessVoiceMessage(chatId, msg.Voice!);
+                break;
+            case MessageType.VideoNote:
+                _ = ProcessVideoNote(chatId, msg.VideoNote!);
+                break;
+            case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
+                _ = HandleSlashCommand(chatId, msg.Text);
                 stateManager.IsBusy = false;
-                return;
-            }
-            
-            if (Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri))
-            {
-                reply = await ProcessReelUrl(chatId, uri);
-            }
-            else
-            {
-                reply = await TranslateText(chatId, msg.Text);
-            }
+                break;
+            case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
+                _ = ProcessReelUrl(chatId, uri);
+                break;
+            case MessageType.Text when msg.Text is not null:
+                _ = TranslateText(chatId, msg.Text);
+                break;
         }
-        
-        stateManager.IsBusy = false;
-
-        if (reply == null)
-            await botClient.SendMessage(chatId, "🚫 An error occurred. Please try again later.");
-        else
-            await botClient.SendMessage(chatId, reply);
     }
-
-    private async Task<string> TranslateText(long chatId, string sourceText)
+    
+    private async Task TranslateText(long chatId, string sourceText)
     {
         stateManager.SetLastMessage(chatId, sourceText);
 
@@ -121,10 +108,10 @@ public class TelegramMessageService
         
         stateManager.SetLastTranslation(chatId, translation);
         
-        return translation;
+        await botClient.SendMessage(chatId, translation);
     }
 
-    private async Task<string> ProcessVoiceMessage(long chatId, Voice voice)
+    private async Task ProcessVoiceMessage(long chatId, Voice voice)
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
 
@@ -133,10 +120,10 @@ public class TelegramMessageService
         
         DeleteFile(tempFilePath);
         
-        return translation;
+        await SendReply(chatId, translation);
     }
     
-    private async Task<string> ProcessVideoNote(long chatId, VideoNote videoNote)
+    private async Task ProcessVideoNote(long chatId, VideoNote videoNote)
     {
         string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
@@ -147,18 +134,21 @@ public class TelegramMessageService
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
         
-        return translation;
+        await SendReply(chatId, translation);
     }
 
-    private async Task<string?> ProcessReelUrl(long chatId, Uri uri)
+    private async Task ProcessReelUrl(long chatId, Uri uri)
     {
         // TODO handle arbitrary URL that is not supported by yt-dlp
         
         string? videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
 
         if (videoFile == null)
-            return null;
-        
+        {
+            await SendReply(chatId, "🚫 An error occurred. Please try again later.");
+            return;    
+        }
+
         string audioFile = await audioExtractService.ExtractAudio(videoFile);
         
         string transcript = await speechService.TranscribeFile(audioFile);
@@ -169,7 +159,13 @@ public class TelegramMessageService
         DeleteFile(videoFile);
         DeleteFile(audioFile);
         
-        return translation;
+        await SendReply(chatId, translation);
+    }
+
+    private async Task SendReply(long chatId, string reply)
+    {
+        await botClient.SendMessage(chatId, reply);
+        stateManager.IsBusy = false;
     }
     
     private async Task HandleSlashCommand(long chatId, string command)
