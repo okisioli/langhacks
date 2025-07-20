@@ -11,8 +11,16 @@ using CoreConstants = LanguageTools.Core.Constants;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddRazorPages()
+        .AddRazorRuntimeCompilation();
+}
+else
+{
+    builder.Services.AddRazorPages();
+}
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRazorPages();
@@ -35,7 +43,6 @@ builder.Services.AddSingleton<HttpClient>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -52,6 +59,8 @@ app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(fullPublicFolderPath),
     RequestPath = Constants.PUBLIC_FOLDER_URL,
+    ServeUnknownFileTypes = true,
+    DefaultContentType = "application/octet-stream"
 });
 app.UseStaticFiles(); // Keep this existing line to serve from wwwroot as well
 app.UseRouting();

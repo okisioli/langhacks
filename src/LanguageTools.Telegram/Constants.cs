@@ -1,12 +1,12 @@
 ﻿namespace LanguageTools.Telegram;
 
-internal static class Constants
+public static class Constants
 {
     internal const string ENV_VARIABLE_BOT_TOKEN = "DEV_APIKEY_TELEGRAM_TRANSLATORBOT";
     internal const string ENV_VARIABLE_OPENAI_APIKEY = "DEV_APIKEY_OPENAI_SANDBOX";
     
     internal const string PUBLIC_FOLDER_PATH = "public";
-    internal const string PUBLIC_FOLDER_URL = "/public";
+    public const string PUBLIC_FOLDER_URL = "/public";
 
     internal const string PROMPT_REEL_TRANSCRIPT =
         """
