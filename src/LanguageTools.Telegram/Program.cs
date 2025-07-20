@@ -5,6 +5,7 @@ using LanguageTools.Reels.Services;
 using LanguageTools.Telegram;
 using LanguageTools.Telegram.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
 using Telegram.Bot.Types;
 
 string workingDirectory = Path.Combine(AppContext.BaseDirectory, "temp");
@@ -18,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddRazorPages();
 
 string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_OPENAI_APIKEY)
     ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
@@ -44,11 +46,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(AppContext.BaseDirectory, "public")),
+    RequestPath = "/public"
+});
+app.UseStaticFiles(); // Keep this existing line to serve from wwwroot as well
+app.UseRouting();
+app.UseAuthorization();
 app.UseHttpsRedirection();
 
 var telegramService = app.Services.GetRequiredService<TelegramMessageService>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
+//app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));
+
+app.MapRazorPages();
 
 app.Run();
 
