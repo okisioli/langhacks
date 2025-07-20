@@ -151,7 +151,7 @@ public class TelegramMessageService
 
         if (videoFile == null)
         {
-            await SendReply(chatId, "🚫 An error occurred. Please try again later.");
+            await SendReply(chatId, "🚫 Error downloading video file.");
             return;    
         }
         
@@ -166,11 +166,15 @@ public class TelegramMessageService
             Path.GetFileName(videoFile));
         
         File.Move(videoFile, targetPath);
-
-        string subtitlesPath = await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
-        await audioExtractService.ConvertSubtitles(subtitlesPath);
-        
         File.Delete(audioFile);
+        
+        string subtitlesPath = await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
+
+        if (!await audioExtractService.ConvertSubtitles(subtitlesPath))
+        {
+            await SendReply(chatId, "🚫 Error creating or converting subtitles.");
+            return;
+        }
         
         // TODO handle caching (Linear DEF-37)
 
