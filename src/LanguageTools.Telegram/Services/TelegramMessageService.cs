@@ -105,8 +105,11 @@ public class TelegramMessageService
         }
         
         stateManager.IsBusy = false;
-        
-        await botClient.SendMessage(chatId, reply);
+
+        if (reply == null)
+            await botClient.SendMessage(chatId, "🚫 An error occurred. Please try again later.");
+        else
+            await botClient.SendMessage(chatId, reply);
     }
 
     private async Task<string> TranslateText(long chatId, string sourceText)
@@ -147,11 +150,15 @@ public class TelegramMessageService
         return translation;
     }
 
-    private async Task<string> ProcessReelUrl(long chatId, Uri uri)
+    private async Task<string?> ProcessReelUrl(long chatId, Uri uri)
     {
         // TODO handle arbitrary URL that is not supported by yt-dlp
+        
+        string? videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
 
-        string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
+        if (videoFile == null)
+            return null;
+        
         string audioFile = await audioExtractService.ExtractAudio(videoFile);
         
         string transcript = await speechService.TranscribeFile(audioFile);

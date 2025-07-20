@@ -15,14 +15,21 @@ public class ReelDownloadService
             Directory.CreateDirectory(outputDirectory);
     }
     
-    public async Task<string> DownloadVideo(string url)
+    public async Task<string?> DownloadVideo(string url)
     {
         string filename = DateTime.Now.Ticks + ".mp4";
         
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
-        
-        await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}");
-        
+
+        try
+        {
+            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}");
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+
         Console.WriteLine("Download finished.");
         
         return filename;
