@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using LanguageTools.Core;
+﻿using LanguageTools.Core;
 using LanguageTools.Core.Services;
 
 namespace LanguageTools.Reels.Services;
@@ -38,10 +37,11 @@ public class ReelDownloadService
         return Path.Combine(workingDirectory, filename);
     }
 
-    public async Task SaveSubtitles(string fileName, string language, string subtitlesContent)
+    public async Task<string> SaveSubtitles(string fileName, string language, string subtitlesContent)
     {
         string outputPath = Path.Combine(outputDirectory, $"{NoExt(fileName)}.{language}.srt");
         await File.WriteAllTextAsync(outputPath, subtitlesContent);
+        return outputPath;
     }
 
     public void Finalize(string fileName)

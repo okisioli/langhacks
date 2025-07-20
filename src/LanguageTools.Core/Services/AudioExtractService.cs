@@ -56,4 +56,12 @@ public class AudioExtractService
 
         return outputPath;
     }
+
+    public async Task ConvertSubtitles(string fullSubtitlePath)
+    {
+        string workingDir = Path.GetDirectoryName(fullSubtitlePath);
+        string subtitlesName = Path.GetFileNameWithoutExtension(fullSubtitlePath);
+        await ProcessHelper.Run("ffmpeg", $"-i {subtitlesName}.srt {subtitlesName}.vtt", workingDir);
+        File.Delete(fullSubtitlePath);
+    }
 }
