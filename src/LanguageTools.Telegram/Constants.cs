@@ -1,11 +1,11 @@
 ﻿namespace LanguageTools.Telegram;
 
-public class Constants
+internal static class Constants
 {
-    public const string ENV_VARIABLE_BOT_TOKEN = "DEV_APIKEY_TELEGRAM_TRANSLATORBOT";
-    public const string ENV_VARIABLE_OPENAI_APIKEY = "DEV_APIKEY_OPENAI_SANDBOX";
+    internal const string ENV_VARIABLE_BOT_TOKEN = "DEV_APIKEY_TELEGRAM_TRANSLATORBOT";
+    internal const string ENV_VARIABLE_OPENAI_APIKEY = "DEV_APIKEY_OPENAI_SANDBOX";
     
-    public const string KEY_CHAT_ID = "chat_id";
-    public const string KEY_TEXT = "text";
-    public const string KEY_ACTION = "action";
+    internal const string TEMP_FOLDER_PATH = "temp";
+    internal const string PUBLIC_FOLDER_PATH = "public";
+    internal const string PUBLIC_FOLDER_URL = "/public";
 }

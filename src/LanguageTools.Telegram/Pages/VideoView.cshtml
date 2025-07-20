@@ -1,4 +1,5 @@
 ﻿@page "/api/telegram/view"
+@using LanguageTools.Telegram
 @model LanguageTools.Telegram.Pages.VideoView
 
 @{
@@ -18,7 +19,7 @@
             Current date and time: @DateTime.Now.ToString("f")
         </H3>
         
-        <img src="/public/image.jpg" alt="My image" />
+        <img src="@Constants.PUBLIC_FOLDER_URL/image.jpg" alt="My image" />
     </div>
 </div>
 </body>

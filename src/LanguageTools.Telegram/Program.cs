@@ -46,11 +46,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+string fullPublicFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.PUBLIC_FOLDER_PATH);
+string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.TEMP_FOLDER_PATH);
+
+Directory.CreateDirectory(fullPublicFolderPath);
+Directory.CreateDirectory(fullTempFolderPath);
+
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(
-        Path.Combine(AppContext.BaseDirectory, "public")),
-    RequestPath = "/public"
+    FileProvider = new PhysicalFileProvider(fullPublicFolderPath),
+    RequestPath = Constants.PUBLIC_FOLDER_URL,
 });
 app.UseStaticFiles(); // Keep this existing line to serve from wwwroot as well
 app.UseRouting();
