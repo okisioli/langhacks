@@ -1,0 +1,46 @@
+﻿using OpenAI.Chat;
+
+namespace LanguageTools.Core.Services.OpenAI;
+
+public class TranslateService(string apiKey) : ChatCompleteServiceBase(apiKey)
+{
+    private const string SystemPromptDetectLanguage =
+        """
+        You are given a piece of text and your goal is to detect its language.
+        Please respond using only a single, two-letter ISO 639 language code.
+        """;
+    
+    private const string SystemPromptReformulate =
+        """
+        Given this sentence or piece of text, please provide any alternative way
+        of expressing the same thing, using different words. The goal is for the user
+        to learn a language, and there's always multiple ways of saying the same thing.
+        """ ;
+    
+    private static string SystemPromptTranslate(string targetLanguage) =>
+        $"""
+         Please always respond by translating the provided message into the following language: {targetLanguage}.
+         Please never 'reply' or 'answer', only repeat what you receive in the target language.
+         The source of the message might be direct text input, a voice message transcription,
+         or even a reel / clip being forwarded among users.
+         """;
+
+    public async Task<string> DetectLanguage(string text)
+    {
+        return await Complete(SystemPromptDetectLanguage, text);
+    }
+    
+    public async Task<string> Translate(string text, string targetLanguage)
+    {
+        string systemPrompt = SystemPromptTranslate(targetLanguage)
+            + Environment.NewLine + Constants.PROMPT_PROFANITY_OVERRIDE;
+        
+        Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
+        return await Complete(systemPrompt, text);
+    }
+
+    public async Task<string> Reformulate(string text)
+    {
+        return await Complete(SystemPromptReformulate, text);
+    }
+}

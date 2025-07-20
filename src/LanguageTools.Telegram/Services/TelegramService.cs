@@ -12,7 +12,7 @@ public class TelegramService
     private readonly string botToken;
     private readonly MediaService mediaService;
     private readonly MediaDownloadService mediaDownloadService;
-    private readonly MultiPurposeTranslateService multiPurposeTranslateService;
+    private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
     private readonly ReelDownloadService reelDownloadService;
     private readonly StateManager stateManager;
@@ -21,13 +21,13 @@ public class TelegramService
     public TelegramService(
         MediaService mediaService,
         MediaDownloadService mediaDownloadService,
-        MultiPurposeTranslateService multiPurposeTranslateService,
+        TranslateService translateService,
         TranscribeService transcribeService,
         ReelDownloadService reelDownloadService)
     {
         this.mediaService = mediaService;
         this.mediaDownloadService = mediaDownloadService;
-        this.multiPurposeTranslateService = multiPurposeTranslateService;
+        this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.reelDownloadService = reelDownloadService;
         
@@ -88,7 +88,7 @@ public class TelegramService
     {
         stateManager.SetLastMessage(chatId, sourceText);
 
-        string translation = await multiPurposeTranslateService.Translate(sourceText,
+        string translation = await translateService.Translate(sourceText,
             stateManager.GetTargetLanguage(chatId));
         
         stateManager.SetLastTranslation(chatId, translation);
@@ -101,7 +101,7 @@ public class TelegramService
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await transcribeService.TranscribeFile(tempFilePath);
-        string translation = await multiPurposeTranslateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
         
@@ -114,7 +114,7 @@ public class TelegramService
         string tempAudioPath = await mediaService.ExtractAudio(tempFilePath);
         
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
-        string translation = await multiPurposeTranslateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
@@ -130,7 +130,7 @@ public class TelegramService
         string audioFile = await mediaService.ExtractAudio(videoFile);
         
         string transcript = await transcribeService.TranscribeFile(audioFile);
-        string translation = await multiPurposeTranslateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
         
         // TODO keep files cached for a couple of days
         DeleteFile(videoFile);
@@ -198,7 +198,7 @@ public class TelegramService
                 await SendMessage(chatId, "👍");
                 break;
             case "alt" when !string.IsNullOrEmpty(lastMessage):
-                string alternative = await multiPurposeTranslateService.Reformulate(stateManager.GetLastTranslation(chatId));
+                string alternative = await translateService.Reformulate(stateManager.GetLastTranslation(chatId));
                 stateManager.SetLastTranslation(chatId, alternative);
                 await SendMessage(chatId, alternative);
                 break;
