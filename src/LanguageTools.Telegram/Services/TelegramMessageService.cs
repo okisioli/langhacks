@@ -167,13 +167,15 @@ public class TelegramMessageService
         
         File.Move(videoFile, targetPath);
 
-        await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
+        string subtitlesPath = await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
+        await audioExtractService.ConvertSubtitles(subtitlesPath);
         
         File.Delete(audioFile);
         
         // TODO handle caching (Linear DEF-37)
 
-        string response = $"{Constants.GetServerUrl()}/api/telegram/view?v={Path.GetFileNameWithoutExtension(videoFile)}";
+        string response = $"{Constants.GetServerUrl()}/api/telegram/view?lang={targetLanguage}" +
+            $"&v={Path.GetFileNameWithoutExtension(videoFile)}";
         
         await SendReply(chatId, response);
     }
