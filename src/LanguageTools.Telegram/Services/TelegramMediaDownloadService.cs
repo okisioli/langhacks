@@ -3,12 +3,12 @@ using Telegram.Bot.Types;
 
 namespace LanguageTools.Telegram.Services;
 
-public class MediaDownloadService
+public class TelegramMediaDownloadService
 {
     private readonly HttpClient httpClient;
     private readonly string botToken;
 
-    public MediaDownloadService(HttpClient httpClient)
+    public TelegramMediaDownloadService(HttpClient httpClient)
     {
         this.httpClient = httpClient;
         botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN) 

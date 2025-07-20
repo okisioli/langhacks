@@ -1,4 +1,5 @@
 using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
 using LanguageTools.Telegram;
@@ -23,8 +24,8 @@ string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_
 
 // Custom services
 builder.Services.AddSingleton<TelegramService>();
-builder.Services.AddSingleton<MediaService>();
-builder.Services.AddSingleton<MediaDownloadService>();
+builder.Services.AddSingleton<IWebMediaService, WebMediaService>();
+builder.Services.AddSingleton<TelegramMediaDownloadService>();
 builder.Services.AddSingleton(new TranscribeService(openAiApiKey));
 builder.Services.AddSingleton(new TranslateService(openAiApiKey));
 builder.Services.AddSingleton(new ReelTranslateService(openAiApiKey));

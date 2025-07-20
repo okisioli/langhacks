@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Headers;
 using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
 using Telegram.Bot.Types;
@@ -11,8 +12,8 @@ public class TelegramService
 {
     private readonly string botToken;
     
-    private readonly MediaService mediaService;
-    private readonly MediaDownloadService mediaDownloadService;
+    private readonly IWebMediaService webMediaService;
+    private readonly TelegramMediaDownloadService telegramMediaDownloadService;
     private readonly TranslateService translateService;
     private readonly TranscribeService transcribeService;
     private readonly ReelDownloadService reelDownloadService;
@@ -21,15 +22,15 @@ public class TelegramService
     private readonly HttpClient httpClient;
 
     public TelegramService(
-        MediaService mediaService,
-        MediaDownloadService mediaDownloadService,
+        IWebMediaService webMediaService,
+        TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
         TranscribeService transcribeService,
         ReelDownloadService reelDownloadService)
     {
-        this.mediaService = mediaService;
-        this.mediaDownloadService = mediaDownloadService;
+        this.webMediaService = webMediaService;
+        this.telegramMediaDownloadService = telegramMediaDownloadService;
         this.translateService = translateService;
         this.transcribeService = transcribeService;
         this.reelDownloadService = reelDownloadService;
@@ -102,7 +103,7 @@ public class TelegramService
 
     private async Task<string> ProcessVoiceMessage(long chatId, Voice voice)
     {
-        string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
+        string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
 
         string transcript = await transcribeService.TranscribeFile(tempFilePath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
@@ -114,8 +115,8 @@ public class TelegramService
     
     private async Task<string> ProcessVideoNote(long chatId, VideoNote videoNote)
     {
-        string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
-        string tempAudioPath = await mediaService.ExtractAudio(tempFilePath);
+        string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
+        string tempAudioPath = await webMediaService.ExtractAudio(tempFilePath);
         
         string transcript = await transcribeService.TranscribeFile(tempAudioPath);
         string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
@@ -131,7 +132,7 @@ public class TelegramService
         // TODO handle arbitrary URL that is not supported by yt-dlp
 
         string videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
-        string audioFile = await mediaService.ExtractAudio(videoFile);
+        string audioFile = await webMediaService.ExtractAudio(videoFile);
         
         string transcript = await transcribeService.TranscribeFile(audioFile);
         string translation = await reelTranslateService.TranslateReel(transcript,

@@ -3,7 +3,7 @@ using LanguageTools.Core.Services.Interfaces;
 
 namespace LanguageTools.Core.Services;
 
-public class MediaService : IMediaService
+public class WebMediaService : IWebMediaService
 {
     public async Task<string> ExtractAudio(string fileName, string? outputFileName = null)
     {

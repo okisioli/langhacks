@@ -1,4 +1,5 @@
 ﻿using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services.Interfaces;
 
@@ -12,19 +13,19 @@ public class LocalCachedContentService : ICachedContentService
     // Cached resources not needed in the browser - audio and transcripts
     private readonly string privateCachePath;
 
-    private readonly MediaService mediaService;
+    private readonly IWebMediaService webMediaService;
     private readonly ReelDownloadService reelDownloadService;
     private readonly TranscribeService transcribeService;
     private readonly TranslateService translateService;
 
     public LocalCachedContentService(
-        MediaService mediaService,
+        IWebMediaService webMediaService,
         ReelDownloadService reelDownloadService,
         TranscribeService transcribeService,
         TranslateService translateService,
         string publicFolderPath)
     {
-        this.mediaService = mediaService;
+        this.webMediaService = webMediaService;
         this.reelDownloadService = reelDownloadService;
         this.transcribeService = transcribeService;
         this.translateService = translateService;
@@ -55,7 +56,7 @@ public class LocalCachedContentService : ICachedContentService
                 File.Delete(cachedAudioPath);
             }
             
-            string extractedAudioPath = await mediaService.ExtractAudio(downloadedVideoPath);
+            string extractedAudioPath = await webMediaService.ExtractAudio(downloadedVideoPath);
             
             File.Move(downloadedVideoPath, cachedVideoPath);
             File.Move(extractedAudioPath, cachedAudioPath);
