@@ -3,6 +3,7 @@ using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
+using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -10,8 +11,6 @@ namespace LanguageTools.Telegram.Services;
 
 public class TelegramMessageService
 {
-    private readonly string botToken;
-    
     // Media extraction
     private readonly AudioExtractService audioExtractService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
@@ -26,6 +25,8 @@ public class TelegramMessageService
     
     private readonly StateManager stateManager;
     private readonly HttpClient httpClient;
+    
+    private readonly ITelegramBotClient botClient;
 
     public TelegramMessageService(
         AudioExtractService audioExtractService,
@@ -45,8 +46,10 @@ public class TelegramMessageService
         httpClient = new HttpClient();
         stateManager = new StateManager();
         
-        botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
+        string botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
             ?? throw new Exception("Bot token environment variable not set");
+        
+        botClient = new TelegramBotClient(botToken);
     }
     
     public async Task ProcessUpdate(Update update)
@@ -59,7 +62,7 @@ public class TelegramMessageService
 
         if (stateManager.IsBusy)
         {
-            ShowBusyMessage(chatId);
+            await botClient.SendMessage(chatId, "⏰ Please wait..");
             return;
         }
 
@@ -70,7 +73,7 @@ public class TelegramMessageService
 
         string? reply = null;
         
-        await SendTypingIndicatorAsync(botToken, chatId);
+        await botClient.SendChatAction(chatId, ChatAction.Typing);
         
         if (msg.Type == MessageType.Voice)
         {
@@ -103,7 +106,7 @@ public class TelegramMessageService
         
         stateManager.IsBusy = false;
         
-        await SendMessage(chatId, reply);
+        await botClient.SendMessage(chatId, reply);
     }
 
     private async Task<string> TranslateText(long chatId, string sourceText)
@@ -161,51 +164,7 @@ public class TelegramMessageService
         
         return translation;
     }
-
-    private async Task SendMessage(long? chatId, string message)
-    {
-        if (chatId == null)
-            return;
-
-        string url = $"https://api.telegram.org/bot{botToken}/sendMessage";
-
-        var payload = new Dictionary<string, string>
-        {
-            [Constants.KEY_CHAT_ID] = chatId.ToString(),
-            [Constants.KEY_TEXT] = message
-        };
-        
-        var content = new FormUrlEncodedContent(payload);
-        await httpClient.PostAsync(url, content);
-    }
     
-    public async Task SendVoiceAsync(long chatId, BinaryData speechData)
-    {
-        using var content = new MultipartFormDataContent();
-
-        var voiceContent = new StreamContent(speechData.ToStream());
-        voiceContent.Headers.ContentType = new MediaTypeHeaderValue("audio/mpeg");
-
-        content.Add(voiceContent, "voice", "voice.mp3");
-        content.Add(new StringContent(chatId.ToString()), Constants.KEY_CHAT_ID);
-
-        var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendVoice", content);
-        response.EnsureSuccessStatusCode();
-    }
-    
-    public async Task SendTypingIndicatorAsync(string botToken, long chatId)
-    {
-        var payload = new Dictionary<string, string>
-        {
-            [Constants.KEY_CHAT_ID] = chatId.ToString(),
-            [Constants.KEY_ACTION] = "typing"
-        };
-
-        var content = new FormUrlEncodedContent(payload);
-        var response = await httpClient.PostAsync($"https://api.telegram.org/bot{botToken}/sendChatAction", content);
-        response.EnsureSuccessStatusCode();
-    }
-
     private async Task HandleSlashCommand(long chatId, string command)
     {
         if (!command.StartsWith('/'))
@@ -218,29 +177,30 @@ public class TelegramMessageService
         {
             case "to" when split.Length == 2:
                 stateManager.SetTargetLanguage(chatId, split[1]);
-                await SendMessage(chatId, "👍");
+                await botClient.SendMessage(chatId, "👍");
                 break;
+            
             case "alt" when !string.IsNullOrEmpty(lastMessage):
                 string alternative = await translateService.Reformulate(stateManager.GetLastTranslation(chatId));
                 stateManager.SetLastTranslation(chatId, alternative);
-                await SendMessage(chatId, alternative);
+                await botClient.SendMessage(chatId, alternative);
                 break;
+            
             case "speak" when !string.IsNullOrEmpty(lastMessage):
                 string translation = stateManager.GetLastTranslation(chatId);
                 var voiceMessage = await speechService.GenerateSpeech(translation);
-                await SendVoiceAsync(chatId, voiceMessage);
+                var stream = new MemoryStream(voiceMessage.ToArray());
+                var inputFile = new InputFileStream(stream, fileName: "voice.ogg");
+                await botClient.SendVoice(chatId, inputFile);
                 break;
+            
             case "reel": // TODO accept just pure URLs without the /reel command
                 break;
+            
             default:
-                await SendMessage(chatId, "❓");
+                await botClient.SendMessage(chatId, "❓");
                 break;
         }
-    }
-
-    private async Task ShowBusyMessage(long chatId)
-    {
-        await SendMessage(chatId, "⏰ Please wait..");
     }
     
     private void DeleteFile(string path)
