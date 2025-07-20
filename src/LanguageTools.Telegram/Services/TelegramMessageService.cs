@@ -173,7 +173,7 @@ public class TelegramMessageService
         
         // TODO handle caching (Linear DEF-37)
 
-        string response = $"{Constants.GetServerUrl()}/public/{Path.GetFileName(videoFile)}";
+        string response = $"{Constants.GetServerUrl()}/api/telegram/view?v={Path.GetFileNameWithoutExtension(videoFile)}";
         
         await SendReply(chatId, response);
     }

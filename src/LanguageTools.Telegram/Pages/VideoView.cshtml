@@ -4,6 +4,8 @@
 
 @{
     Layout = null;
+
+    string videoFileName = Request.Query["v"] + ".mp4";
 }
 
 <!DOCTYPE html>
@@ -19,6 +21,10 @@
             Current date and time: @DateTime.Now.ToString("f")
         </H3>
         
+        <video controls>
+            <source src="@Constants.PUBLIC_FOLDER_URL/@videoFileName" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
         <img src="@Constants.PUBLIC_FOLDER_URL/image.jpg" alt="My image" />
     </div>
 </div>

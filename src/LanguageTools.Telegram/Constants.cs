@@ -20,5 +20,5 @@ internal static class Constants
         => Path.Combine(AppContext.BaseDirectory, PUBLIC_FOLDER_PATH);
     
     internal static string GetServerUrl()
-        => Environment.GetEnvironmentVariable("PROD_SERVER_URL") ?? "http://localhost:7294";
+        => Environment.GetEnvironmentVariable("PROD_SERVER_URL") ?? "https://localhost:7294";
 }
