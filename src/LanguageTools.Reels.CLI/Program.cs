@@ -22,6 +22,9 @@ class Program
         var mediaService = new AudioExtractService();
         var localMediaService = new ReelDownloadService(OutputPath);
 
+        localMediaService.DownloadProgress += status =>
+            Console.WriteLine("Download progress: " + status.Percent);
+
         string videoFile = await localMediaService.DownloadVideo(url);
         string audioFile = await mediaService.ExtractAudio(videoFile);
 

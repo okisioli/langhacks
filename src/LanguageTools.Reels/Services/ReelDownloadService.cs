@@ -7,6 +7,8 @@ public class ReelDownloadService
 {
     private readonly string outputDirectory;
     
+    public event Action<ReelDownloadStatus> DownloadProgress;
+    
     public ReelDownloadService(string outputDirectory)
     {
         this.outputDirectory = outputDirectory;
@@ -25,7 +27,8 @@ public class ReelDownloadService
         
         try
         {
-            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}", workingDirectory);
+            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}",
+                workingDirectory, OnOutput, OnError);
         }
         catch (Exception)
         {
@@ -65,6 +68,17 @@ public class ReelDownloadService
 
         File.Move(fileName, destination);
         File.Delete(tempAudioFile);
+    }
+
+    private void OnOutput(string message)
+    {
+        if (ReelDownloadStatus.Parse(message) is { } status)
+            DownloadProgress?.Invoke(status);
+    }
+
+    private static void OnError(string message)
+    {
+        Console.WriteLine($"ERROR while downloading: {message}");
     }
 
     private static string NoExt(string fileName)

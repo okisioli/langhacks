@@ -12,9 +12,15 @@ public static class ProcessHelper
     /// <param name="fileName">The name of the executable to run</param>
     /// <param name="arguments">The command line arguments</param>
     /// <param name="workingDirectory">Optional working directory for the process</param>
-    /// <returns>True if the process completed successfully (exit code 0), false otherwise</returns>
+    /// <param name="onOutput"> Optional callback invoked for each line of standard output.</param>
+    /// <param name="onError"> Optional callback invoked for each line of standard error.</param> <returns>True if the process completed successfully (exit code 0), false otherwise</returns>
     /// <exception cref="InvalidOperationException">Thrown when the process exits with a non-zero code</exception>
-    public static async Task Run(string fileName, string arguments, string? workingDirectory = null)
+    public static async Task Run(
+        string fileName,
+        string arguments,
+        string? workingDirectory = null,
+        Action<string>? onOutput = null,
+        Action<string>? onError = null)
     {
         using var process = new Process
         {
@@ -31,19 +37,20 @@ public static class ProcessHelper
         };
 
         var errorOutput = new StringBuilder();
-        process.ErrorDataReceived += (_, e) => 
+
+        process.ErrorDataReceived += (_, e) =>
         {
             if (e.Data != null)
             {
                 errorOutput.AppendLine(e.Data);
-                Console.Error.WriteLine(e.Data);
+                onError?.Invoke(e.Data);
             }
         };
 
-        process.OutputDataReceived += (_, e) => 
-        { 
-            if (e.Data != null) 
-                Console.Out.WriteLine(e.Data); 
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data != null)
+                onOutput?.Invoke(e.Data);
         };
 
         process.Start();
