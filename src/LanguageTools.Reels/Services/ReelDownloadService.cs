@@ -57,14 +57,16 @@ public class ReelDownloadService
 
     public void Finalize(string fileName)
     {
-        string destination = Path.Combine(outputDirectory, NoExt(fileName));
-
+        string destination = Path.Combine(outputDirectory, Path.GetFileName(fileName));
+        string tempAudioFile = Path.Combine(Constants.GetFullTempFolderPath(), $"{NoExt(fileName)}_audio.mp4");
+        
         if (File.Exists(destination))
             File.Delete(destination);
-        
+
         File.Move(fileName, destination);
-        File.Delete($"{NoExt(fileName)}_audio.mp4");
+        File.Delete(tempAudioFile);
     }
 
-    private string NoExt(string fileName) => Path.GetFileNameWithoutExtension(fileName);
+    private static string NoExt(string fileName)
+        => Path.GetFileNameWithoutExtension(fileName);
 }
