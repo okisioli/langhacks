@@ -37,7 +37,10 @@ public class SpeechServiceOpenAI : ISpeechService
         
         var options = new AudioTranscriptionOptions
         {
-            Prompt = systemPrompt,
+            // TODO test system prompt - seemed to throw it off and seems to work (better) without it
+            // TODO check if profanity is preserved without it
+            // Prompt = systemPrompt,
+
             ResponseFormat = Timestamps
                 ? AudioTranscriptionFormat.Srt
                 : AudioTranscriptionFormat.Text,
