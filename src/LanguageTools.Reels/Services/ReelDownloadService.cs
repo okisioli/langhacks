@@ -57,7 +57,8 @@ public class ReelDownloadService
 
     public void Finalize(string fileName)
     {
-        string destination = Path.Combine(outputDirectory, fileName);
+        string destination = Path.Combine(outputDirectory, NoExt(fileName));
+
         if (File.Exists(destination))
             File.Delete(destination);
         
