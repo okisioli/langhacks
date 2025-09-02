@@ -3,13 +3,16 @@
 .vs
 vscode
 
-
 ### DotnetCore ###
 # .NET Core build folders
 bin/
 obj/
 build/
+publish/
 
 # Common node modules locations
 /node_modules
 /wwwroot/node_modules
+
+# Secrets
+.env
