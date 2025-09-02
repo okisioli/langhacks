@@ -17,7 +17,7 @@ public class ReelDownloadService
     
     public async Task<string?> DownloadVideo(string url)
     {
-        string filename = DateTime.Now.Ticks + ".mp4";
+        string filename = DateTime.Now.Ticks.ToString();
         
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
 
@@ -34,7 +34,18 @@ public class ReelDownloadService
 
         Console.WriteLine("Download finished.");
         
-        return Path.Combine(workingDirectory, filename);
+        // TODO LATER don't guess, find out which format yt-dlp actually downloaded
+        string mp4File = Path.Combine(workingDirectory, filename + ".mp4");
+        string webmFile = Path.Combine(workingDirectory, filename + ".webm");
+        
+        if (File.Exists(mp4File))
+            return mp4File;
+        
+        if (File.Exists(webmFile))
+            return webmFile;
+        
+        throw new FileNotFoundException("yt-dlp downloaded file in unexpected format and we don't know its extension. " +
+            "Only MP4 or WEBM are currectly expected / assumed.");
     }
 
     public async Task<string> SaveSubtitles(string fileName, string language, string subtitlesContent)
