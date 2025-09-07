@@ -1,4 +1,4 @@
-name: CI/CD - Build & Publish
+name: Build & Publish Telegram Bot
 
 on:
   push:
@@ -40,7 +40,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Docker image
-        run: docker build -t ghcr.io/${{ github.actor }}/${{ github.repository }}:latest .
+        run: docker build -t ghcr.io/${{ github.actor }}/langhacks-telegram:latest .
 
       - name: Push Docker image
-        run: docker push ghcr.io/${{ github.actor }}/${{ github.repository }}:latest
+        run: docker push ghcr.io/${{ github.actor }}/langhacks-telegram:latest
