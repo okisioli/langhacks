@@ -12,7 +12,7 @@
 # RUN dotnet publish ./LanguageTools.Telegram/LanguageTools.Telegram.csproj -c Release -o /out /p:UseAppHost=false
 
 # ===== Runtime stage =====
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
 # Listen on 8080 (non-root friendly)
@@ -20,8 +20,7 @@ ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
 # Copy published binaries
-# COPY --from=build /out .
-COPY ./out .
+COPY ./build/Release .
 
 # Use the main web project's assembly name here
 ENTRYPOINT ["dotnet", "LanguageTools.Telegram.dll"]
