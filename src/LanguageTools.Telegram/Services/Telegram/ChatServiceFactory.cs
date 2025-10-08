@@ -1,28 +1,27 @@
-﻿using LanguageTools.Core.Services;
+﻿using System.Collections.Concurrent;
+using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
 using Telegram.Bot.Types;
 
 namespace LanguageTools.Telegram.Services.Telegram;
 
-public class ChatFactory
+public class ChatServiceFactory
 {
     private readonly IServiceProvider serviceProvider;
-    private readonly Dictionary<long, ChatService> chatServices = new();
+    private readonly ConcurrentDictionary<long, ChatService> chatServices = new();
 
-    public ChatFactory(IServiceProvider serviceProvider)
+    public ChatServiceFactory(IServiceProvider serviceProvider)
     {
         this.serviceProvider = serviceProvider;
     }
 
-    public async Task PostUpdate(Update update)
+    public ChatService GetChatService(long chatId)
     {
-        if (update.Message?.Chat.Id is { } chatId)
-        {
+        if (!chatServices.ContainsKey(chatId))
             CreateChatService(chatId);
-
-            await chatServices[chatId].ProcessUpdate(update);
-        }
+        
+        return chatServices[chatId];
     }
     
     private void CreateChatService(long chatId)

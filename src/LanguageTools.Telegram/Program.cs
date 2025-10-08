@@ -50,7 +50,7 @@ builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFol
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
 builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
-builder.Services.AddSingleton<ChatFactory>();
+builder.Services.AddSingleton<ChatServiceFactory>();
 builder.Services.AddSingleton<MediaDownloadService>();
 
 builder.Services.AddSingleton<HttpClient>();
@@ -81,7 +81,7 @@ app.UseRouting();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 
-var telegramChatFactory = app.Services.GetRequiredService<ChatFactory>();
+var chatFactory = app.Services.GetRequiredService<ChatServiceFactory>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 //app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));
@@ -94,6 +94,19 @@ app.Run();
 async Task<IResult> OnUpdateReceived([FromBody] Update update)
 {
     Console.WriteLine($"Update type: {update.Type}");
-    await telegramChatFactory.PostUpdate(update);
+
+    if (update?.Message?.Chat.Id is { } chatId)
+    {
+        var chatService = chatFactory.GetChatService(chatId);
+        await chatService.ProcessUpdate(update);
+        // TODO add error handling
+    }
+    else
+    {
+        logger.Log(LogLevel.Warn, "Unexpected or invalid update received from Telegram; ignoring.");
+        // TODO use different response code?
+    }
+    
+    
     return Results.Ok();
 }
