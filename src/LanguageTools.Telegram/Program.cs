@@ -6,10 +6,21 @@ using LanguageTools.Telegram;
 using LanguageTools.Telegram.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
+using NLog;
+using NLog.Extensions.Logging;
+using NLog.Web;
 using Telegram.Bot.Types;
 using CoreConstants = LanguageTools.Core.Constants;
+using LogLevel = NLog.LogLevel;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var logger = LogManager.Setup()
+    .LoadConfigurationFromAppSettings()
+    .GetCurrentClassLogger();
+
+builder.Logging.ClearProviders();
+builder.Logging.AddNLog();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -74,6 +85,7 @@ app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 
 app.MapRazorPages();
 
+logger.Log(LogLevel.Info, "Server starting...");
 app.Run();
 
 async Task<IResult> OnUpdateReceived([FromBody] Update update)
