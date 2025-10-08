@@ -24,7 +24,6 @@ public class TelegramMessageService
     private readonly ISpeechService speechService;
     
     private readonly StateManager stateManager;
-    private readonly HttpClient httpClient;
     
     private readonly ITelegramBotClient botClient;
 
@@ -46,7 +45,6 @@ public class TelegramMessageService
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         
-        httpClient = new HttpClient();
         stateManager = new StateManager();
         
         string botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
