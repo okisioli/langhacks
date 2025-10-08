@@ -27,7 +27,8 @@ public class ReelDownloadService
         
         try
         {
-            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}",
+            string args = $"-o \"{filename}.%(ext)s\" {url}";            
+            await ProcessHelper.Run("yt-dlp", args,
                 workingDirectory, OnOutput, OnError);
         }
         catch (Exception)
@@ -36,23 +37,8 @@ public class ReelDownloadService
         }
 
         Console.WriteLine("Download finished.");
-        
-        // TODO LATER don't guess, find out which format yt-dlp actually downloaded
-        string mp4File = Path.Combine(workingDirectory, filename + ".mp4");
-        string webmFile = Path.Combine(workingDirectory, filename + ".webm");
-        string mkvFile = Path.Combine(workingDirectory, filename + ".mkv");
-        
-        if (File.Exists(mp4File))
-            return mp4File;
-        
-        if (File.Exists(webmFile))
-            return webmFile;
-        
-        if (File.Exists(mkvFile))
-            return mkvFile;
-        
-        throw new FileNotFoundException("yt-dlp downloaded file in unexpected format and we don't know its extension. " +
-            "Only MP4 or WEBM are currectly expected / assumed.");
+
+        return Directory.EnumerateFiles(workingDirectory, $"{filename}.*").First();
     }
 
     public async Task<string> SaveSubtitles(string fileName, string language, string subtitlesContent)
