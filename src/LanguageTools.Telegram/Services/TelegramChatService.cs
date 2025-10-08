@@ -96,6 +96,8 @@ public class TelegramChatService
                 _ = TranslateText(msg.Text);
                 break;
         }
+
+        stateManager.IsBusy = false;
     }
     
     private async Task TranslateText(string sourceText)

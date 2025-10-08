@@ -7,6 +7,8 @@ public class ReelDownloadService
 {
     private readonly string outputDirectory;
     
+    public event Action<ReelDownloadStatus> DownloadProgress;
+    
     public ReelDownloadService(string outputDirectory)
     {
         this.outputDirectory = outputDirectory;
@@ -17,7 +19,7 @@ public class ReelDownloadService
     
     public async Task<string?> DownloadVideo(string url)
     {
-        string filename = DateTime.Now.Ticks + ".mp4";
+        string filename = DateTime.Now.Ticks.ToString();
         
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
 
@@ -25,7 +27,9 @@ public class ReelDownloadService
         
         try
         {
-            await ProcessHelper.Run("yt-dlp", $"-o \"{filename}\" {url}", workingDirectory);
+            string args = $"-o \"{filename}.%(ext)s\" {url}";            
+            await ProcessHelper.Run("yt-dlp", args,
+                workingDirectory, OnOutput, OnError);
         }
         catch (Exception)
         {
@@ -33,8 +37,8 @@ public class ReelDownloadService
         }
 
         Console.WriteLine("Download finished.");
-        
-        return Path.Combine(workingDirectory, filename);
+
+        return Directory.EnumerateFiles(workingDirectory, $"{filename}.*").First();
     }
 
     public async Task<string> SaveSubtitles(string fileName, string language, string subtitlesContent)
@@ -46,13 +50,27 @@ public class ReelDownloadService
 
     public void Finalize(string fileName)
     {
-        string destination = Path.Combine(outputDirectory, fileName);
+        string destination = Path.Combine(outputDirectory, Path.GetFileName(fileName));
+        string tempAudioFile = Path.Combine(Constants.GetFullTempFolderPath(), $"{NoExt(fileName)}_audio.mp4");
+        
         if (File.Exists(destination))
             File.Delete(destination);
-        
+
         File.Move(fileName, destination);
-        File.Delete($"{NoExt(fileName)}_audio.mp4");
+        File.Delete(tempAudioFile);
     }
 
-    private string NoExt(string fileName) => Path.GetFileNameWithoutExtension(fileName);
+    private void OnOutput(string message)
+    {
+        if (ReelDownloadStatus.Parse(message) is { } status)
+            DownloadProgress?.Invoke(status);
+    }
+
+    private static void OnError(string message)
+    {
+        Console.WriteLine($"ERROR while downloading: {message}");
+    }
+
+    private static string NoExt(string fileName)
+        => Path.GetFileNameWithoutExtension(fileName);
 }

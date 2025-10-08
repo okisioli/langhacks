@@ -1,0 +1,46 @@
+name: Build & Publish Telegram Bot
+
+on:
+  push:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ./src
+
+      - name: Build
+        run: dotnet build ./src --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test ./src --no-build --verbosity normal
+
+      - name: Publish
+        run: dotnet publish ./src/LanguageTools.Telegram/LanguageTools.Telegram.csproj -c Release -o out /p:UseAppHost=false
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v2
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Docker image
+        run: docker build -t ghcr.io/${{ github.actor }}/langhacks-telegram:latest .
+
+      - name: Push Docker image
+        run: docker push ghcr.io/${{ github.actor }}/langhacks-telegram:latest
