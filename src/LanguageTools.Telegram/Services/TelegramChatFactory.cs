@@ -5,7 +5,7 @@ using Telegram.Bot.Types;
 
 namespace LanguageTools.Telegram.Services;
 
-public class TelegramService
+public class TelegramChatFactory
 {
     private readonly AudioExtractService audioExtractService;
     private readonly TelegramMediaDownloadService telegramMediaDownloadService;
@@ -16,7 +16,7 @@ public class TelegramService
 
     private Dictionary<long, TelegramChatService> chatServices = new();
     
-    public TelegramService(AudioExtractService audioExtractService,
+    public TelegramChatFactory(AudioExtractService audioExtractService,
         TelegramMediaDownloadService telegramMediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
@@ -35,16 +35,20 @@ public class TelegramService
     {
         if (update.Message?.Chat.Id is { } chatId)
         {
-            if (!chatServices.ContainsKey(chatId))
-            {
-                chatServices[chatId] = new TelegramChatService(chatId, audioExtractService,
-                    telegramMediaDownloadService, translateService, reelTranslateService,
-                    speechService, reelDownloadService);
-            }
-            
+            CreateChatService(chatId);
+
             await chatServices[chatId].ProcessUpdate(update);
         }
-
-        
+    }
+    
+    private void CreateChatService(long chatId)
+    {
+        chatServices[chatId] = new TelegramChatService(chatId,
+            audioExtractService,
+            telegramMediaDownloadService,
+            translateService,
+            reelTranslateService,
+            speechService,
+            reelDownloadService);
     }
 }

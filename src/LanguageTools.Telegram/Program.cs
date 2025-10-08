@@ -49,9 +49,8 @@ builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFol
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
 builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
-builder.Services.AddSingleton<TelegramChatService>();
+builder.Services.AddSingleton<TelegramChatFactory>();
 builder.Services.AddSingleton<TelegramMediaDownloadService>();
-builder.Services.AddSingleton<TelegramService>();
 
 builder.Services.AddSingleton<HttpClient>();
 
@@ -81,7 +80,7 @@ app.UseRouting();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 
-var telegramService = app.Services.GetRequiredService<TelegramService>();
+var telegramChatFactory = app.Services.GetRequiredService<TelegramChatFactory>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 //app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));
@@ -94,6 +93,6 @@ app.Run();
 async Task<IResult> OnUpdateReceived([FromBody] Update update)
 {
     Console.WriteLine($"Update type: {update.Type}");
-    await telegramService.PostUpdate(update);
+    await telegramChatFactory.PostUpdate(update);
     return Results.Ok();
 }
