@@ -40,8 +40,7 @@ string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_
     ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
 
 // Custom services
-builder.Services.AddSingleton<TelegramChatService>();
-builder.Services.AddSingleton<TelegramMediaDownloadService>();
+
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
@@ -49,6 +48,10 @@ builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFol
 
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
 builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
+
+builder.Services.AddSingleton<TelegramChatService>();
+builder.Services.AddSingleton<TelegramMediaDownloadService>();
+builder.Services.AddSingleton<TelegramService>();
 
 builder.Services.AddSingleton<HttpClient>();
 
