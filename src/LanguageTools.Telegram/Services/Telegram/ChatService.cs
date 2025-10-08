@@ -1,20 +1,18 @@
-﻿using System.Net.Http.Headers;
-using LanguageTools.Core.Services;
+﻿using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
-using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace LanguageTools.Telegram.Services;
+namespace LanguageTools.Telegram.Services.Telegram;
 
-public class TelegramChatService
+public class ChatService
 {
     // Media extraction
     private readonly long chatId;
     private readonly AudioExtractService audioExtractService;
-    private readonly TelegramMediaDownloadService telegramMediaDownloadService;
+    private readonly MediaDownloadService mediaDownloadService;
     private readonly ReelDownloadService reelDownloadService;
     
     // Translation
@@ -24,16 +22,16 @@ public class TelegramChatService
     // AI dependencies
     private readonly ISpeechService speechService;
     
-    private readonly StateManager stateManager;
+    private readonly ChatStateManager chatStateManager;
     
     private readonly ITelegramBotClient botClient;
 
     private int? progressMessageId;
     private int? pleaseWaitMessageId;
 
-    public TelegramChatService(long chatId,
+    public ChatService(long chatId,
         AudioExtractService audioExtractService,
-        TelegramMediaDownloadService telegramMediaDownloadService,
+        MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
         ISpeechService speechService,
@@ -41,13 +39,13 @@ public class TelegramChatService
     {
         this.chatId = chatId;
         this.audioExtractService = audioExtractService;
-        this.telegramMediaDownloadService = telegramMediaDownloadService;
+        this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.speechService = speechService;
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         
-        stateManager = new StateManager();
+        chatStateManager = new ChatStateManager();
         
         string botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN)
             ?? throw new Exception("Bot token environment variable not set");
@@ -62,13 +60,13 @@ public class TelegramChatService
 
         var msg = update.Message;
 
-        if (stateManager.IsBusy)
+        if (chatStateManager.IsBusy)
         {
             await botClient.SendMessage(chatId, "⏰ Please wait..");
             return;
         }
 
-        stateManager.IsBusy = true;
+        chatStateManager.IsBusy = true;
 
         Console.WriteLine($"From: {msg.From?.Username}");
         Console.WriteLine($"Text: {msg.Text}");
@@ -87,7 +85,7 @@ public class TelegramChatService
                 break;
             case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
                 _ = HandleSlashCommand(msg.Text);
-                stateManager.IsBusy = false;
+                chatStateManager.IsBusy = false;
                 break;
             case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
                 _ = ProcessReelUrl(uri);
@@ -97,17 +95,17 @@ public class TelegramChatService
                 break;
         }
 
-        stateManager.IsBusy = false;
+        chatStateManager.IsBusy = false;
     }
     
     private async Task TranslateText(string sourceText)
     {
-        stateManager.SetLastMessage(chatId, sourceText);
+        chatStateManager.SetLastMessage(chatId, sourceText);
 
         string translation = await translateService.Translate(sourceText,
-            stateManager.GetTargetLanguage(chatId));
+            chatStateManager.GetTargetLanguage(chatId));
         
-        stateManager.SetLastTranslation(chatId, translation);
+        chatStateManager.SetLastTranslation(chatId, translation);
         
         await botClient.SendMessage(chatId, translation);
     }
@@ -116,10 +114,10 @@ public class TelegramChatService
     {
         speechService.Timestamps = false;
         
-        string tempFilePath = await telegramMediaDownloadService.DownloadAudio(voice);
+        string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await speechService.TranscribeFile(tempFilePath);
-        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
         
@@ -130,11 +128,11 @@ public class TelegramChatService
     {
         speechService.Timestamps = false;
         
-        string tempFilePath = await telegramMediaDownloadService.DownloadVideo(videoNote);
+        string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
         string transcript = await speechService.TranscribeFile(tempAudioPath);
-        string translation = await translateService.Translate(transcript, stateManager.GetTargetLanguage(chatId));
+        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
         
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
@@ -157,7 +155,7 @@ public class TelegramChatService
         }
         
         speechService.Timestamps = true;
-        string targetLanguage = stateManager.GetTargetLanguage(chatId);
+        string targetLanguage = chatStateManager.GetTargetLanguage(chatId);
 
         string audioFile = await audioExtractService.ExtractAudio(videoFile);
         string transcript = await speechService.TranscribeFile(audioFile);
@@ -188,7 +186,7 @@ public class TelegramChatService
     private async Task SendReply(string reply)
     {
         await botClient.SendMessage(chatId, reply);
-        stateManager.IsBusy = false;
+        chatStateManager.IsBusy = false;
     }
     
     private async Task HandleSlashCommand(string command)
@@ -197,23 +195,23 @@ public class TelegramChatService
             return;
         
         string[] split = command[1..].Split(' ');
-        string lastMessage = stateManager.GetLastMessage(chatId);
+        string lastMessage = chatStateManager.GetLastMessage(chatId);
 
         switch (split[0])
         {
             case "to" when split.Length == 2:
-                stateManager.SetTargetLanguage(chatId, split[1]);
+                chatStateManager.SetTargetLanguage(chatId, split[1]);
                 await botClient.SendMessage(chatId, "👍");
                 break;
             
             case "alt" when !string.IsNullOrEmpty(lastMessage):
-                string alternative = await translateService.Reformulate(stateManager.GetLastTranslation(chatId));
-                stateManager.SetLastTranslation(chatId, alternative);
+                string alternative = await translateService.Reformulate(chatStateManager.GetLastTranslation(chatId));
+                chatStateManager.SetLastTranslation(chatId, alternative);
                 await botClient.SendMessage(chatId, alternative);
                 break;
             
             case "speak" when !string.IsNullOrEmpty(lastMessage):
-                string translation = stateManager.GetLastTranslation(chatId);
+                string translation = chatStateManager.GetLastTranslation(chatId);
                 var voiceMessage = await speechService.GenerateSpeech(translation);
                 var stream = new MemoryStream(voiceMessage.ToArray());
                 var inputFile = new InputFileStream(stream, fileName: "voice.ogg");

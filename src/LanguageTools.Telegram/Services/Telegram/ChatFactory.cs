@@ -3,28 +3,28 @@ using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
 using Telegram.Bot.Types;
 
-namespace LanguageTools.Telegram.Services;
+namespace LanguageTools.Telegram.Services.Telegram;
 
-public class TelegramChatFactory
+public class ChatFactory
 {
     private readonly AudioExtractService audioExtractService;
-    private readonly TelegramMediaDownloadService telegramMediaDownloadService;
+    private readonly MediaDownloadService mediaDownloadService;
     private readonly TranslateService translateService;
     private readonly ReelTranslateService reelTranslateService;
     private readonly ISpeechService speechService;
     private readonly ReelDownloadService reelDownloadService;
 
-    private Dictionary<long, TelegramChatService> chatServices = new();
+    private Dictionary<long, ChatService> chatServices = new();
     
-    public TelegramChatFactory(AudioExtractService audioExtractService,
-        TelegramMediaDownloadService telegramMediaDownloadService,
+    public ChatFactory(AudioExtractService audioExtractService,
+        MediaDownloadService mediaDownloadService,
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
         ISpeechService speechService,
         ReelDownloadService reelDownloadService)
     {
         this.audioExtractService = audioExtractService;
-        this.telegramMediaDownloadService = telegramMediaDownloadService;
+        this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.reelTranslateService = reelTranslateService;
         this.speechService = speechService;
@@ -43,9 +43,9 @@ public class TelegramChatFactory
     
     private void CreateChatService(long chatId)
     {
-        chatServices[chatId] = new TelegramChatService(chatId,
+        chatServices[chatId] = new ChatService(chatId,
             audioExtractService,
-            telegramMediaDownloadService,
+            mediaDownloadService,
             translateService,
             reelTranslateService,
             speechService,

@@ -1,6 +1,6 @@
-﻿namespace LanguageTools.Telegram;
+﻿namespace LanguageTools.Telegram.Services.Telegram;
 
-public class StateManager
+public class ChatStateManager
 {
     private readonly Dictionary<long, string> targetLanguage = new();
     private readonly Dictionary<long, string> lastMessage = new();

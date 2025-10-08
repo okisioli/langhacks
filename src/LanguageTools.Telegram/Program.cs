@@ -4,6 +4,7 @@ using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
 using LanguageTools.Telegram;
 using LanguageTools.Telegram.Services;
+using LanguageTools.Telegram.Services.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
 using NLog;
@@ -49,8 +50,8 @@ builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFol
 builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
 builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
-builder.Services.AddSingleton<TelegramChatFactory>();
-builder.Services.AddSingleton<TelegramMediaDownloadService>();
+builder.Services.AddSingleton<ChatFactory>();
+builder.Services.AddSingleton<MediaDownloadService>();
 
 builder.Services.AddSingleton<HttpClient>();
 
@@ -80,7 +81,7 @@ app.UseRouting();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 
-var telegramChatFactory = app.Services.GetRequiredService<TelegramChatFactory>();
+var telegramChatFactory = app.Services.GetRequiredService<ChatFactory>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 //app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));

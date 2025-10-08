@@ -1,14 +1,14 @@
 ﻿using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 
-namespace LanguageTools.Telegram.Services;
+namespace LanguageTools.Telegram.Services.Telegram;
 
-public class TelegramMediaDownloadService
+public class MediaDownloadService
 {
     private readonly HttpClient httpClient;
     private readonly string botToken;
 
-    public TelegramMediaDownloadService(HttpClient httpClient)
+    public MediaDownloadService(HttpClient httpClient)
     {
         this.httpClient = httpClient;
         botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN) 
