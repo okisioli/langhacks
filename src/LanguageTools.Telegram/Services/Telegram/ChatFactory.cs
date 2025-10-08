@@ -7,28 +7,12 @@ namespace LanguageTools.Telegram.Services.Telegram;
 
 public class ChatFactory
 {
-    private readonly AudioExtractService audioExtractService;
-    private readonly MediaDownloadService mediaDownloadService;
-    private readonly TranslateService translateService;
-    private readonly ReelTranslateService reelTranslateService;
-    private readonly ISpeechService speechService;
-    private readonly ReelDownloadService reelDownloadService;
+    private readonly IServiceProvider serviceProvider;
+    private readonly Dictionary<long, ChatService> chatServices = new();
 
-    private Dictionary<long, ChatService> chatServices = new();
-    
-    public ChatFactory(AudioExtractService audioExtractService,
-        MediaDownloadService mediaDownloadService,
-        TranslateService translateService,
-        ReelTranslateService reelTranslateService,
-        ISpeechService speechService,
-        ReelDownloadService reelDownloadService)
+    public ChatFactory(IServiceProvider serviceProvider)
     {
-        this.audioExtractService = audioExtractService;
-        this.mediaDownloadService = mediaDownloadService;
-        this.translateService = translateService;
-        this.reelTranslateService = reelTranslateService;
-        this.speechService = speechService;
-        this.reelDownloadService = reelDownloadService;
+        this.serviceProvider = serviceProvider;
     }
 
     public async Task PostUpdate(Update update)
@@ -44,11 +28,11 @@ public class ChatFactory
     private void CreateChatService(long chatId)
     {
         chatServices[chatId] = new ChatService(chatId,
-            audioExtractService,
-            mediaDownloadService,
-            translateService,
-            reelTranslateService,
-            speechService,
-            reelDownloadService);
+            serviceProvider.GetRequiredService<AudioExtractService>(),
+            serviceProvider.GetRequiredService<MediaDownloadService>(),
+            serviceProvider.GetRequiredService<TranslateService>(),
+            serviceProvider.GetRequiredService<ReelTranslateService>(),
+            serviceProvider.GetRequiredService<ISpeechService>(),
+            serviceProvider.GetRequiredService<ReelDownloadService>());
     }
 }
