@@ -33,7 +33,7 @@ public class TranslateService(IChatService chatService)
     public async Task<string> Translate(string text, string targetLanguage, string? additionalContext = null)
     {
         string systemPrompt = SystemPromptTranslate(targetLanguage)
-            + Environment.NewLine + Constants.PROMPT_PROFANITY_OVERRIDE
+            + Environment.NewLine + Constants.PromptProfanityOverride
             + Environment.NewLine + additionalContext ?? string.Empty;
         
         Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");

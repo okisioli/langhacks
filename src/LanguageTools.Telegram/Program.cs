@@ -64,7 +64,7 @@ if (app.Environment.IsDevelopment())
 }
 
 string fullPublicFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.PUBLIC_FOLDER_PATH);
-string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants.TEMP_FOLDER_PATH);
+string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants.TempFolderPath);
 
 Directory.CreateDirectory(fullPublicFolderPath);
 Directory.CreateDirectory(fullTempFolderPath);
