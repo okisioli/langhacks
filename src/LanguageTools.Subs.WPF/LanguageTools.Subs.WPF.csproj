@@ -8,4 +8,8 @@
         <UseWPF>true</UseWPF>
     </PropertyGroup>
 
+    <ItemGroup>
+      <PackageReference Include="FFME.Windows" Version="7.0.361-beta.1" />
+    </ItemGroup>
+
 </Project>

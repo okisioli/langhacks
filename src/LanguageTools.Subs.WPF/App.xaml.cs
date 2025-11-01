@@ -9,4 +9,10 @@ namespace LanguageTools.Subs.WPF;
 /// </summary>
 public partial class App : Application
 {
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        Unosquare.FFME.Library.FFmpegDirectory = @"C:\Programs\FFmpeg-copy";
+    }
 }
