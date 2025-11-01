@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LanguageTools.Telegram", "L
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LanguageTools.Reels.CLI", "LanguageTools.Reels.CLI\LanguageTools.Reels.CLI.csproj", "{E6B007D1-DA59-4CA3-8A5A-6957B4BA0492}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LanguageTools.Subs.WPF", "LanguageTools.Subs.WPF\LanguageTools.Subs.WPF.csproj", "{3BE24E24-6F4C-4264-BB86-1CD8E6C1B285}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{E6B007D1-DA59-4CA3-8A5A-6957B4BA0492}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E6B007D1-DA59-4CA3-8A5A-6957B4BA0492}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E6B007D1-DA59-4CA3-8A5A-6957B4BA0492}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3BE24E24-6F4C-4264-BB86-1CD8E6C1B285}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3BE24E24-6F4C-4264-BB86-1CD8E6C1B285}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3BE24E24-6F4C-4264-BB86-1CD8E6C1B285}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3BE24E24-6F4C-4264-BB86-1CD8E6C1B285}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
