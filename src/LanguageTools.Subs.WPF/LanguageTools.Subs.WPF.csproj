@@ -10,6 +10,7 @@
 
     <ItemGroup>
       <PackageReference Include="FFME.Windows" Version="7.0.361-beta.1" />
+      <PackageReference Include="okisioli.mediaplayback.libvlc" Version="0.5.12" />
     </ItemGroup>
 
 </Project>

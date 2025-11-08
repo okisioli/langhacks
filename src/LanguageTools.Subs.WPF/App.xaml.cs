@@ -13,6 +13,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        Unosquare.FFME.Library.FFmpegDirectory = @"C:\Programs\FFmpeg-copy";
+        try
+        {
+            Unosquare.FFME.Library.FFmpegDirectory = @"C:\Pcccrograms\FFmpeg-copy\";
+        }
+        catch (Exception ex)
+        {
+            
+        } 
     }
 }
