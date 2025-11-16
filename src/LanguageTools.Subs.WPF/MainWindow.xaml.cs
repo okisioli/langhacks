@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Input;
+using LanguageTools.Subs.WPF.ViewModels;
 using Okisioli.MediaPlayback.LibVlc;
 
 namespace LanguageTools.Subs.WPF;
@@ -15,10 +16,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        // var provider = new VlcNativePlayerProvider();
-        // var wrapper = new VlcPlayerWrapper();
-        // var vlcPlayer = provider.GetNativePlayer(wrapper);
-        // TODO add vlcPlayer as a child to LibVLC WPF controls
+        var mainViewModel = (MainViewModel) Bootstrapper.Services!.GetService(typeof(MainViewModel))!;
+        DataContext = mainViewModel;
     }
 
     private void Player_OnMouseDown(object sender, MouseButtonEventArgs e)
