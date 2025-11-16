@@ -24,40 +24,15 @@
                     <Setter Property="FontSize" Value="24" />
                 </Style>
             </Grid.Resources>
+
             <Button Content="Open" />
         </Grid>
         
-        <ItemsControl Grid.Row="1"
-                 HorizontalContentAlignment="Stretch"
-                 VerticalContentAlignment="Stretch"
-                 ItemsSource="{Binding Segments}">
-            <ItemsControl.Resources>
-                <Style TargetType="controls:SegmentProgressBar">
-                    <Setter Property="Foreground" Value="SlateBlue" />
-                </Style>
-            </ItemsControl.Resources>
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <controls:SegmentGrid HorizontalAlignment="Stretch"
-                                          VerticalAlignment="Stretch"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type models:Segment}">
-                    <Border HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            BorderBrush="DarkOliveGreen"
-                            BorderThickness="3">
-                        <controls:SegmentProgressBar HorizontalAlignment="Stretch"
-                                     VerticalAlignment="Stretch"
-                                     Minimum="0"
-                                     Maximum="1"
-                                     Value="{Binding Percent}"
-                                     Background="Transparent" />
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- TODO zoom not working -->
+        <controls:SegmentControl Grid.Row="1"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch"
+                                 ItemsSource="{Binding Segments}"
+                                 Zoom="1"/>
     </Grid>
 </Window>

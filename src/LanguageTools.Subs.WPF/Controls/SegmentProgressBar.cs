@@ -19,6 +19,15 @@ public class SegmentProgressBar : ProgressBar
         set => SetValue(SeparatorBrushProperty, value);
     }
     
+    public static readonly DependencyProperty ZoomTransformProperty = DependencyProperty.Register(
+        nameof(ZoomTransform), typeof(Transform), typeof(SegmentProgressBar), new PropertyMetadata(default(Transform)));
+
+    public Transform ZoomTransform
+    {
+        get => (Transform)GetValue(ZoomTransformProperty);
+        set => SetValue(ZoomTransformProperty, value);
+    }
+    
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
