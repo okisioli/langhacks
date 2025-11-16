@@ -42,6 +42,8 @@ public class MockPlaybackService : IPlaybackService
         stopwatch.Reset();
     }
 
+    public double DurationMs => duration.TotalMilliseconds;
+
     public double PositionMs
     {
         get => stopwatch.ElapsedMilliseconds;

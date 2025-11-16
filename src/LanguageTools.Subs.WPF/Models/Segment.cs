@@ -12,6 +12,6 @@ public partial class Segment : ObservableObject
 
     public override string ToString()
     {
-        return "Segment";
+        return $"{startTime.ToString()} -> {endTime.ToString()} ({Math.Round(percent * 100)}%))";
     }
 }

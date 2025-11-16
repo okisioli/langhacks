@@ -10,6 +10,8 @@ public interface IPlaybackService
     
     void Load(Uri uri);
     
+    double DurationMs { get; }
+    
     double PositionMs { get; set; }
     
     event EventHandler EndReached;

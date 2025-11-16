@@ -27,6 +27,9 @@ public class PlaybackService : IPlaybackService
         throw new NotImplementedException();
     }
 
+    public double DurationMs { get; }
+
     public double PositionMs { get; set; }
+    
     public event EventHandler EndReached;
 }

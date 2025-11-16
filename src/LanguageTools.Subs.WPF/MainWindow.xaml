@@ -6,6 +6,7 @@
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.WPF.ViewModels"
         xmlns:models="clr-namespace:LanguageTools.Subs.WPF.Models"
         xmlns:controls="clr-namespace:LanguageTools.Subs.WPF.Controls"
+        d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
@@ -26,16 +27,14 @@
             <Button Content="Open" />
         </Grid>
         
-        <ListBox Grid.Row="1">
-            <ListBox.Items>
-                <models:Segment />
-                <models:Segment />
-                <models:Segment />
-            </ListBox.Items>
-            
+        <ListBox Grid.Row="1"
+                 HorizontalContentAlignment="Stretch"
+                 VerticalContentAlignment="Stretch"
+                 ItemsSource="{Binding Segments}">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <controls:SegmentGrid />
+                    <controls:SegmentGrid HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"/>
                 </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
             
@@ -45,7 +44,13 @@
                             VerticalAlignment="Stretch"
                             BorderBrush="DarkOliveGreen"
                             BorderThickness="3">
-                        <TextBlock Text="{Binding}" />
+                        <controls:SegmentProgressBar HorizontalAlignment="Stretch"
+                                     Foreground="OrangeRed"
+                                     VerticalAlignment="Stretch"
+                                     Minimum="0"
+                                     Maximum="1"
+                                     Value="{Binding Percent}"
+                                     Background="Transparent" />
                     </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>

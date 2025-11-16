@@ -19,9 +19,9 @@ public class SegmentGrid : Grid
 
         foreach (UIElement child in Children)
         {
-            if (child is FrameworkElement { DataContext: Segment })
+            if (child is FrameworkElement { DataContext: Segment segment })
             {
-                Debug.WriteLine($"SEGMENT got Z-index: {lastIndex}");
+                Debug.WriteLine($"SEGMENT {segment} got Z-index: {lastIndex}");
                 SetZIndex(child, lastIndex);
                 lastIndex--;
             }
