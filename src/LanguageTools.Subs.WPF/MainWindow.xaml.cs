@@ -15,9 +15,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        var provider = new VlcNativePlayerProvider();
-        var wrapper = new VlcPlayerWrapper();
-        var vlcPlayer = provider.GetNativePlayer(wrapper);
+        // var provider = new VlcNativePlayerProvider();
+        // var wrapper = new VlcPlayerWrapper();
+        // var vlcPlayer = provider.GetNativePlayer(wrapper);
         // TODO add vlcPlayer as a child to LibVLC WPF controls
     }
 
