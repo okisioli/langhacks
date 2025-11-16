@@ -1,10 +1,12 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
 using LanguageTools.Subs.WPF.ViewModels;
 using Okisioli.MediaPlayback.LibVlc;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
 namespace LanguageTools.Subs.WPF;
 
@@ -13,12 +15,31 @@ namespace LanguageTools.Subs.WPF;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private MainViewModel ViewModel { get; }
+    
     public MainWindow()
     {
         InitializeComponent();
 
-        var mainViewModel = (MainViewModel) Bootstrapper.Services!.GetService(typeof(MainViewModel))!;
-        DataContext = mainViewModel;
+        ViewModel = (MainViewModel) Bootstrapper.Services!.GetService(typeof(MainViewModel))!;
+        DataContext = ViewModel;
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+
+        if (e.Key == Key.Return || e.Key == Key.Enter)
+        {
+            bool isSilence = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+            ViewModel.CommitSegment(isSilence);
+        }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        ViewModel.Shutdown();
     }
 
     private void Player_OnMouseDown(object sender, MouseButtonEventArgs e)

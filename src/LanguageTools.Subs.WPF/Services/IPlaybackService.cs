@@ -13,6 +13,8 @@ public interface IPlaybackService
     double DurationMs { get; }
     
     double PositionMs { get; set; }
+
+    event EventHandler TimerTick;
     
     event EventHandler EndReached;
 }

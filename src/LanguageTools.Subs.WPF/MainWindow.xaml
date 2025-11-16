@@ -4,12 +4,17 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.WPF.ViewModels"
-        xmlns:models="clr-namespace:LanguageTools.Subs.WPF.Models"
         xmlns:controls="clr-namespace:LanguageTools.Subs.WPF.Controls"
+        xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+        <Grid.Resources>
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityInverted"
+                                                  Inverted="True"/>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="96" />
@@ -25,7 +30,12 @@
                 </Style>
             </Grid.Resources>
 
-            <Button Content="Open" />
+            <Button Content="Open" Visibility="{Binding IsFileLoaded,
+                    Converter={StaticResource BoolToVisibilityInverted}}"
+                    Command="{Binding OpenFileCommand}"/>
+            <Button Content="Play" Visibility="{Binding ShowPlayButton,
+                    Converter={StaticResource BoolToVisibility}}"
+                    Command="{Binding PlayCommand}"/>
         </Grid>
         
         <!-- TODO zoom not working -->

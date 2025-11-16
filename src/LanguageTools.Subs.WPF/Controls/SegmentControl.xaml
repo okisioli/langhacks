@@ -9,11 +9,6 @@
               ScrollViewer.VerticalScrollBarVisibility="Hidden"
               mc:Ignorable="d"
               d:DesignHeight="300" d:DesignWidth="300">
-    <ItemsControl.Resources>
-        <Style TargetType="local:SegmentProgressBar">
-            <Setter Property="Foreground" Value="SlateBlue" />
-        </Style>
-    </ItemsControl.Resources>
     <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
             <local:SegmentGrid HorizontalAlignment="Stretch"
@@ -23,6 +18,17 @@
         
     <ItemsControl.ItemTemplate>
         <DataTemplate DataType="{x:Type models:Segment}">
+            <DataTemplate.Resources>
+                <Style TargetType="local:SegmentProgressBar">
+                    <Setter Property="Foreground" Value="SlateBlue" />
+                    
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                            <Setter Property="Foreground" Value="DimGray" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataTemplate.Resources>
             <Border HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     BorderThickness="3">

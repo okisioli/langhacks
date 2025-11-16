@@ -31,5 +31,7 @@ public class PlaybackService : IPlaybackService
 
     public double PositionMs { get; set; }
     
+    public event EventHandler TimerTick;
+
     public event EventHandler EndReached;
 }

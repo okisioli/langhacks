@@ -7,8 +7,7 @@ namespace LanguageTools.Subs.WPF.Services;
 public class MockPlaybackService : IPlaybackService
 {
     private readonly TimeSpan duration;
-    private readonly Stopwatch stopwatch = new();
-    private readonly Timer timer = new() { Interval = 30 };
+    private readonly Timer timer = new() { Interval = 33 };
 
     public MockPlaybackService(TimeSpan duration)
     {
@@ -18,37 +17,36 @@ public class MockPlaybackService : IPlaybackService
 
     private void Timer_Elapsed(object sender, ElapsedEventArgs e)
     {
+        PositionMs += timer.Interval;
+        TimerTick?.Invoke(this, EventArgs.Empty);
+        
         if (PositionMs >= duration.TotalMilliseconds)
         {
             Pause();
+            PositionMs = duration.TotalMilliseconds;
             EndReached?.Invoke(this, EventArgs.Empty);
         }
     }
 
     public void Play()
     {
-        stopwatch.Start();
         timer.Start();
     }
 
     public void Pause()
     {
-        stopwatch.Stop();
         timer.Stop();
     }
 
     public void Load(Uri uri)
     {
-        stopwatch.Reset();
     }
 
     public double DurationMs => duration.TotalMilliseconds;
 
-    public double PositionMs
-    {
-        get => stopwatch.ElapsedMilliseconds;
-        set => throw new NotImplementedException();
-    }
-    
+    public double PositionMs { get; set; }
+
+    public event EventHandler TimerTick;
+
     public event EventHandler EndReached;
 }
