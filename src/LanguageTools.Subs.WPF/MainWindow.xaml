@@ -31,6 +31,11 @@
                  HorizontalContentAlignment="Stretch"
                  VerticalContentAlignment="Stretch"
                  ItemsSource="{Binding Segments}">
+            <ListBox.Resources>
+                <Style TargetType="controls:SegmentProgressBar">
+                    <Setter Property="Foreground" Value="SlateBlue" />
+                </Style>
+            </ListBox.Resources>
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <controls:SegmentGrid HorizontalAlignment="Stretch"
@@ -45,7 +50,6 @@
                             BorderBrush="DarkOliveGreen"
                             BorderThickness="3">
                         <controls:SegmentProgressBar HorizontalAlignment="Stretch"
-                                     Foreground="OrangeRed"
                                      VerticalAlignment="Stretch"
                                      Minimum="0"
                                      Maximum="1"
