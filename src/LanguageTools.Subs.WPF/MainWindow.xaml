@@ -27,23 +27,23 @@
             <Button Content="Open" />
         </Grid>
         
-        <ListBox Grid.Row="1"
+        <ItemsControl Grid.Row="1"
                  HorizontalContentAlignment="Stretch"
                  VerticalContentAlignment="Stretch"
                  ItemsSource="{Binding Segments}">
-            <ListBox.Resources>
+            <ItemsControl.Resources>
                 <Style TargetType="controls:SegmentProgressBar">
                     <Setter Property="Foreground" Value="SlateBlue" />
                 </Style>
-            </ListBox.Resources>
-            <ListBox.ItemsPanel>
+            </ItemsControl.Resources>
+            <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <controls:SegmentGrid HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch"/>
                 </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
+            </ItemsControl.ItemsPanel>
             
-            <ListBox.ItemTemplate>
+            <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type models:Segment}">
                     <Border HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -57,7 +57,7 @@
                                      Background="Transparent" />
                     </Border>
                 </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </Window>
