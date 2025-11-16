@@ -8,20 +8,31 @@ namespace LanguageTools.Subs.WPF.Controls;
 
 public class SegmentProgressBar : ProgressBar
 {
+    public static readonly DependencyProperty SeparatorBrushProperty = DependencyProperty.Register(
+        nameof(SeparatorBrush), typeof(SolidColorBrush), typeof(SegmentProgressBar),
+        new PropertyMetadata(new SolidColorBrush(Colors.White)));
+
+    public SolidColorBrush SeparatorBrush
+    {
+        get => (SolidColorBrush)GetValue(SeparatorBrushProperty);
+        set => SetValue(SeparatorBrushProperty, value);
+    }
+    
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
         
         var thumb = GetTemplateChild("PART_Indicator") as FrameworkElement;
 
-        if (thumb is Grid grid)
+        if (thumb is not Grid grid)
+            return;
+
+        grid.Children.Add(new Rectangle
         {
-            var rect = new Rectangle();
-            rect.Width = 3;
-            rect.HorizontalAlignment = HorizontalAlignment.Right;
-            rect.VerticalAlignment = VerticalAlignment.Stretch;
-            rect.Fill = new SolidColorBrush(Colors.BlueViolet);
-            grid.Children.Add(rect);
-        }
+            Width = 1,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Fill = SeparatorBrush
+        });
     }
 }
