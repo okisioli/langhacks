@@ -4,12 +4,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.WPF.ViewModels"
+        xmlns:models="clr-namespace:LanguageTools.Subs.WPF.Models"
+        xmlns:controls="clr-namespace:LanguageTools.Subs.WPF.Controls"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="96" />
         </Grid.RowDefinitions>
         
         <Grid Grid.Row="0"
@@ -23,5 +25,30 @@
             </Grid.Resources>
             <Button Content="Open" />
         </Grid>
+        
+        <ListBox Grid.Row="1">
+            <ListBox.Items>
+                <models:Segment />
+                <models:Segment />
+                <models:Segment />
+            </ListBox.Items>
+            
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <controls:SegmentGrid />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <Border HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            BorderBrush="DarkOliveGreen"
+                            BorderThickness="3">
+                        <TextBlock Text="{Binding}" />
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Window>
