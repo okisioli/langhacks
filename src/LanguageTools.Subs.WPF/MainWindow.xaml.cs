@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Input;
+using Okisioli.MediaPlayback.LibVlc;
 
 namespace LanguageTools.Subs.WPF;
 
@@ -12,6 +13,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        var provider = new VlcNativePlayerProvider();
+        var wrapper = new VlcPlayerWrapper();
+        var vlcPlayer = provider.GetNativePlayer(wrapper);
+        // TODO add vlcPlayer as a child to LibVLC WPF controls
     }
 
     private void Player_OnMouseDown(object sender, MouseButtonEventArgs e)
@@ -26,8 +32,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                Player.Open(new Uri(dialog.FileName));
-                Player.Play();
+                // TODO load video
             }
             catch (Exception ex)
             {
