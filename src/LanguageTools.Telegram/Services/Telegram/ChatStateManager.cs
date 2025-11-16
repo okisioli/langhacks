@@ -1,4 +1,6 @@
-﻿namespace LanguageTools.Telegram.Services.Telegram;
+﻿using System.Collections.Generic;
+
+namespace LanguageTools.Telegram.Services.Telegram;
 
 public class ChatStateManager
 {

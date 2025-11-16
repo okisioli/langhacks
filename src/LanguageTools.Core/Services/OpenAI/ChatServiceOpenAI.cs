@@ -1,4 +1,7 @@
-﻿using LanguageTools.Core.Services.Interfaces;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using LanguageTools.Core.Services.Interfaces;
 using OpenAI.Chat;
 
 namespace LanguageTools.Core.Services.OpenAI;

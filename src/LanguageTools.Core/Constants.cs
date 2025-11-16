@@ -1,4 +1,7 @@
-﻿namespace LanguageTools.Core;
+﻿using System;
+using System.IO;
+
+namespace LanguageTools.Core;
 
 public static class Constants
 {

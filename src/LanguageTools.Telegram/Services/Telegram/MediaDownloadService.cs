@@ -1,4 +1,9 @@
-﻿using LanguageTools.Telegram.DTO;
+﻿using System;
+using System.IO;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Threading.Tasks;
+using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 
 namespace LanguageTools.Telegram.Services.Telegram;

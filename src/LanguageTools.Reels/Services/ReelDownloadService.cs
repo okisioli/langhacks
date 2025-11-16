@@ -1,4 +1,8 @@
-﻿using LanguageTools.Core;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using LanguageTools.Core;
 using LanguageTools.Core.Services;
 
 namespace LanguageTools.Reels.Services;
@@ -17,7 +21,7 @@ public class ReelDownloadService
             Directory.CreateDirectory(outputDirectory);
     }
     
-    public async Task<string?> DownloadVideo(string url)
+    public async Task<string> DownloadVideo(string url)
     {
         string filename = DateTime.Now.Ticks.ToString();
         

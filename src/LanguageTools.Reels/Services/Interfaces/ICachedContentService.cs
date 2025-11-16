@@ -1,4 +1,6 @@
-﻿namespace LanguageTools.Reels.Services.Interfaces;
+﻿using System.Threading.Tasks;
+
+namespace LanguageTools.Reels.Services.Interfaces;
 
 public interface ICachedContentService
 {

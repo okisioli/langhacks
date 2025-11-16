@@ -1,11 +1,8 @@
 <Project>
   <PropertyGroup>
-    <ApplicationName>LangHacks.Telegram</ApplicationName>
-    <Version>1.0.0</Version>
-    <BaseOutputPath>$(SolutionDir)..\build\</BaseOutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-  	<TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>11.0</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>ss
+    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>

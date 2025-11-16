@@ -1,4 +1,7 @@
-﻿using LanguageTools.Core.Services.Interfaces;
+﻿using System;
+using System.IO;
+using System.Threading.Tasks;
+using LanguageTools.Core.Services.Interfaces;
 using OpenAI.Audio;
 
 namespace LanguageTools.Core.Services.OpenAI;

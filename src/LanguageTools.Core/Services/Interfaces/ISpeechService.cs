@@ -1,4 +1,7 @@
-﻿namespace LanguageTools.Core.Services.Interfaces;
+﻿using System;
+using System.Threading.Tasks;
+
+namespace LanguageTools.Core.Services.Interfaces;
 
 public interface ISpeechService
 {

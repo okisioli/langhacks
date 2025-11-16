@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
+using System.Windows.Forms;
 using System.Windows.Input;
 using Okisioli.MediaPlayback.LibVlc;
 
