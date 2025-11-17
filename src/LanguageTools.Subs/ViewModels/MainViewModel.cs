@@ -103,7 +103,25 @@ public partial class MainViewModel(
         base.OnPropertyChanged(e);
 
         if (e.PropertyName == nameof(SelectedSegment))
-            CurrentProgress = TimeToPercent(SelectedSegment.StartTime);
+        {
+            playbackService.PositionMs = TimeToPercent(SelectedSegment.StartTime);
+            OnPropertyChanged(nameof(CurrentProgress));
+        }
+    }
+
+    private void CreateLastSegment()
+    {
+        var startTime = Segments.LastOrDefault()?.EndTime ?? TimeSpan.FromSeconds(0);
+        var endTime = TimeSpan.FromMilliseconds(playbackService.DurationMs);
+        
+        // TODO ask if last segment should be silence
+        platform.InvokeOnUI(() => Segments.Add(new Segment
+        {
+            StartTime = startTime,
+            EndTime = endTime,
+            Percent = TimeToPercent(endTime - startTime),
+            IsSilence = false
+        }));
     }
 
     private void PlaybackService_TimerTick(object sender, EventArgs e)
