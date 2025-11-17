@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Cyrillic.Convert;
 
-namespace LanguageTools.Reels.Services;
+namespace LanguageTools.Core.Services;
 
 public class LatinRewriteService
 {
