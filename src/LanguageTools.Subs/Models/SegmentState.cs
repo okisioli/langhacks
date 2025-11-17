@@ -1,0 +1,11 @@
+namespace LanguageTools.Subs.Models;
+
+public enum SegmentState
+{
+    Idle,
+    Extracting,
+    Transcribing,
+    Translating,
+    Finished,
+    Error
+}
