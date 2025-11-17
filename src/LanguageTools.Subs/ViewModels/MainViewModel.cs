@@ -37,9 +37,10 @@ public partial class MainViewModel(
     private bool isPlaying;
     
     [ObservableProperty]
+    private double currentProgress;
+    
+    [ObservableProperty]
     private Segment selectedSegment;
-
-    public double CurrentProgress => TimeToPercent(playbackService.PositionMs);
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
@@ -129,7 +130,7 @@ public partial class MainViewModel(
 
     private void PlaybackService_TimerTick(object sender, EventArgs e)
     {
-        OnPropertyChanged(nameof(CurrentProgress));
+        CurrentProgress = TimeToPercent(playbackService.PositionMs);
     }
     
     private void PlaybackService_EndReached(object sender, EventArgs e)
