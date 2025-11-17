@@ -34,6 +34,9 @@ public partial class MainViewModel(
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
     private bool isPlayinng;
+    
+    [ObservableProperty]
+    private double currentProgress;
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlayinng;
 
@@ -74,5 +77,12 @@ public partial class MainViewModel(
     {
         IsPlayinng = true;
         playbackService.Play();
+        playbackService.TimerTick -= PlaybackService_TimerTick;
+        playbackService.TimerTick += PlaybackService_TimerTick;
+    }
+
+    private void PlaybackService_TimerTick(object sender, EventArgs e)
+    {
+        CurrentProgress = playbackService.PositionMs / playbackService.DurationMs;
     }
 }
