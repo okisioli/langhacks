@@ -17,6 +17,13 @@ public partial class MainViewModel(
     IPlatformService platform)
     : ObservableObject
 {
+    #if DEBUG
+    public MainViewModel() : this(null, null, null)
+    {
+        // for XAML preview
+    }
+    #endif
+    
     public ObservableCollection<Segment> Segments { get; private set; } = new();
 
     [ObservableProperty]

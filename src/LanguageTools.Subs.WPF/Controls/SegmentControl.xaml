@@ -52,10 +52,7 @@
                     
                     <Border HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
-                            BorderThickness="0,0,1,0">
-                        <Button HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch" />
-                    </Border>
+                            BorderThickness="0,0,1,0" />
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
