@@ -44,6 +44,16 @@ public partial class MainViewModel(
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
+    public void TogglePlayback()
+    {
+        if (IsPlaying)
+            playbackService.Pause();
+        else
+            playbackService.Play();
+
+        IsPlaying = !IsPlaying;
+    }
+
     public void CommitSegment(bool isSilence)
     {
         var lastSegment = Segments.LastOrDefault();

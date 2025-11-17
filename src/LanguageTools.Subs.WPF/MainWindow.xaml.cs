@@ -34,6 +34,11 @@ public partial class MainWindow : Window
             bool isSilence = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
             ViewModel.CommitSegment(isSilence);
         }
+        
+        if (e.Key == Key.Space)
+        {
+            ViewModel.TogglePlayback();
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)
