@@ -8,14 +8,20 @@ namespace LanguageTools.Subs.Services;
 
 public delegate void SegmentEventHandler(Segment sender, SegmentState state);
 
-public interface ISegmentManager
+// TODO should this be an interface or abstract class?
+public abstract class SegmentManagerBase
 {
+    private readonly List<Segment> segments = new();
+    
     public event SegmentEventHandler SegmentStateChanged;
     
-    public IReadOnlyList<Segment> Segments => GetSegments()
+    public IReadOnlyList<Segment> Segments => new List<Segment>(segments)
         .OrderBy(s => s.StartTime).ToList();
 
-    public void AddSegment(Segment segment);
+    public void AddSegment(Segment segment)
+    {
+        segments.Add(segment);
+    }
 
     public async Task ProcessSegment(Segment segment, string language)
     {
@@ -32,14 +38,15 @@ public interface ISegmentManager
         
         RaiseSegmentStateChanged(segment, SegmentState.Finished);
     }
+    
+    protected abstract Task<string> ExtractAudio(Segment segment);
+    
+    protected abstract Task<string> TranscribeAudio(string audioFile);
 
-    protected void RaiseSegmentStateChanged(Segment segment, SegmentState state);
+    protected abstract Task<string> TranslateText(string transcript, string language);
     
-    protected IEnumerable<Segment> GetSegments();
-    
-    protected Task<string> ExtractAudio(Segment segment);
-    
-    protected Task<string> TranscribeAudio(string audioFile);
-
-    protected Task<string> TranslateText(string transcript, string language);
+    private void RaiseSegmentStateChanged(Segment segment, SegmentState state)
+    {
+        SegmentStateChanged?.Invoke(segment, state);
+    }
 }

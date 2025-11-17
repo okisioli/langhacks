@@ -6,12 +6,13 @@ namespace LanguageTools.Subs.Models;
 
 public partial class Segment : ObservableObject
 {
-    private Dictionary<string, string> translations = new();
+    private readonly Dictionary<string, string> translations = new();
 
     [ObservableProperty] private TimeSpan startTime;
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence;
     [ObservableProperty] private double percent;
+    [ObservableProperty] private SegmentState state;
 
     public string Transcript { get; internal set; }
     
