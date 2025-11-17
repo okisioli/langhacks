@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "LanguageTools.Reels.CLI": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:4789;http://localhost:4790"
+    }
+  }
+}

@@ -78,7 +78,7 @@
         </DockPanel>
         
         <!-- TODO zoom not working -->
-        <controls:SegmentControl Grid.Row="2"
+        <controls:TimelineControl Grid.Row="2"
                                  Grid.Column="0"
                                  Grid.ColumnSpan="3"
                                  HorizontalAlignment="Stretch"

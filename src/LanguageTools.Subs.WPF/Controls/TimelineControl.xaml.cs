@@ -2,9 +2,9 @@ using System.Windows.Controls;
 
 namespace LanguageTools.Subs.WPF.Controls;
 
-public partial class SegmentControl : UserControl
+public partial class TimelineControl : UserControl
 {
-    public SegmentControl()
+    public TimelineControl()
     {
         InitializeComponent();
     }
