@@ -23,10 +23,10 @@
                                VerticalAlignment="Stretch">
                             <Thumb.Template>
                                 <ControlTemplate>
-                                    <Rectangle Width="4"
+                                    <Rectangle Width="2"
                                                VerticalAlignment="Stretch"
                                                Cursor="SizeWE"
-                                               Fill="SlateBlue" />
+                                               Fill="Red" />
                                 </ControlTemplate>
                             </Thumb.Template>
                         </Thumb>

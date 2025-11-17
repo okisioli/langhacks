@@ -6,20 +6,32 @@
              xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
              xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
              xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
+             xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
              d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
-    
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
     <Grid>
+        <ProgressBar Visibility="{Binding IsPlayinng,
+            Converter={StaticResource BoolToVisibility}}"
+            Margin="3"
+            Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
+            Background="Transparent"
+            Foreground="DarkGray" />
+        
         <ListBox ItemsSource="{Binding Segments}"
+                 SelectedItem="{Binding SelectedSegment}"
+                 Background="Transparent" BorderBrush="Transparent"
                  ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                  ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                 Margin="4">
+                 Padding="0" Margin="0">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Opacity" Value="0.7"></Setter>
                     <Setter Property="Padding" Value="0" />
-                    <Setter Property="Margin" Value="-1" />
+                    <Setter Property="Margin" Value="-1, 0" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                     <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -48,11 +60,9 @@
                 <DataTemplate DataType="{x:Type models:Segment}">
                     <DataTemplate.Resources>
                         <Style TargetType="Border">
-                            <Setter Property="Background" Value="DimGray" />
-                            
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                                    <Setter Property="Background" Value="#333" />
+                                    <Setter Property="Background" Value="DimGray" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Extracting">
                                     <Setter Property="Background" Value="#BB8822" />
@@ -81,6 +91,7 @@
         
         <local:Playhead Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
                         HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch" />
+                        VerticalAlignment="Stretch"
+                        Foreground="Red"/>
     </Grid>
 </UserControl>

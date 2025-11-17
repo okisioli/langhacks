@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -33,12 +34,15 @@ public partial class MainViewModel(
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
-    private bool isPlayinng;
+    private bool isPlaying;
     
     [ObservableProperty]
     private double currentProgress;
+    
+    [ObservableProperty]
+    private Segment selectedSegment;
 
-    public bool ShowPlayButton => IsFileLoaded && !IsPlayinng;
+    public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
     public void CommitSegment(bool isSilence)
     {
@@ -75,14 +79,34 @@ public partial class MainViewModel(
     [RelayCommand(CanExecute = nameof(IsFileLoaded))]
     private void Play()
     {
-        IsPlayinng = true;
+        IsPlaying = true;
         playbackService.Play();
+        
+        playbackService.EndReached -= PlaybackService_EndReached;
+        playbackService.EndReached += PlaybackService_EndReached;
         playbackService.TimerTick -= PlaybackService_TimerTick;
         playbackService.TimerTick += PlaybackService_TimerTick;
     }
 
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName == nameof(SelectedSegment))
+            CurrentProgress = TimeToPercent(SelectedSegment.StartTime);
+    }
+
     private void PlaybackService_TimerTick(object sender, EventArgs e)
     {
-        CurrentProgress = playbackService.PositionMs / playbackService.DurationMs;
+        CurrentProgress = TimeToPercent(playbackService.PositionMs);
     }
+    
+    private void PlaybackService_EndReached(object sender, EventArgs e)
+    {
+        IsPlaying = false;
+    }
+
+    double TimeToPercent(double milliseconds) => milliseconds / playbackService.DurationMs;
+    
+    double TimeToPercent(TimeSpan time) => TimeToPercent(time.TotalMilliseconds);
 }
