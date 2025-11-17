@@ -11,17 +11,26 @@
              d:DesignHeight="300" d:DesignWidth="300">
     
     <Grid>
-        <ItemsControl ItemsSource="{Binding Segments}"
-                      ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                      ScrollViewer.VerticalScrollBarVisibility="Hidden">
-            <ItemsControl.ItemsPanel>
+        <ListBox ItemsSource="{Binding Segments}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                 ScrollViewer.VerticalScrollBarVisibility="Hidden">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="-1" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <local:SegmentPanel HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch" />
                 </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
+            </ListBox.ItemsPanel>
             
-            <ItemsControl.ItemTemplate>
+            <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type models:Segment}">
                     <DataTemplate.Resources>
                         <Style TargetType="Border">
@@ -51,11 +60,10 @@
                     </DataTemplate.Resources>
                     
                     <Border HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            BorderThickness="0,0,1,0" />
+                            VerticalAlignment="Stretch"/>
                 </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ListBox.ItemTemplate>
+        </ListBox>
         
         <local:Playhead Minimum="0" Maximum="1" Value="0.5"
                         HorizontalAlignment="Stretch"
