@@ -24,6 +24,9 @@ public abstract class SegmentManagerBase
 
     public async Task ProcessSegment(Segment segment, string language)
     {
+        if (segment.IsSilence)
+            throw new ArgumentException("Segment is silence");
+
         try
         {
             OnSegmentStateChanged(segment, SegmentState.Extracting);

@@ -29,7 +29,7 @@ public class MockSegmentManager : SegmentManagerBase
 
     private async Task PretendWork()
     {
-        bool fail = random.Next(0, 10) >= 7;
+        bool fail = random.Next(0, 10) > 8;
         await Task.Delay(random.Next(0, 5000));
        
         if (fail)

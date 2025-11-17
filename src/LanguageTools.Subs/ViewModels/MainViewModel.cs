@@ -109,13 +109,6 @@ public partial class MainViewModel : ObservableObject
     public void CommitSegment(bool isSilence)
     {
         var lastSegment = Segments.LastOrDefault();
-
-        if (lastSegment != null)
-        {
-            lastSegment.IsSilence = isSilence;
-            _ = segmentManager.ProcessSegment(lastSegment, "");
-        }
-
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = TimeSpan.FromMilliseconds(playbackService.PositionMs);
         double percent = (endTime - startTime).TotalMilliseconds / playbackService.DurationMs;
@@ -124,10 +117,13 @@ public partial class MainViewModel : ObservableObject
         {
             StartTime = startTime,
             EndTime = endTime,
-            Percent = percent
+            Percent = percent,
+            IsSilence = isSilence,
         };
 
         Debug.WriteLine($"VIEWMODEL add segment: {segment}");
+
+        _ = segmentManager.ProcessSegment(segment, "");
         platform.InvokeOnUI(() => Segments.Add(segment));
     }
 
