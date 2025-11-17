@@ -10,7 +10,8 @@
         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid Margin="15">
+    <Grid Margin="15"
+          ShowGridLines="True">
         <Grid.Resources>
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityInverted"
@@ -18,8 +19,7 @@
             <Style TargetType="GridSplitter">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
-                <Setter Property="ResizeBehavior" Value="PreviousAndNext" />
-                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Background" Value="PaleVioletRed" />
             </Style>
         </Grid.Resources>
 
@@ -60,6 +60,12 @@
                     Converter={StaticResource BoolToVisibility}}"
                     Command="{Binding PlayCommand}"/>
         </Grid>
+        
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <StackPanel DockPanel.Dock="Left">
+                <Button Content="Record Segments"></Button>
+            </StackPanel>
+        </DockPanel>
         
         <!-- TODO zoom not working -->
         <controls:SegmentControl Grid.Row="2"
