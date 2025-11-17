@@ -60,49 +60,8 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
         
-        <Slider Minimum="0" Maximum="1" Value="0.5"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                Margin="-8,0,-8,0"
-                SmallChange="0"
-                LargeChange="0">
-            <Slider.Template>
-                <ControlTemplate>
-                    <Grid HorizontalAlignment="Stretch"
-                          VerticalAlignment="Stretch">
-                        <Rectangle HorizontalAlignment="Stretch"
-                                   VerticalAlignment="Stretch"
-                                   IsHitTestVisible="False"/>
-                        <Track x:Name="PART_Track"
-                               HorizontalAlignment="Stretch"
-                               VerticalAlignment="Stretch">
-                            <Track.Thumb>
-                                <Thumb x:Name="PART_Thumb"
-                                       Width="16"
-                                       VerticalAlignment="Stretch">
-                                    <Thumb.Template>
-                                        <ControlTemplate>
-                                            <Rectangle Width="4"
-                                                       VerticalAlignment="Stretch"
-                                                       Cursor="SizeWE"
-                                                       Fill="SlateBlue" />
-                                        </ControlTemplate>
-                                    </Thumb.Template>
-                                </Thumb>
-                            </Track.Thumb>
-                        </Track>
-                    </Grid>
-                </ControlTemplate>
-            </Slider.Template>
-        </Slider>
-        
-                        <!--
         <local:Playhead Minimum="0" Maximum="1" Value="0.5"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Center"
-                SmallChange="0"
-                LargeChange="0"
-                />
-                -->
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch" />
     </Grid>
 </UserControl>

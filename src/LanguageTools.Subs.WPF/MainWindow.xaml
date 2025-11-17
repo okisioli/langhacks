@@ -6,7 +6,6 @@
         xmlns:controls="clr-namespace:LanguageTools.Subs.WPF.Controls"
         xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
-        xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
