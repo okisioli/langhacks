@@ -44,16 +44,6 @@ public partial class MainViewModel(
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
-    public void TogglePlayback()
-    {
-        if (IsPlaying)
-            playbackService.Pause();
-        else
-            playbackService.Play();
-
-        IsPlaying = !IsPlaying;
-    }
-
     public void CommitSegment(bool isSilence)
     {
         // TODO disable too short segments
@@ -93,8 +83,15 @@ public partial class MainViewModel(
     [RelayCommand(CanExecute = nameof(IsFileLoaded))]
     private void Play()
     {
-        IsPlaying = true;
-        playbackService.Play();
+        if (!IsFileLoaded)
+            return;
+        
+        if (IsPlaying)
+            playbackService.Pause();
+        else
+            playbackService.Play();
+        
+        IsPlaying = !IsPlaying;
         
         playbackService.EndReached -= PlaybackService_EndReached;
         playbackService.EndReached += PlaybackService_EndReached;

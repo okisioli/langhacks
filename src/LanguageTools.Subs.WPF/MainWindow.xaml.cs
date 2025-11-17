@@ -29,15 +29,17 @@ public partial class MainWindow : Window
     {
         base.OnPreviewKeyDown(e);
 
-        if (e.Key == Key.Return || e.Key == Key.Enter)
+        switch (e.Key)
         {
-            bool isSilence = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
-            ViewModel.CommitSegment(isSilence);
-        }
-        
-        if (e.Key == Key.Space)
-        {
-            ViewModel.TogglePlayback();
+            case Key.Return or Key.Enter:
+            {
+                bool isSilence = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+                ViewModel.CommitSegment(isSilence);
+                break;
+            }
+            case Key.Space:
+                ViewModel.PlayCommand.Execute(null);
+                break;
         }
     }
 
