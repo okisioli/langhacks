@@ -49,8 +49,7 @@
                                  Grid.ColumnSpan="2"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
-                                 ItemsSource="{Binding Segments}"
-                                 Zoom="1"/>
+                                 DataContext="{Binding}"/>
         
         <!--
         <ListBox Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"

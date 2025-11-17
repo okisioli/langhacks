@@ -1,63 +1,58 @@
-<ItemsControl x:Class="LanguageTools.Subs.WPF.Controls.SegmentControl"
-              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-              xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
-              xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
-              ScrollViewer.HorizontalScrollBarVisibility="Visible"
-              ScrollViewer.VerticalScrollBarVisibility="Hidden"
-              mc:Ignorable="d"
-              d:DesignHeight="300" d:DesignWidth="300">
-    <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-            <local:SegmentPanel HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch" />
-        </ItemsPanelTemplate>
-    </ItemsControl.ItemsPanel>
+<UserControl x:Class="LanguageTools.Subs.WPF.Controls.SegmentControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
+             xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
+             xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
+             d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300">
     
-    <ItemsControl.ItemTemplate>
-        <DataTemplate DataType="{x:Type models:Segment}">
-            <DataTemplate.Resources>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="DimGray" />
-                    
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                            <Setter Property="Background" Value="#333" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Extracting">
-                            <Setter Property="Background" Value="#BB8822" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Transcribing">
-                            <Setter Property="Background" Value="#BB8822" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Translating">
-                            <Setter Property="Background" Value="SlateBlue" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Finished">
-                            <Setter Property="Background" Value="#44BB44" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Error">
-                            <Setter Property="Background" Value="#EE0033" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DataTemplate.Resources>
-            <Border HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    BorderThickness="0,0,1,0">
-                <!--
-                <local:SegmentProgressBar
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    Minimum="0"
-                    Maximum="1"
-                    Value="{Binding Percent}"
-                    Background="Transparent" />
-                -->
-            </Border>
-        </DataTemplate>
-    </ItemsControl.ItemTemplate>
-    
-</ItemsControl>
+    <ItemsControl ItemsSource="{Binding Segments}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                  ScrollViewer.VerticalScrollBarVisibility="Hidden">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <local:SegmentPanel HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type models:Segment}">
+                <DataTemplate.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="DimGray" />
+                        
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                                <Setter Property="Background" Value="#333" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Extracting">
+                                <Setter Property="Background" Value="#BB8822" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Transcribing">
+                                <Setter Property="Background" Value="#BB8822" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Translating">
+                                <Setter Property="Background" Value="SlateBlue" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Finished">
+                                <Setter Property="Background" Value="#44BB44" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Error">
+                                <Setter Property="Background" Value="#EE0033" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataTemplate.Resources>
+                
+                <Border HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        BorderThickness="0,0,1,0" />
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>
