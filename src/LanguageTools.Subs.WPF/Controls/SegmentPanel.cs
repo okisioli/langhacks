@@ -8,38 +8,32 @@ public class SegmentPanel : Panel
 {
     protected override Size ArrangeOverride(Size finalSize)
     {
-        int childCount = Children.Count;
         double currentLeft = 0;
 
-        if (IsItemsHost)
+        for (int i = 0; i < InternalChildren.Count; i++)
         {
-            for (int i = 0; i < childCount; i++)
-            {
-                var child = InternalChildren[i];
-                
-                if (child is FrameworkElement { DataContext: Segment segment }) 
-                {
-                    double factor = segment.Percent;
-                    var width = finalSize.Width * factor;
-                    var rect = new Rect(currentLeft, 0, width, finalSize.Height);
-                    child.Arrange(rect);
-                    currentLeft += width;
-                }
-            }
+            var child = InternalChildren[i];
+            var childRect = IsItemsHost && child is FrameworkElement { DataContext: Segment segment }
+                ? ArrangeSegment(segment)
+                : ArrangeArbitraryChild();
+            
+            child.Arrange(childRect);
+            currentLeft += childRect.Width;
         }
 
-        else
+        Rect ArrangeSegment(Segment segment)
         {
-            for (int i = 0; i < childCount; i++)
-            {
-                var child = InternalChildren[i];
-                var width = finalSize.Width / childCount;
-                var rect = new Rect(currentLeft, 0, width, finalSize.Height);
-                child.Arrange(rect);
-                currentLeft += width;
-            }
+            double factor = segment.Percent;
+            var width = finalSize.Width * factor;
+            return new Rect(currentLeft, 0, width, finalSize.Height);
         }
 
+        Rect ArrangeArbitraryChild()
+        {
+            var width = finalSize.Width / InternalChildren.Count;
+            return new Rect(currentLeft, 0, width, finalSize.Height);
+        }
+        
         return base.ArrangeOverride(finalSize);
     }
 }
