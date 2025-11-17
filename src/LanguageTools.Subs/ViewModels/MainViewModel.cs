@@ -11,16 +11,14 @@ using LanguageTools.Subs.Services;
 
 namespace LanguageTools.Subs.ViewModels;
 
-public partial class MainViewModel : ObservableObject
+public partial class MainViewModel(
+    IPlaybackService playbackService,
+    SegmentManagerBase segmentManager,
+    IPlatformService platform)
+    : ObservableObject
 {
-    private readonly IPlaybackService playbackService;
-    private readonly SegmentManagerBase segmentManager;
-    private readonly IPlatformService platform;
+    public ObservableCollection<Segment> Segments { get; private set; } = new();
 
-    public ObservableCollection<Segment> Segments { get; private set; }
-    
-    public ObservableCollection<Segment> TestSegments { get; private set; }
-    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
@@ -31,80 +29,6 @@ public partial class MainViewModel : ObservableObject
     private bool isPlayinng;
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlayinng;
-    
-    public MainViewModel(IPlaybackService playbackService,
-        SegmentManagerBase segmentManager,
-        IPlatformService platform)
-    {
-        this.playbackService = playbackService;
-        this.segmentManager = segmentManager;
-        this.platform = platform;
-        
-        Segments = new ObservableCollection<Segment>();
-        
-        TestSegments = new ObservableCollection<Segment>();
-        
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(0),
-            EndTime = TimeSpan.FromSeconds(15),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.1,
-        });
-        TestSegments.Add(new Segment()
-        {
-            StartTime = TimeSpan.FromSeconds(15),
-            EndTime = TimeSpan.FromSeconds(30),
-            Percent = 0.5,
-        });
-    }
 
     public void CommitSegment(bool isSilence)
     {
