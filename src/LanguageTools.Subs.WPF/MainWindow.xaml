@@ -6,6 +6,7 @@
         xmlns:controls="clr-namespace:LanguageTools.Subs.WPF.Controls"
         xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
+        xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
@@ -19,8 +20,12 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="96" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="4*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         
-        <Grid Grid.Row="0"
+        <Grid Grid.Row="0" Grid.Column="0"
                 Background="Black">
             <Grid.Resources>
                 <Style TargetType="Button">
@@ -40,9 +45,27 @@
         
         <!-- TODO zoom not working -->
         <controls:SegmentControl Grid.Row="1"
+                                 Grid.Column="0"
+                                 Grid.ColumnSpan="2"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
                                  ItemsSource="{Binding Segments}"
                                  Zoom="1"/>
+        
+        <ListBox Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                 ItemsSource="{Binding Segments}">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding StartTime}" />
+                            <TextBlock Text=" >> "></TextBlock>
+                            <TextBlock Text="{Binding EndTime}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Transcript}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Window>
