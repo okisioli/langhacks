@@ -34,23 +34,6 @@ public partial class MainViewModel : ObservableObject
         playbackService.TimerTick += PlaybackService_TimerTick;
         
         Segments = new ObservableCollection<Segment>();
-        var random = new Random();
-
-        /*
-        for (int i = 0; i < 4; i++)
-        {
-            var startTime = Segments.Any() ? Segments[i-1].EndTime : TimeSpan.FromSeconds(0);
-            var endTime = startTime + TimeSpan.FromSeconds(random.NextInt64(3) + 1);
-            
-            Segments.Add(new Segment()
-            {
-                StartTime = startTime,
-                EndTime = endTime,
-                IsSilence = i == 2,
-                Percent = GetSegmentPercent(endTime) 
-            });
-        }
-        */
     }
 
     public void CommitSegment(bool isSilence)
