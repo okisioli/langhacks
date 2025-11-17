@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using LanguageTools.Subs.Models;
@@ -25,6 +26,7 @@ public class SegmentPanel : Panel
         {
             double factor = segment.Percent;
             var width = finalSize.Width * factor;
+            Debug.WriteLine($"PANEL Arrange segment; left: {currentLeft}, factor: {factor}; width: {width}");
             return new Rect(currentLeft, 0, width, finalSize.Height);
         }
 

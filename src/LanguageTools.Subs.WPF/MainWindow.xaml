@@ -51,16 +51,6 @@
                                  VerticalAlignment="Stretch"
                                  ItemsSource="{Binding Segments}"
                                  Zoom="1"/>
-        <ListBox Grid.Row="1"
-                 Grid.Column="0"
-                 Grid.ColumnSpan="2"
-                 ItemsSource="{Binding TestSegments}">
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <controls:SegmentPanel />
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-        </ListBox>
         
         <!--
         <ListBox Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"

@@ -12,41 +12,43 @@
     <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
             <local:SegmentPanel HorizontalAlignment="Stretch"
-                               VerticalAlignment="Stretch" />
+                                VerticalAlignment="Stretch" />
         </ItemsPanelTemplate>
     </ItemsControl.ItemsPanel>
         
+    
     <ItemsControl.ItemTemplate>
         <DataTemplate DataType="{x:Type models:Segment}">
             <DataTemplate.Resources>
-                <Style TargetType="local:SegmentProgressBar">
-                    <Setter Property="Foreground" Value="DimGray" />
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="DimGray" />
                     
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                            <Setter Property="Foreground" Value="#333" />
+                            <Setter Property="Background" Value="#333" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Extracting">
-                            <Setter Property="Foreground" Value="#BB8822" />
+                            <Setter Property="Background" Value="#BB8822" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Transcribing">
-                            <Setter Property="Foreground" Value="#BB8822" />
+                            <Setter Property="Background" Value="#BB8822" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Translating">
-                            <Setter Property="Foreground" Value="SlateBlue" />
+                            <Setter Property="Background" Value="SlateBlue" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Finished">
-                            <Setter Property="Foreground" Value="#44BB44" />
+                            <Setter Property="Background" Value="#44BB44" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Error">
-                            <Setter Property="Foreground" Value="#EE0033" />
+                            <Setter Property="Background" Value="#EE0033" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DataTemplate.Resources>
             <Border HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    BorderThickness="3">
+                    BorderThickness="0,0,1,0">
+                <!--
                 <local:SegmentProgressBar
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
@@ -54,7 +56,9 @@
                     Maximum="1"
                     Value="{Binding Percent}"
                     Background="Transparent" />
+                -->
             </Border>
         </DataTemplate>
     </ItemsControl.ItemTemplate>
+    
 </ItemsControl>
