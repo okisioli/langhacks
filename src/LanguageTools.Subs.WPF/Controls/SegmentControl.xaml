@@ -15,7 +15,6 @@
                                 VerticalAlignment="Stretch" />
         </ItemsPanelTemplate>
     </ItemsControl.ItemsPanel>
-        
     
     <ItemsControl.ItemTemplate>
         <DataTemplate DataType="{x:Type models:Segment}">
