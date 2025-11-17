@@ -37,10 +37,9 @@ public partial class MainViewModel(
     private bool isPlaying;
     
     [ObservableProperty]
-    private double currentProgress;
-    
-    [ObservableProperty]
     private Segment selectedSegment;
+
+    public double CurrentProgress => TimeToPercent(playbackService.PositionMs);
 
     public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
@@ -56,10 +55,14 @@ public partial class MainViewModel(
 
     public void CommitSegment(bool isSilence)
     {
+        // TODO disable too short segments
+        // TODO prevent adding a segment overlapping with another
+        // TODO move all of this logic to manager, keeping VM thin?
+        
         var lastSegment = Segments.LastOrDefault();
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = TimeSpan.FromMilliseconds(playbackService.PositionMs);
-        double percent = (endTime - startTime).TotalMilliseconds / playbackService.DurationMs;
+        double percent = TimeToPercent(endTime - startTime);
         
         var segment = new Segment
         {
@@ -104,7 +107,7 @@ public partial class MainViewModel(
 
         if (e.PropertyName == nameof(SelectedSegment))
         {
-            playbackService.PositionMs = TimeToPercent(SelectedSegment.StartTime);
+            playbackService.PositionMs = SelectedSegment.StartTime.TotalMilliseconds;
             OnPropertyChanged(nameof(CurrentProgress));
         }
     }
@@ -126,12 +129,14 @@ public partial class MainViewModel(
 
     private void PlaybackService_TimerTick(object sender, EventArgs e)
     {
-        CurrentProgress = TimeToPercent(playbackService.PositionMs);
+        OnPropertyChanged(nameof(CurrentProgress));
     }
     
     private void PlaybackService_EndReached(object sender, EventArgs e)
     {
         IsPlaying = false;
+        CreateLastSegment();
+        SelectedSegment = Segments.First();
     }
 
     double TimeToPercent(double milliseconds) => milliseconds / playbackService.DurationMs;
