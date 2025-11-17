@@ -12,9 +12,10 @@
              d:DesignHeight="300" d:DesignWidth="300">
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:TimeSpanToMsConverter x:Key="TimeSpanToMs"/>
     </UserControl.Resources>
     <Grid>
-        <ProgressBar Visibility="{Binding IsPlayinng,
+        <ProgressBar Visibility="{Binding IsPlaying,
             Converter={StaticResource BoolToVisibility}}"
             Margin="3"
             Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
@@ -27,6 +28,14 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                  ScrollViewer.VerticalScrollBarVisibility="Hidden"
                  Padding="0" Margin="0">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <local:SegmentPanel HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
+                                        Duration="{Binding Duration}"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Opacity" Value="0.7"></Setter>
@@ -48,13 +57,6 @@
                     </Style.Triggers>
                 </Style>
             </ListBox.ItemContainerStyle>
-            
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <local:SegmentPanel HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch" />
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
             
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type models:Segment}">
@@ -89,7 +91,9 @@
             </ListBox.ItemTemplate>
         </ListBox>
         
-        <local:Playhead Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
+        <local:Playhead Minimum="0"
+                        Maximum="{Binding Duration, Converter={StaticResource TimeSpanToMs}}"
+                        Value="{Binding CurrentProgress, Converter={StaticResource TimeSpanToMs}}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"/>
     </Grid>

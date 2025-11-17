@@ -29,15 +29,19 @@ public partial class MainViewModel(
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
+    [NotifyPropertyChangedFor(nameof(Duration))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
     private bool isFileLoaded;
+
+    [ObservableProperty]
+    private TimeSpan duration;
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
     private bool isPlaying;
     
     [ObservableProperty]
-    private double currentProgress;
+    private TimeSpan currentProgress;
     
     [ObservableProperty]
     private Segment selectedSegment;
@@ -52,14 +56,12 @@ public partial class MainViewModel(
         
         var lastSegment = Segments.LastOrDefault();
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
-        var endTime = TimeSpan.FromMilliseconds(playbackService.PositionMs);
-        double percent = TimeToPercent(endTime - startTime);
+        var endTime = playbackService.Position;
         
         var segment = new Segment
         {
             StartTime = startTime,
             EndTime = endTime,
-            Percent = percent,
             IsSilence = isSilence,
         };
 
@@ -105,29 +107,33 @@ public partial class MainViewModel(
 
         if (e.PropertyName == nameof(SelectedSegment))
         {
-            playbackService.PositionMs = SelectedSegment.StartTime.TotalMilliseconds;
-            CurrentProgress = TimeToPercent(playbackService.PositionMs);
+            playbackService.Position = SelectedSegment.StartTime;
+            CurrentProgress = playbackService.Position;
+        }
+
+        if (e.PropertyName == nameof(IsFileLoaded))
+        {
+            Duration = playbackService.Duration;
         }
     }
 
     private void CreateLastSegment()
     {
         var startTime = Segments.LastOrDefault()?.EndTime ?? TimeSpan.FromSeconds(0);
-        var endTime = TimeSpan.FromMilliseconds(playbackService.DurationMs);
+        var endTime = playbackService.Duration;
         
         // TODO ask if last segment should be silence
         platform.InvokeOnUI(() => Segments.Add(new Segment
         {
             StartTime = startTime,
             EndTime = endTime,
-            Percent = TimeToPercent(endTime - startTime),
             IsSilence = false
         }));
     }
 
     private void PlaybackService_TimerTick(object sender, EventArgs e)
     {
-        CurrentProgress = TimeToPercent(playbackService.PositionMs);
+        CurrentProgress = playbackService.Position;
     }
     
     private void PlaybackService_EndReached(object sender, EventArgs e)
@@ -136,8 +142,4 @@ public partial class MainViewModel(
         CreateLastSegment();
         SelectedSegment = Segments.First();
     }
-
-    double TimeToPercent(double milliseconds) => milliseconds / playbackService.DurationMs;
-    
-    double TimeToPercent(TimeSpan time) => TimeToPercent(time.TotalMilliseconds);
 }

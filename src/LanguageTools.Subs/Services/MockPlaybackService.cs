@@ -16,13 +16,13 @@ public class MockPlaybackService : IPlaybackService
 
     private void Timer_Elapsed(object sender, ElapsedEventArgs e)
     {
-        PositionMs += timer.Interval;
+        Position += TimeSpan.FromMilliseconds(timer.Interval);
         TimerTick?.Invoke(this, EventArgs.Empty);
         
-        if (PositionMs >= duration.TotalMilliseconds)
+        if (Position >= Duration)
         {
             Pause();
-            PositionMs = duration.TotalMilliseconds;
+            Position = Duration;
             EndReached?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -41,9 +41,9 @@ public class MockPlaybackService : IPlaybackService
     {
     }
 
-    public double DurationMs => duration.TotalMilliseconds;
+    public TimeSpan Duration => duration;
 
-    public double PositionMs { get; set; }
+    public TimeSpan Position { get; set; }
 
     public event EventHandler TimerTick;
 

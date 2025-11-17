@@ -10,9 +10,9 @@ public interface IPlaybackService
     
     void Load(Uri uri);
     
-    double DurationMs { get; }
+    TimeSpan Duration { get; }
     
-    double PositionMs { get; set; }
+    TimeSpan Position { get; set; }
 
     event EventHandler TimerTick;
     
