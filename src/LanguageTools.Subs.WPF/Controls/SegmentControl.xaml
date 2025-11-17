@@ -20,11 +20,26 @@
         <DataTemplate DataType="{x:Type models:Segment}">
             <DataTemplate.Resources>
                 <Style TargetType="local:SegmentProgressBar">
-                    <Setter Property="Foreground" Value="SlateBlue" />
+                    <Setter Property="Foreground" Value="DimGray" />
                     
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                            <Setter Property="Foreground" Value="DimGray" />
+                            <Setter Property="Foreground" Value="#333" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Extracting">
+                            <Setter Property="Foreground" Value="#BB8822" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Transcribing">
+                            <Setter Property="Foreground" Value="#BB8822" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Translating">
+                            <Setter Property="Foreground" Value="SlateBlue" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Finished">
+                            <Setter Property="Foreground" Value="#44BB44" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="Error">
+                            <Setter Property="Foreground" Value="#EE0033" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>

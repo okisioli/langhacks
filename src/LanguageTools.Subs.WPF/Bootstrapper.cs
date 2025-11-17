@@ -17,6 +17,7 @@ public static class Bootstrapper
         // General servuces
         var mockPlaybackService = new MockPlaybackService(TimeSpan.FromSeconds(30));
         builder.AddSingleton<IPlaybackService>(mockPlaybackService);
+        builder.AddSingleton<SegmentManagerBase, MockSegmentManager>();
 
         // ViewModels
         builder.AddSingleton<MainViewModel>();

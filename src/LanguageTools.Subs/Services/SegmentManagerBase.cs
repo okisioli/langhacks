@@ -6,14 +6,13 @@ using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.Services;
 
-public delegate void SegmentEventHandler(Segment sender, SegmentState state);
-
-// TODO should this be an interface or abstract class?
 public abstract class SegmentManagerBase
 {
     private readonly List<Segment> segments = new();
     
-    public event SegmentEventHandler SegmentStateChanged;
+    public event Action<Segment> SegmentStateChanged;
+
+    public event Action<(Segment, Exception)> ProcessingError;
     
     public IReadOnlyList<Segment> Segments => new List<Segment>(segments)
         .OrderBy(s => s.StartTime).ToList();
@@ -25,18 +24,27 @@ public abstract class SegmentManagerBase
 
     public async Task ProcessSegment(Segment segment, string language)
     {
-        RaiseSegmentStateChanged(segment, SegmentState.Extracting);
-        string audioFile = await ExtractAudio(segment);
+        try
+        {
+            OnSegmentStateChanged(segment, SegmentState.Extracting);
+            string audioFile = await ExtractAudio(segment);
+
+            OnSegmentStateChanged(segment, SegmentState.Transcribing);
+            string transcript = await TranscribeAudio(audioFile);
+            segment.Transcript = transcript;
+
+            OnSegmentStateChanged(segment, SegmentState.Translating);
+            string translation = await TranslateText(transcript, language);
+            segment.UpdateTranslation(language, translation);
+
+            OnSegmentStateChanged(segment, SegmentState.Finished);
+        }
         
-        RaiseSegmentStateChanged(segment, SegmentState.Transcribing);
-        string transcript = await TranscribeAudio(audioFile);
-        segment.Transcript = transcript;
-        
-        RaiseSegmentStateChanged(segment, SegmentState.Translating);
-        string translation = await TranslateText(transcript, language);
-        segment.UpdateTranslation(language, translation);
-        
-        RaiseSegmentStateChanged(segment, SegmentState.Finished);
+        catch (Exception ex)
+        {
+            OnSegmentStateChanged(segment, SegmentState.Error);
+            ProcessingError?.Invoke((segment, ex));
+        }
     }
     
     protected abstract Task<string> ExtractAudio(Segment segment);
@@ -45,8 +53,9 @@ public abstract class SegmentManagerBase
 
     protected abstract Task<string> TranslateText(string transcript, string language);
     
-    private void RaiseSegmentStateChanged(Segment segment, SegmentState state)
+    private void OnSegmentStateChanged(Segment segment, SegmentState state)
     {
-        SegmentStateChanged?.Invoke(segment, state);
+        segment.State = state;
+        SegmentStateChanged?.Invoke(segment);
     }
 }

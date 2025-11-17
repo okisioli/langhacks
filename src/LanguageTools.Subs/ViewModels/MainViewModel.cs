@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LanguageTools.Subs.Models;
@@ -11,6 +13,7 @@ namespace LanguageTools.Subs.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly IPlaybackService playbackService;
+    private readonly SegmentManagerBase segmentManager;
     private readonly IPlatformService platform;
 
     public ObservableCollection<Segment> Segments { get; private set; }
@@ -27,9 +30,11 @@ public partial class MainViewModel : ObservableObject
     public bool ShowPlayButton => IsFileLoaded && !IsPlayinng;
     
     public MainViewModel(IPlaybackService playbackService,
+        SegmentManagerBase segmentManager,
         IPlatformService platform)
     {
         this.playbackService = playbackService;
+        this.segmentManager = segmentManager;
         this.platform = platform;
         playbackService.TimerTick += PlaybackService_TimerTick;
         
@@ -42,16 +47,19 @@ public partial class MainViewModel : ObservableObject
         if (lastSegment == null)
             return;
 
-        lastSegment.IsSilence =  isSilence;
+        lastSegment.IsSilence = isSilence;
+        
+        // TODO add language
+        if (!isSilence)
+            _ = segmentManager.ProcessSegment(lastSegment, "");
 
-        platform.InvokeOnUI(() =>
+        var segment = new Segment
         {
-            Segments.Add(new Segment
-            {
-                StartTime = lastSegment.EndTime,
-                EndTime = lastSegment.EndTime
-            });
-        });
+            StartTime = lastSegment.EndTime,
+            EndTime = lastSegment.EndTime
+        };
+
+        platform.InvokeOnUI(() => Segments.Add(segment));
     }
 
     public void Shutdown()
