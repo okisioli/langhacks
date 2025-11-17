@@ -1,6 +1,6 @@
 using System;
 
-namespace LanguageTools.Subs.WPF.Services;
+namespace LanguageTools.Subs.Services;
 
 public class PlaybackService : IPlaybackService
 {

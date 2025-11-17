@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
       <PackageReference Include="okisioli.mediaplayback.libvlc" />
-      <PackageReference Include="CommunityToolkit.Mvvm" />
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\LanguageTools.Subs\LanguageTools.Subs.csproj" />
     </ItemGroup>
 </Project>

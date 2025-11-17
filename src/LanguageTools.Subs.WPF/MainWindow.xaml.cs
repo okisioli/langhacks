@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
-using LanguageTools.Subs.WPF.ViewModels;
+using LanguageTools.Subs.ViewModels;
 using Okisioli.MediaPlayback.LibVlc;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 

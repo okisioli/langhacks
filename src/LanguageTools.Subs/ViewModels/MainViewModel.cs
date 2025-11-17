@@ -1,18 +1,17 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LanguageTools.Subs.WPF.Models;
-using LanguageTools.Subs.WPF.Services;
+using LanguageTools.Subs.Models;
+using LanguageTools.Subs.Services;
 
-namespace LanguageTools.Subs.WPF.ViewModels;
+namespace LanguageTools.Subs.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
     private readonly IPlaybackService playbackService;
-    private readonly Dispatcher dispatcher;
+    private readonly IPlatformService platform;
 
     public ObservableCollection<Segment> Segments { get; private set; }
     
@@ -28,10 +27,10 @@ public partial class MainViewModel : ObservableObject
     public bool ShowPlayButton => IsFileLoaded && !IsPlayinng;
     
     public MainViewModel(IPlaybackService playbackService,
-        Dispatcher dispatcher)
+        IPlatformService platform)
     {
         this.playbackService = playbackService;
-        this.dispatcher = dispatcher;
+        this.platform = platform;
         playbackService.TimerTick += PlaybackService_TimerTick;
         
         Segments = new ObservableCollection<Segment>();
@@ -62,14 +61,14 @@ public partial class MainViewModel : ObservableObject
 
         lastSegment.IsSilence =  isSilence;
 
-        dispatcher.Invoke(() =>
+        platform.InvokeOnUI(() =>
         {
             Segments.Add(new Segment
             {
                 StartTime = lastSegment.EndTime,
                 EndTime = lastSegment.EndTime
             });
-        }, DispatcherPriority.ContextIdle);
+        });
     }
 
     public void Shutdown()
@@ -110,7 +109,7 @@ public partial class MainViewModel : ObservableObject
         if (lastSegment == null)
             return;
 
-        dispatcher.Invoke(() =>
+        platform.InvokeOnUI(() =>
         {
             lastSegment.EndTime = TimeSpan.FromMilliseconds(playbackService.PositionMs);
             lastSegment.Percent = GetSegmentPercent(lastSegment.EndTime);

@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using LanguageTools.Subs.WPF.Models;
+using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.WPF.Controls;
 

@@ -1,11 +1,12 @@
 using System;
-using LanguageTools.Subs.WPF.Services;
-using LanguageTools.Subs.WPF.ViewModels;
+using System.Windows;
+using LanguageTools.Subs.Services;
+using LanguageTools.Subs.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LanguageTools.Subs.WPF;
 
-public class Bootstrapper
+public static class Bootstrapper
 {
     internal static IServiceProvider Services { get; private set; }
 
@@ -21,7 +22,8 @@ public class Bootstrapper
         builder.AddSingleton<MainViewModel>();
 
         // UI-specific services
-        builder.AddSingleton(App.Current.Dispatcher);
+        builder.AddSingleton(Application.Current.Dispatcher);
+        builder.AddSingleton<IPlatformService, PlatformService>();
         
         Services = builder.BuildServiceProvider();
     }

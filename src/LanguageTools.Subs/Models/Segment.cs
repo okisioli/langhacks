@@ -1,7 +1,7 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace LanguageTools.Subs.WPF.Models;
+namespace LanguageTools.Subs.Models;
 
 public partial class Segment : ObservableObject
 {

@@ -41,6 +41,7 @@ public class AudioExtractService
             : $"{Path.GetFileNameWithoutExtension(fileName)}_audio.mp4";
             
         string outputPath = Path.Combine(directory, finalOutputFileName);
+        Debug.WriteLine($"Extracting audio to: {outputPath}");
         
         // FFmpeg could ask about overwriting, which would block
         if (File.Exists(outputPath))

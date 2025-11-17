@@ -1,8 +1,7 @@
 using System;
-using System.Diagnostics;
 using System.Timers;
 
-namespace LanguageTools.Subs.WPF.Services;
+namespace LanguageTools.Subs.Services;
 
 public class MockPlaybackService : IPlaybackService
 {
