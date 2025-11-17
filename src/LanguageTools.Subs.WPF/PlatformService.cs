@@ -7,10 +7,8 @@ namespace LanguageTools.Subs.WPF;
 
 public class PlatformService(Dispatcher dispatcher) : IPlatformService
 {
-    private readonly Dispatcher dispatcher = dispatcher;
-
     public async Task InvokeOnUI(Action action, int priority = 4)
     {
-        await dispatcher.BeginInvoke(action, priority);
+        await dispatcher.BeginInvoke(action, (DispatcherPriority)priority);
     }
 }
