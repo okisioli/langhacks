@@ -19,14 +19,23 @@
                        VerticalAlignment="Stretch">
                     <Track.Thumb>
                         <Thumb x:Name="PART_Thumb"
-                               Width="16"
+                               Cursor="SizeWE"
                                VerticalAlignment="Stretch">
                             <Thumb.Template>
                                 <ControlTemplate>
-                                    <Rectangle Width="2"
-                                               VerticalAlignment="Stretch"
-                                               Cursor="SizeWE"
-                                               Fill="Red" />
+                                    <Border Width="20"
+                                            Background="Transparent"
+                                            VerticalAlignment="Stretch">
+                                        <DockPanel>
+                                            <Ellipse DockPanel.Dock="Bottom"
+                                                     Margin="0,0,0,-5"
+                                                     Width="6" Height="6"
+                                                     Fill="Cyan"/>
+                                            <Rectangle Width="2"
+                                                       VerticalAlignment="Stretch"
+                                                       Fill="Cyan" />
+                                        </DockPanel>
+                                    </Border>
                                 </ControlTemplate>
                             </Thumb.Template>
                         </Thumb>

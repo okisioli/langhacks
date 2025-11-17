@@ -91,7 +91,6 @@
         
         <local:Playhead Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
                         HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Foreground="Red"/>
+                        VerticalAlignment="Stretch"/>
     </Grid>
 </UserControl>

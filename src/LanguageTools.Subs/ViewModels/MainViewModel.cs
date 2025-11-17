@@ -106,7 +106,7 @@ public partial class MainViewModel(
         if (e.PropertyName == nameof(SelectedSegment))
         {
             playbackService.PositionMs = SelectedSegment.StartTime.TotalMilliseconds;
-            OnPropertyChanged(nameof(CurrentProgress));
+            CurrentProgress = TimeToPercent(playbackService.PositionMs);
         }
     }
 
