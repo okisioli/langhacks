@@ -10,49 +10,99 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
     
-    <ItemsControl ItemsSource="{Binding Segments}"
-                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                  ScrollViewer.VerticalScrollBarVisibility="Hidden">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <local:SegmentPanel HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Stretch" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
+    <Grid>
+        <ItemsControl ItemsSource="{Binding Segments}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                      ScrollViewer.VerticalScrollBarVisibility="Hidden">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <local:SegmentPanel HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <DataTemplate.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="DimGray" />
+                            
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                                    <Setter Property="Background" Value="#333" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Extracting">
+                                    <Setter Property="Background" Value="#BB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Transcribing">
+                                    <Setter Property="Background" Value="#BB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Translating">
+                                    <Setter Property="Background" Value="SlateBlue" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Finished">
+                                    <Setter Property="Background" Value="#44BB44" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Error">
+                                    <Setter Property="Background" Value="#EE0033" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataTemplate.Resources>
+                    
+                    <Border HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            BorderThickness="0,0,1,0">
+                        <Button HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch" />
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
         
-        <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="{x:Type models:Segment}">
-                <DataTemplate.Resources>
-                    <Style TargetType="Border">
-                        <Setter Property="Background" Value="DimGray" />
-                        
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                                <Setter Property="Background" Value="#333" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}" Value="Extracting">
-                                <Setter Property="Background" Value="#BB8822" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}" Value="Transcribing">
-                                <Setter Property="Background" Value="#BB8822" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}" Value="Translating">
-                                <Setter Property="Background" Value="SlateBlue" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}" Value="Finished">
-                                <Setter Property="Background" Value="#44BB44" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding State}" Value="Error">
-                                <Setter Property="Background" Value="#EE0033" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </DataTemplate.Resources>
-                
-                <Border HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        BorderThickness="0,0,1,0" />
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+        <Slider Minimum="0" Maximum="1" Value="0.5"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Margin="-8,0,-8,0"
+                SmallChange="0"
+                LargeChange="0">
+            <Slider.Template>
+                <ControlTemplate>
+                    <Grid HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch">
+                        <Rectangle HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Stretch"
+                                   IsHitTestVisible="False"/>
+                        <Track x:Name="PART_Track"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch">
+                            <Track.Thumb>
+                                <Thumb x:Name="PART_Thumb"
+                                       Width="16"
+                                       VerticalAlignment="Stretch">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Rectangle Width="4"
+                                                       VerticalAlignment="Stretch"
+                                                       Cursor="SizeWE"
+                                                       Fill="SlateBlue" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Slider.Template>
+        </Slider>
+        
+                        <!--
+        <local:Playhead Minimum="0" Maximum="1" Value="0.5"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                SmallChange="0"
+                LargeChange="0"
+                />
+                -->
+    </Grid>
 </UserControl>
