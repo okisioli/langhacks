@@ -7,19 +7,21 @@
         xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
         xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
         xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
+        xmlns:system="clr-namespace:System;assembly=System.Runtime"
         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid Margin="15"
-          ShowGridLines="True">
+    <Grid Margin="15">
         <Grid.Resources>
+            <system:Double x:Key="MarginInnerGaps">8</system:Double>
+            
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityInverted"
                                                   Inverted="True"/>
             <Style TargetType="GridSplitter">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
-                <Setter Property="Background" Value="PaleVioletRed" />
+                <Setter Property="Background" Value="Transparent"></Setter>
             </Style>
         </Grid.Resources>
 
@@ -37,12 +39,14 @@
         <GridSplitter Grid.Row="1" Grid.Column="0"
                       Grid.ColumnSpan="3"
                       ResizeDirection="Rows"
-                      Height="8"/>
+                      ResizeBehavior="PreviousAndNext"
+                      VerticalAlignment="Top"
+                      Height="{StaticResource MarginInnerGaps}"/>
         
         <GridSplitter Grid.Row="0" Grid.Column="1"
                       Grid.RowSpan="3"
                       ResizeDirection="Columns"
-                      Width="8"/>
+                      Width="{StaticResource MarginInnerGaps}"/>
         
         <Grid Grid.Row="0" Grid.Column="0"
               Background="#66000000">
@@ -62,6 +66,12 @@
         </Grid>
         
         <DockPanel Grid.Row="1" Grid.Column="0">
+            <!-- gap -->
+            <Border DockPanel.Dock="Top"
+                    Height="{StaticResource MarginInnerGaps}" />
+            <Border DockPanel.Dock="Bottom"
+                   Height="{StaticResource MarginInnerGaps}" />
+            
             <StackPanel DockPanel.Dock="Left">
                 <Button Content="Record Segments"></Button>
             </StackPanel>
