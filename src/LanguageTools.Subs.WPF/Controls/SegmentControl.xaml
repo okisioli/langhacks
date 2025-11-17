@@ -11,7 +11,7 @@
               d:DesignHeight="300" d:DesignWidth="300">
     <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
-            <local:SegmentGrid HorizontalAlignment="Stretch"
+            <local:SegmentPanel HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch" />
         </ItemsPanelTemplate>
     </ItemsControl.ItemsPanel>

@@ -18,6 +18,8 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<Segment> Segments { get; private set; }
     
+    public ObservableCollection<Segment> TestSegments { get; private set; }
+    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
@@ -39,6 +41,21 @@ public partial class MainViewModel : ObservableObject
         playbackService.TimerTick += PlaybackService_TimerTick;
         
         Segments = new ObservableCollection<Segment>();
+        
+        TestSegments = new ObservableCollection<Segment>();
+        
+        TestSegments.Add(new Segment()
+        {
+            StartTime = TimeSpan.FromSeconds(0),
+            EndTime = TimeSpan.FromSeconds(15),
+            Percent = 0.3333333,
+        });
+        TestSegments.Add(new Segment()
+        {
+            StartTime = TimeSpan.FromSeconds(15),
+            EndTime = TimeSpan.FromSeconds(30),
+            Percent = 0.66666667,
+        });
     }
 
     public void CommitSegment(bool isSilence)
