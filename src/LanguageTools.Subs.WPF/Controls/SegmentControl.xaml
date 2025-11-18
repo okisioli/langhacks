@@ -15,12 +15,25 @@
         <converters:TimeSpanToMsConverter x:Key="TimeSpanToMs"/>
     </UserControl.Resources>
     <Grid>
+        <!-- TODO only make progressbar visible when RECORDING segmetns, not playing -->
         <ProgressBar Visibility="{Binding IsPlaying,
-            Converter={StaticResource BoolToVisibility}}"
-            Margin="3"
-            Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
-            Background="Transparent"
-            Foreground="DarkGray" />
+                        Converter={StaticResource BoolToVisibility}}"
+                     Minimum="0"
+                     Maximum="{Binding Duration,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     Value="{Binding CurrentProgress,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     VerticalAlignment="Stretch"
+                     Height="1000">
+            <ProgressBar.Template>
+                <ControlTemplate>
+                    <Rectangle VerticalAlignment="Stretch"
+                               HorizontalAlignment="Stretch"
+                               Fill="#66FFFFFF"
+                               Name="PART_Indicator" />
+                </ControlTemplate>
+            </ProgressBar.Template>
+        </ProgressBar>
         
         <ListBox ItemsSource="{Binding Segments}"
                  SelectedItem="{Binding SelectedSegment}"
@@ -92,8 +105,10 @@
         </ListBox>
         
         <local:Playhead Minimum="0"
-                        Maximum="{Binding Duration, Converter={StaticResource TimeSpanToMs}}"
-                        Value="{Binding CurrentProgress, Converter={StaticResource TimeSpanToMs}}"
+                        Maximum="{Binding Duration,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        Value="{Binding CurrentProgress,
+                            Converter={StaticResource TimeSpanToMs}}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"/>
     </Grid>
