@@ -117,20 +117,6 @@ public partial class MainViewModel(
         }
     }
 
-    private void CreateLastSegment()
-    {
-        var startTime = Segments.LastOrDefault()?.EndTime ?? TimeSpan.FromSeconds(0);
-        var endTime = playbackService.Duration;
-        
-        // TODO ask if last segment should be silence
-        platform.InvokeOnUI(() => Segments.Add(new Segment
-        {
-            StartTime = startTime,
-            EndTime = endTime,
-            IsSilence = false
-        }));
-    }
-
     private void PlaybackService_TimerTick(object sender, EventArgs e)
     {
         CurrentProgress = playbackService.Position;
@@ -139,7 +125,8 @@ public partial class MainViewModel(
     private void PlaybackService_EndReached(object sender, EventArgs e)
     {
         IsPlaying = false;
-        CreateLastSegment();
+        // TODO ask if last segment should be silence
+        CommitSegment(false);
         SelectedSegment = Segments.First();
     }
 }
