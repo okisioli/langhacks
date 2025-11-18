@@ -11,7 +11,6 @@ public partial class Segment : ObservableObject
     [ObservableProperty] private TimeSpan startTime;
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence;
-    [ObservableProperty] private double percent;
     [ObservableProperty] private SegmentState state = SegmentState.Idle;
 
     public string Transcript { get; internal set; }
@@ -21,10 +20,5 @@ public partial class Segment : ObservableObject
     public void UpdateTranslation(string language, string translation)
     {
         translations[language] = translation;
-    }
-
-    public override string ToString()
-    {
-        return $"{startTime.ToString()} -> {endTime.ToString()} ({Math.Round(percent * 100)}%))";
     }
 }

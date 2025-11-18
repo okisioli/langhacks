@@ -27,9 +27,9 @@ public class PlaybackService : IPlaybackService
         throw new NotImplementedException();
     }
 
-    public double DurationMs { get; }
+    public TimeSpan Duration { get; }
 
-    public double PositionMs { get; set; }
+    public TimeSpan Position { get; set; }
     
     public event EventHandler TimerTick;
 

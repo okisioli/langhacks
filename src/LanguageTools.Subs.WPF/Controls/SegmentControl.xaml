@@ -1,0 +1,114 @@
+<UserControl x:Class="LanguageTools.Subs.WPF.Controls.SegmentControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
+             xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
+             xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
+             xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
+             d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:TimeSpanToMsConverter x:Key="TimeSpanToMs"/>
+    </UserControl.Resources>
+    <Grid>
+        <!-- TODO only make progressbar visible when RECORDING segmetns, not playing -->
+        <ProgressBar Visibility="{Binding IsPlaying,
+                        Converter={StaticResource BoolToVisibility}}"
+                     Minimum="0"
+                     Background="Transparent"
+                     Foreground="#11FFFFFF"
+                     Maximum="{Binding Duration,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     Value="{Binding CurrentProgress,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     VerticalAlignment="Stretch"
+                     Height="Auto" />
+        
+        <ListBox ItemsSource="{Binding Segments}"
+                 SelectedItem="{Binding SelectedSegment}"
+                 Background="Transparent" BorderBrush="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                 ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                 Padding="0" Margin="0">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <local:SegmentPanel HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
+                                        Duration="{Binding Duration}"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Opacity" Value="0.7"></Setter>
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="-1, 0" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Opacity" Value="0.8" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <DataTemplate.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="SlateBlue" />
+                            
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                                    <Setter Property="Background" Value="DimGray" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Extracting">
+                                    <Setter Property="Background" Value="#AABB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Transcribing">
+                                    <Setter Property="Background" Value="#FFBB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Translating">
+                                    <Setter Property="Background" Value="#CC4422" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Finished">
+                                    <Setter Property="Background" Value="#11CC44" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Error">
+                                    <Setter Property="Background" Value="#FF1233" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="ToolTip" Value="Retry" />
+                                    <!-- TODO improve UI; not just tooltip -->
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataTemplate.Resources>
+                    
+                    <Border HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            MouseDown="UIElement_OnMouseDown"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        
+        <local:Playhead Minimum="0"
+                        Maximum="{Binding Duration,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        Value="{Binding CurrentProgress,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"/>
+    </Grid>
+</UserControl>
