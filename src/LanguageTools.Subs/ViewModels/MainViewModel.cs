@@ -70,6 +70,12 @@ public partial class MainViewModel(
         _ = segmentManager.ProcessSegment(segment, "");
         platform.InvokeOnUI(() => Segments.Add(segment));
     }
+    
+    public void RetrySegment(Segment segment)
+    {
+        // TODO add language
+        _ = segmentManager.ProcessSegment(segment, "");
+    }
 
     public void Shutdown()
     {

@@ -88,13 +88,17 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Error">
                                     <Setter Property="Background" Value="#FF1233" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="ToolTip" Value="Retry" />
+                                    <!-- TODO improve UI; not just tooltip -->
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </DataTemplate.Resources>
                     
                     <Border HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"/>
+                            VerticalAlignment="Stretch"
+                            MouseDown="UIElement_OnMouseDown"/>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
