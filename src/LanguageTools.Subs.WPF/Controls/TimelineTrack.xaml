@@ -5,66 +5,110 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
              xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
+             xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
+             xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
+             d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
-    <ListBox.ItemContainerStyle>
-        <Style TargetType="ListBoxItem">
-            <Setter Property="Opacity" Value="0.7"></Setter>
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="-1, 0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <ListBox.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:TimeSpanToMsConverter x:Key="TimeSpanToMs"/>
+    </ListBox.Resources>
+
+    <Grid>
+        <!-- TODO only make progressbar visible when RECORDING segmetns, not playing -->
+        <ProgressBar Visibility="{Binding IsPlaying,
+                        Converter={StaticResource BoolToVisibility}}"
+                     Minimum="0"
+                     Background="Transparent"
+                     Foreground="#11FFFFFF"
+                     Maximum="{Binding Duration,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     Value="{Binding CurrentProgress,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     VerticalAlignment="Stretch"
+                     Height="Auto" />
+        
+        <ListBox ItemsSource="{Binding Segments}"
+                 SelectedItem="{Binding SelectedSegment}"
+                 Background="Transparent" BorderBrush="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                 ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                 Padding="0" Margin="0">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <local:SegmentPanel HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
+                                        Duration="{Binding Duration}"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.8" />
-                    <Setter Property="BorderThickness" Value="0" />
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Opacity" Value="1" />
-                    <Setter Property="BorderThickness" Value="0" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </ListBox.ItemContainerStyle>
-    
-    <ListBox.ItemsPanel>
-        <ItemsPanelTemplate>
-            <local:SegmentPanel HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch" />
-        </ItemsPanelTemplate>
-    </ListBox.ItemsPanel>
-    
-    <ListBox.ItemTemplate>
-        <DataTemplate DataType="{x:Type models:Segment}">
-            <DataTemplate.Resources>
-                <Style TargetType="Border">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Opacity" Value="0.7"></Setter>
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="-1, 0" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsSilence}" Value="True">
-                            <Setter Property="Background" Value="DimGray" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Extracting">
-                            <Setter Property="Background" Value="#BB8822" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Transcribing">
-                            <Setter Property="Background" Value="#BB8822" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Translating">
-                            <Setter Property="Background" Value="SlateBlue" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Finished">
-                            <Setter Property="Background" Value="#44BB44" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding State}" Value="Error">
-                            <Setter Property="Background" Value="#EE0033" />
-                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Opacity" Value="0.8" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Trigger>
                     </Style.Triggers>
                 </Style>
-            </DataTemplate.Resources>
+            </ListBox.ItemContainerStyle>
             
-            <Border HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"/>
-        </DataTemplate>
-    </ListBox.ItemTemplate>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <DataTemplate.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="SlateBlue" />
+                            
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                                    <Setter Property="Background" Value="DimGray" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Extracting">
+                                    <Setter Property="Background" Value="#AABB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Transcribing">
+                                    <Setter Property="Background" Value="#FFBB8822" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Translating">
+                                    <Setter Property="Background" Value="#CC4422" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Finished">
+                                    <Setter Property="Background" Value="#11CC44" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="Error">
+                                    <Setter Property="Background" Value="#FF1233" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="ToolTip" Value="Retry" />
+                                    <!-- TODO improve UI; not just tooltip -->
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataTemplate.Resources>
+                    
+                    <Border HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        
+        <local:Playhead Minimum="0"
+                        Maximum="{Binding Duration,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        Value="{Binding CurrentProgress,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"/>
+    </Grid>
 </ListBox>

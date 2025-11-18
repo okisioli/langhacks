@@ -3,12 +3,7 @@ using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.ViewModels;
 
-public class TimelineItemViewModel : ObservableObject
+public class TimelineItemViewModel(Segment segment) : ObservableObject
 {
-    public Segment Segment { get; }
-
-    public TimelineTrackViewModel(Segment segment)
-    {
-        Segment = segment;
-    }
+    public Segment Segment { get; } = segment;
 }

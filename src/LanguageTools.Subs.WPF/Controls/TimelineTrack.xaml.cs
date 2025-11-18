@@ -10,7 +10,7 @@ public partial class TimelineTrack : ListBox
 {
     private MainViewModel ViewModel => DataContext as MainViewModel;
     
-    public SegmentControl()
+    public TimelineTrack()
     {
         InitializeComponent();
     }
