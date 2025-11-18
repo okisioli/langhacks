@@ -68,24 +68,26 @@
                 <DataTemplate DataType="{x:Type models:Segment}">
                     <DataTemplate.Resources>
                         <Style TargetType="Border">
+                            <Setter Property="Background" Value="SlateBlue" />
+                            
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsSilence}" Value="True">
                                     <Setter Property="Background" Value="DimGray" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Extracting">
-                                    <Setter Property="Background" Value="#BB8822" />
+                                    <Setter Property="Background" Value="#AABB8822" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Transcribing">
-                                    <Setter Property="Background" Value="#BB8822" />
+                                    <Setter Property="Background" Value="#FFBB8822" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Translating">
-                                    <Setter Property="Background" Value="SlateBlue" />
+                                    <Setter Property="Background" Value="#CC4422" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Finished">
-                                    <Setter Property="Background" Value="#44BB44" />
+                                    <Setter Property="Background" Value="#11CC44" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding State}" Value="Error">
-                                    <Setter Property="Background" Value="#EE0033" />
+                                    <Setter Property="Background" Value="#FF1233" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
