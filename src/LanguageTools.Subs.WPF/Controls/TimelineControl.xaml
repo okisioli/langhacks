@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
-             xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
              xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
              xmlns:converters="clr-namespace:LanguageTools.Subs.WPF.Converters"
              d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
@@ -29,13 +28,22 @@
                      VerticalAlignment="Stretch"
                      Height="Auto" />
         
-        <local:TimelineTrack
-            ItemsSource="{Binding Segments}"
-            SelectedItem="{Binding SelectedSegment}"
-            Background="Transparent" BorderBrush="Transparent"
-            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-            ScrollViewer.VerticalScrollBarVisibility="Hidden"
-            Padding="0" Margin="0" />
+        <ListBox
+            DataContext="{Binding Timeline}"
+            ItemsSource="{Binding Tracks}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <!-- TODO implement selection -->
+                    <local:TimelineTrack
+                        ItemsSource="{Binding Items}"
+                        SelectedItem="{Binding SelectedSegment}"
+                        Background="Transparent" BorderBrush="Transparent"
+                        ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                        ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                        Padding="0" Margin="0" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ListBox>
         
         <local:Playhead Minimum="0"
                         Maximum="{Binding Duration,

@@ -8,26 +8,25 @@ namespace LanguageTools.Subs.ViewModels;
 
 public class TimelineViewModel : ObservableObject
 {
-    private readonly SegmentManagerBase segmentManager;
     private readonly IPlatformService platform;
     
-    public ObservableCollection<TimelineTrackViewModel> Tracks { get; set; }
+    public ObservableCollection<TimelineTrackViewModel> Tracks { get; }
     
     public TimelineViewModel(SegmentManagerBase segmentManager,
         IPlatformService platform)
     {
-        this.segmentManager = segmentManager;
-        this.platform = platform;
-        this.segmentManager = segmentManager;
         this.platform = platform;
 
         segmentManager.SegmentAdded += SegmentManager_SegmentAdded;
         segmentManager.SegmentStateChanged += SegmentManager_SegmentStateChanged;
-    }
-
-    internal void CommitSegment(TimeSpan currentTime, bool isSilence)
-    {
         
+        // TODO implement track adding / removing
+        Tracks =
+        [
+            new TimelineTrackViewModel() { Language = Language.English },
+            new TimelineTrackViewModel() { Language = Language.Czech },
+            new TimelineTrackViewModel() { Language = Language.Slovak }
+        ];
     }
 
     private void SegmentManager_SegmentAdded(Segment segment)

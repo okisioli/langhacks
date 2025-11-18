@@ -85,6 +85,7 @@
                                  VerticalAlignment="Stretch"
                                  DataContext="{Binding}"/>
         
+        <!-- TODO bind to SELECTED TRACK -->
         <ListBox Grid.Column="2" Grid.Row="0"
                  ItemsSource="{Binding Segments}">
             <ListBox.ItemTemplate>
