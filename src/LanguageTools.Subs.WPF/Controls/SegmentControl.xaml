@@ -19,21 +19,14 @@
         <ProgressBar Visibility="{Binding IsPlaying,
                         Converter={StaticResource BoolToVisibility}}"
                      Minimum="0"
+                     Background="Transparent"
+                     Foreground="#11FFFFFF"
                      Maximum="{Binding Duration,
                         Converter={StaticResource TimeSpanToMs}}"
                      Value="{Binding CurrentProgress,
                         Converter={StaticResource TimeSpanToMs}}"
                      VerticalAlignment="Stretch"
-                     Height="1000">
-            <ProgressBar.Template>
-                <ControlTemplate>
-                    <Rectangle VerticalAlignment="Stretch"
-                               HorizontalAlignment="Stretch"
-                               Fill="#66FFFFFF"
-                               Name="PART_Indicator" />
-                </ControlTemplate>
-            </ProgressBar.Template>
-        </ProgressBar>
+                     Height="Auto" />
         
         <ListBox ItemsSource="{Binding Segments}"
                  SelectedItem="{Binding SelectedSegment}"
