@@ -11,14 +11,16 @@ public partial class Segment : ObservableObject
     [ObservableProperty] private TimeSpan startTime;
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence;
-    [ObservableProperty] private SegmentState state = SegmentState.Idle;
 
     public string Transcript { get; internal set; }
     
-    public bool HasTranslation(string language) => translations.ContainsKey(language);
+    public Language Language { get; }
+    
+    [ObservableProperty] private SegmentState state = SegmentState.Idle;
+    [ObservableProperty] private string translatedText;
 
-    public void UpdateTranslation(string language, string translation)
+    internal Segment(Language language)
     {
-        translations[language] = translation;
+        Language = language;
     }
 }

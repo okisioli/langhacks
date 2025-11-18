@@ -12,11 +12,7 @@ using LanguageTools.Subs.Services;
 
 namespace LanguageTools.Subs.ViewModels;
 
-public partial class MainViewModel(
-    IPlaybackService playbackService,
-    SegmentManagerBase segmentManager,
-    IPlatformService platform)
-    : ObservableObject
+public partial class MainViewModel : ObservableObject
 {
     #if DEBUG
     public MainViewModel() : this(null, null, null)
@@ -24,8 +20,8 @@ public partial class MainViewModel(
         // for XAML preview
     }
     #endif
-    
-    public ObservableCollection<Segment> Segments { get; private set; } = new();
+
+    public TimelineViewModel Timeline { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
@@ -46,6 +42,19 @@ public partial class MainViewModel(
     [ObservableProperty]
     private Segment selectedSegment;
 
+    private readonly IPlaybackService playbackService;
+    private readonly SegmentManagerBase segmentManager;
+
+    /// <inheritdoc/>
+    public MainViewModel(TimelineViewModel timelineViewModel,
+        IPlaybackService playbackService,
+        SegmentManagerBase segmentManager)
+    {
+        this.playbackService = playbackService;
+        this.segmentManager = segmentManager;
+        Timeline = timelineViewModel;
+    }
+
     public bool ShowPlayButton => IsFileLoaded && !IsPlaying;
 
     public void CommitSegment(bool isSilence)
@@ -54,21 +63,8 @@ public partial class MainViewModel(
         // TODO prevent adding a segment overlapping with another
         // TODO move all of this logic to manager, keeping VM thin?
         
-        var lastSegment = Segments.LastOrDefault();
-        var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
-        var endTime = playbackService.Position;
-        
-        var segment = new Segment
-        {
-            StartTime = startTime,
-            EndTime = endTime,
-            IsSilence = isSilence,
-        };
-
-        Debug.WriteLine($"VIEWMODEL add segment: {segment}");
-
+        var segment = segmentManager.CreateNextSegment(playbackService.Position, isSilence);
         _ = segmentManager.ProcessSegment(segment, "");
-        platform.InvokeOnUI(() => Segments.Add(segment));
     }
     
     public void RetrySegment(Segment segment)
@@ -133,6 +129,5 @@ public partial class MainViewModel(
         IsPlaying = false;
         // TODO ask if last segment should be silence
         CommitSegment(false);
-        SelectedSegment = Segments.First();
     }
 }

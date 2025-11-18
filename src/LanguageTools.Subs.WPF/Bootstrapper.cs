@@ -21,6 +21,7 @@ public static class Bootstrapper
 
         // ViewModels
         builder.AddSingleton<MainViewModel>();
+        builder.AddSingleton<TimelineViewModel>();
 
         // UI-specific services
         builder.AddSingleton(Application.Current.Dispatcher);

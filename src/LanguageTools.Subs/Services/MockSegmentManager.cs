@@ -21,7 +21,7 @@ public class MockSegmentManager : SegmentManagerBase
         return "foo";
     }
 
-    protected override async Task<string> TranslateText(string transcript, string language)
+    protected override async Task<string> TranslateText(string transcript, Language language)
     {
         await PretendWork();
         return "foo";

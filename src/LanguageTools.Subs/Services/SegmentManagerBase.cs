@@ -10,6 +10,8 @@ public abstract class SegmentManagerBase
 {
     private readonly List<Segment> segments = new();
     
+    public event Action<Segment> SegmentAdded; 
+    
     public event Action<Segment> SegmentStateChanged;
 
     public event Action<(Segment, Exception)> ProcessingError;
@@ -17,12 +19,27 @@ public abstract class SegmentManagerBase
     public IReadOnlyList<Segment> Segments => new List<Segment>(segments)
         .OrderBy(s => s.StartTime).ToList();
 
-    public void AddSegment(Segment segment)
+    public Segment CreateNextSegment(TimeSpan currentTime, bool isSilence, Language language)
     {
+        // TODO
+        
+        var lastSegment = Segments.LastOrDefault();
+        var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
+        var endTime = currentTime;
+        
+        var segment = new Segment(language)
+        {
+            StartTime = startTime,
+            EndTime = endTime,
+            IsSilence = isSilence,
+        };
+        
         segments.Add(segment);
+        SegmentAdded?.Invoke(segment);
+        return segment;
     }
 
-    public async Task ProcessSegment(Segment segment, string language)
+    public async Task ProcessSegment(Segment segment)
     {
         if (segment.IsSilence)
             throw new ArgumentException("Segment is silence");
@@ -37,8 +54,8 @@ public abstract class SegmentManagerBase
             segment.Transcript = transcript;
 
             OnSegmentStateChanged(segment, SegmentState.Translating);
-            string translation = await TranslateText(transcript, language);
-            segment.UpdateTranslation(language, translation);
+            string translation = await TranslateText(transcript, segment.Language);
+            segment.TranslatedText = translation;
 
             OnSegmentStateChanged(segment, SegmentState.Finished);
         }
@@ -54,7 +71,7 @@ public abstract class SegmentManagerBase
     
     protected abstract Task<string> TranscribeAudio(string audioFile);
 
-    protected abstract Task<string> TranslateText(string transcript, string language);
+    protected abstract Task<string> TranslateText(string transcript, Language language);
     
     private void OnSegmentStateChanged(Segment segment, SegmentState state)
     {
