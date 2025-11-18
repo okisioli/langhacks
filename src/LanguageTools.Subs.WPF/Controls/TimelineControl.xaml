@@ -12,14 +12,22 @@
              d:DesignHeight="300" d:DesignWidth="300">
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:TimeSpanToMsConverter x:Key="TimeSpanToMs"/>
     </UserControl.Resources>
+    
     <Grid>
-        <ProgressBar Visibility="{Binding IsPlayinng,
-            Converter={StaticResource BoolToVisibility}}"
-            Margin="3"
-            Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
-            Background="Transparent"
-            Foreground="DarkGray" />
+        <!-- TODO only make progressbar visible when RECORDING segmetns, not playing -->
+        <ProgressBar Visibility="{Binding IsPlaying,
+                        Converter={StaticResource BoolToVisibility}}"
+                     Minimum="0"
+                     Background="Transparent"
+                     Foreground="#11FFFFFF"
+                     Maximum="{Binding Duration,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     Value="{Binding CurrentProgress,
+                        Converter={StaticResource TimeSpanToMs}}"
+                     VerticalAlignment="Stretch"
+                     Height="Auto" />
         
         <local:TimelineTrack
             ItemsSource="{Binding Segments}"
@@ -29,7 +37,11 @@
             ScrollViewer.VerticalScrollBarVisibility="Hidden"
             Padding="0" Margin="0" />
         
-        <local:Playhead Minimum="0" Maximum="1" Value="{Binding CurrentProgress}"
+        <local:Playhead Minimum="0"
+                        Maximum="{Binding Duration,
+                            Converter={StaticResource TimeSpanToMs}}"
+                        Value="{Binding CurrentProgress,
+                            Converter={StaticResource TimeSpanToMs}}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"/>
     </Grid>
