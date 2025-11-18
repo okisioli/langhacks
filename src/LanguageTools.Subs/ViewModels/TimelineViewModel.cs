@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LanguageTools.Subs.Models;
@@ -21,7 +22,12 @@ public class TimelineViewModel : ObservableObject
         this.platform = platform;
 
         segmentManager.SegmentAdded += SegmentManager_SegmentAdded;
-        segmentManager.SegmentStateChanged += SegmentManagerOnSegmentStateChanged;
+        segmentManager.SegmentStateChanged += SegmentManager_SegmentStateChanged;
+    }
+
+    internal void CommitSegment(TimeSpan currentTime, bool isSilence)
+    {
+        
     }
 
     private void SegmentManager_SegmentAdded(Segment segment)
@@ -33,7 +39,7 @@ public class TimelineViewModel : ObservableObject
         });
     }
     
-    private void SegmentManagerOnSegmentStateChanged(Segment obj)
+    private void SegmentManager_SegmentStateChanged(Segment obj)
     {
         throw new System.NotImplementedException();
     }

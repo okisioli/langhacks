@@ -61,16 +61,17 @@ public partial class MainViewModel : ObservableObject
     {
         // TODO disable too short segments
         // TODO prevent adding a segment overlapping with another
-        // TODO move all of this logic to manager, keeping VM thin?
-        
-        var segment = segmentManager.CreateNextSegment(playbackService.Position, isSilence);
-        _ = segmentManager.ProcessSegment(segment, "");
+
+        foreach (var track in Timeline.Tracks)
+        {
+            var segment = segmentManager.CreateNextSegment(playbackService.Position, isSilence, track.Language);
+            _ = segmentManager.ProcessSegment(segment);
+        }
     }
     
     public void RetrySegment(Segment segment)
     {
-        // TODO add language
-        _ = segmentManager.ProcessSegment(segment, "");
+        _ = segmentManager.ProcessSegment(segment);
     }
 
     public void Shutdown()

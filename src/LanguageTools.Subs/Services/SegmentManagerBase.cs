@@ -16,14 +16,15 @@ public abstract class SegmentManagerBase
 
     public event Action<(Segment, Exception)> ProcessingError;
     
-    public IReadOnlyList<Segment> Segments => new List<Segment>(segments)
+    public IReadOnlyList<Segment> GetSegments(Language language) => new List<Segment>(segments)
+        .Where(s => s.Language == language)
         .OrderBy(s => s.StartTime).ToList();
 
     public Segment CreateNextSegment(TimeSpan currentTime, bool isSilence, Language language)
     {
         // TODO
         
-        var lastSegment = Segments.LastOrDefault();
+        var lastSegment = GetSegments(language).LastOrDefault();
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = currentTime;
         

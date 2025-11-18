@@ -1,22 +1,19 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using LanguageTools.Subs.Models;
-using LanguageTools.Subs.Services;
 
 namespace LanguageTools.Subs.ViewModels;
 
 public class TimelineTrackViewModel
 {
+    private readonly ObservableCollection<TimelineItemViewModel> items = new();
+    
     public Language Language { get; init; }
     
-    public ObservableCollection<TimelineItemViewModel> Items { get; }
-
-    public TimelineTrackViewModel()
-    {
-        Items = new ObservableCollection<TimelineItemViewModel>();
-    }
+    public INotifyCollectionChanged Items => items;
 
     internal void NotifySegmentAdded(Segment segment)
     {
-        Items.Add(new TimelineItemViewModel(segment));
+        items.Add(new TimelineItemViewModel(segment));
     }
 }
