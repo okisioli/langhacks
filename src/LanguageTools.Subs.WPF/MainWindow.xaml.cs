@@ -38,7 +38,7 @@ public partial class MainWindow : Window
                 break;
             }
             case Key.Space:
-                ViewModel.PlayCommand.Execute(null);
+                ViewModel.PlayCommand.Execute(null);;
                 break;
         }
     }

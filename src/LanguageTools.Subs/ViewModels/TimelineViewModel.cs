@@ -55,20 +55,6 @@ public partial class TimelineViewModel : ObservableObject
         playbackService.Pause();
     }
 
-    [RelayCommand]
-    private void Play(bool isFileLoaded)
-    {
-        if (!isFileLoaded)
-            return;
-        
-        if (IsPlaying)
-            playbackService.Pause();
-        else
-            playbackService.Play();
-        
-        OnPropertyChanged(nameof(IsPlaying));
-    }
-
     private void LoadTimeline()
     {
         Tracks.Clear();
@@ -82,7 +68,6 @@ public partial class TimelineViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(Duration));
         LoadTimeline();
-        PlayCommand.NotifyCanExecuteChanged();
     }
 
     private void PlaybackService_IsPlayingChanged(object sender, EventArgs e)

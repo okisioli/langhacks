@@ -21,10 +21,12 @@ public partial class MainViewModel : ObservableObject
     }
     #endif
 
-    public TimelineViewModel Timeline { get; }
-    
     [ObservableProperty]
-    private Segment selectedSegment;
+    [NotifyPropertyChangedFor(nameof(ShowPlayButton))]
+    [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
+    private bool isFileLoaded;
+    
+    public TimelineViewModel Timeline { get; }
 
     private readonly IFileManagerService fileManagerService;
     private readonly IPlaybackService playbackService;
@@ -75,21 +77,26 @@ public partial class MainViewModel : ObservableObject
     {
         fileManagerService.LoadFile(string.Empty);
     }
-
-    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    
+    [RelayCommand]
+    private void Play()
     {
-        base.OnPropertyChanged(e);
-
-        if (e.PropertyName == nameof(SelectedSegment))
-        {
-            Timeline.SelectSegment(SelectedSegment);
-        }
+        if (!IsFileLoaded)
+            return;
+        
+        if (playbackService.IsPlaying)
+            playbackService.Pause();
+        else
+            playbackService.Play();
     }
     
     private void FileManagerService_IsFileLoadedChanged()
     {
+        // TODO make Laad async (or add a loaded event there)
         playbackService.Load(new Uri(fileManagerService.CurrentFilePath));
-        OnPropertyChanged(nameof(ShowPlayButton));
+
+        OnPropertyChanged(nameof(IsFileLoaded));
+        PlayCommand.NotifyCanExecuteChanged();
     }
     
     private void PlaybackService_EndReached(object sender, EventArgs e)

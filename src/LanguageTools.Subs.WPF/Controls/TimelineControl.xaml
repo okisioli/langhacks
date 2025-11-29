@@ -34,8 +34,7 @@
                     <!-- TODO implement selection -->
                     <local:TimelineTrack
                         ItemsSource="{Binding Items}"
-                        SelectedItem="{Binding SelectedSegment,
-                            Rel}"
+                        SelectedItem="{Binding SelectedItem}"
                         Background="Transparent" BorderBrush="Transparent"
                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                         ScrollViewer.VerticalScrollBarVisibility="Hidden"
