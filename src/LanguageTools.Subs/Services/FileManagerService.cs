@@ -8,11 +8,13 @@ public class FileManagerService : IFileManagerService
     
     public bool IsFileLoaded { get; private set; }
     
-    public string CurrentFilePath { get; private set; }
+    public Uri CurrentFile { get; private set; }
 
     public void LoadFile(string path)
     {
-        CurrentFilePath = path;
+        CurrentFile = string.IsNullOrEmpty(path)
+            ? null : new Uri(path);
+
         IsFileLoaded = true;
         IsFileLoadedChanged?.Invoke();
     }

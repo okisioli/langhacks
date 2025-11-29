@@ -93,10 +93,8 @@ public partial class MainViewModel : ObservableObject
     private void FileManagerService_IsFileLoadedChanged()
     {
         // TODO make Laad async (or add a loaded event there)
-        playbackService.Load(new Uri(fileManagerService.CurrentFilePath));
-
-        OnPropertyChanged(nameof(IsFileLoaded));
-        PlayCommand.NotifyCanExecuteChanged();
+        playbackService.Load(fileManagerService.CurrentFile);
+        IsFileLoaded = true;
     }
     
     private void PlaybackService_EndReached(object sender, EventArgs e)

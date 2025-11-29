@@ -10,5 +10,5 @@ public interface IFileManagerService
 
     void LoadFile(string path);
     
-    string CurrentFilePath { get; }
+    Uri CurrentFile { get; }
 }
