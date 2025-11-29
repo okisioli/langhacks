@@ -44,12 +44,6 @@ public partial class TimelineViewModel : ObservableObject
         Tracks = new ObservableCollection<TimelineTrackViewModel>();
     }
 
-    public void SelectSegment(Segment segment)
-    {
-        SelectedSegment = segment;
-        CurrentProgress = SelectedSegment.StartTime;
-    }
-
     public void Shutdown()
     {
         playbackService.Pause();

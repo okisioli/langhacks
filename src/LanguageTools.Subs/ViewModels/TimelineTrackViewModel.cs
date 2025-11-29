@@ -11,20 +11,20 @@ namespace LanguageTools.Subs.ViewModels;
 
 public partial class TimelineTrackViewModel(TimelineViewModel timeline) : ObservableObject
 {
-    private readonly ObservableCollection<TimelineItemViewModel> items = new();
+    private readonly ObservableCollection<Segment> items = new();
     
     public Language Language { get; init; }
     
     public INotifyCollectionChanged Items => items;
     
     [ObservableProperty]
-    private TimelineItemViewModel selectedItem;
+    private Segment selectedItem;
     
     public TimeSpan Duration => timeline.Duration;
 
     internal void NotifySegmentAdded(Segment segment)
     {
-        items.Add(new TimelineItemViewModel(segment));
+        items.Add(segment);
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -33,7 +33,7 @@ public partial class TimelineTrackViewModel(TimelineViewModel timeline) : Observ
 
         if (e.PropertyName == nameof(SelectedItem))
         {
-            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<TimelineItemViewModel>(SelectedItem));
+            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<Segment>(SelectedItem));
         }
     }
 }
