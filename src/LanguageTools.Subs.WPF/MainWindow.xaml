@@ -96,7 +96,7 @@
                             <TextBlock Text=" >> "></TextBlock>
                             <TextBlock Text="{Binding EndTime}" />
                         </StackPanel>
-                        <TextBlock Text="{Binding Transcript}" />
+                        <TextBlock Text="{Binding Text}" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

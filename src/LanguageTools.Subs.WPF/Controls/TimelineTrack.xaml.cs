@@ -17,7 +17,10 @@ public partial class TimelineTrack : ListBox
 
     private void UIElement_OnMouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.DataContext is Segment segment)
-            ViewModel.RetrySegment(segment);
+        if (sender is FrameworkElement { DataContext: Segment segment })
+        {
+            if (e.RightButton == MouseButtonState.Pressed)
+                ViewModel.RetrySegment(segment);   
+        }
     }
 }

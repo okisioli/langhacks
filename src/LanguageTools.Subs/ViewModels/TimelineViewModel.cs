@@ -17,6 +17,9 @@ public partial class TimelineViewModel : ObservableObject
     
     [ObservableProperty]
     private TimeSpan currentProgress;
+    
+    [ObservableProperty]
+    private Segment selectedSegment;
 
     public TimeSpan Duration => playbackService.Duration;
 
@@ -38,12 +41,13 @@ public partial class TimelineViewModel : ObservableObject
         segmentManager.SegmentStateChanged += SegmentManager_SegmentStateChanged;
         
         // TODO implement track adding / removing
-        Tracks =
-        [
-            new TimelineTrackViewModel() { Language = Language.English },
-            new TimelineTrackViewModel() { Language = Language.Czech },
-            new TimelineTrackViewModel() { Language = Language.Slovak }
-        ];
+        Tracks = new ObservableCollection<TimelineTrackViewModel>();
+    }
+
+    public void SelectSegment(Segment segment)
+    {
+        SelectedSegment = segment;
+        CurrentProgress = SelectedSegment.StartTime;
     }
 
     public void Shutdown()
@@ -64,10 +68,20 @@ public partial class TimelineViewModel : ObservableObject
         
         OnPropertyChanged(nameof(IsPlaying));
     }
+
+    private void LoadTimeline()
+    {
+        Tracks.Clear();
+        // TODO set languages
+        Tracks.Add(new TimelineTrackViewModel(this));
+        Tracks.Add(new TimelineTrackViewModel(this));
+        Tracks.Add(new TimelineTrackViewModel(this));
+    }
     
     private void FileManagerService_IsFileLoadedChanged()
     {
         OnPropertyChanged(nameof(Duration));
+        LoadTimeline();
         PlayCommand.NotifyCanExecuteChanged();
     }
 

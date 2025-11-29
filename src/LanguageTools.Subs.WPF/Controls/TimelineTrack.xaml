@@ -6,7 +6,7 @@
          xmlns:local="clr-namespace:LanguageTools.Subs.WPF.Controls"
          xmlns:models="clr-namespace:LanguageTools.Subs.Models;assembly=LanguageTools.Subs"
          xmlns:viewModels="clr-namespace:LanguageTools.Subs.ViewModels;assembly=LanguageTools.Subs"
-         d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+         d:DataContext="{d:DesignInstance viewModels:TimelineTrackViewModel}"
          mc:Ignorable="d"
          d:DesignHeight="300" d:DesignWidth="300">
     <ListBox.ItemsPanel>

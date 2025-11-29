@@ -8,6 +8,8 @@ namespace LanguageTools.Subs.Services;
 
 public abstract class SegmentManagerBase
 {
+    private int segmentIndex;
+    
     private readonly List<Segment> segments = new();
     
     public event Action<Segment> SegmentAdded; 
@@ -28,12 +30,14 @@ public abstract class SegmentManagerBase
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = currentTime;
         
-        var segment = new Segment(language)
+        var segment = new Segment(segmentIndex, language)
         {
             StartTime = startTime,
             EndTime = endTime,
             IsSilence = isSilence,
         };
+
+        segmentIndex++;
         
         segments.Add(segment);
         SegmentAdded?.Invoke(segment);

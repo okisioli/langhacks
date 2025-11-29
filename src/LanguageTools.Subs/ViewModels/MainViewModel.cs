@@ -82,7 +82,7 @@ public partial class MainViewModel : ObservableObject
 
         if (e.PropertyName == nameof(SelectedSegment))
         {
-            Timeline.CurrentProgress = SelectedSegment.StartTime;
+            Timeline.SelectSegment(SelectedSegment);
         }
     }
     
