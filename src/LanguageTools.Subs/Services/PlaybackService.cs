@@ -31,6 +31,10 @@ public class PlaybackService : IPlaybackService
 
     public TimeSpan Position { get; set; }
     
+    public bool IsPlaying { get; set; }
+    
+    public event EventHandler IsPlayingChanged;
+
     public event EventHandler TimerTick;
 
     public event EventHandler EndReached;

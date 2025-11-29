@@ -83,7 +83,7 @@
                                  Grid.ColumnSpan="3"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
-                                 DataContext="{Binding}"/>
+                                 DataContext="{Binding Timeline}"/>
         
         <!-- TODO bind to SELECTED TRACK -->
         <ListBox Grid.Column="2" Grid.Row="0"

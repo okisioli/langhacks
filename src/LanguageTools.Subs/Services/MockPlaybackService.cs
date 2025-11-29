@@ -30,11 +30,15 @@ public class MockPlaybackService : IPlaybackService
     public void Play()
     {
         timer.Start();
+        IsPlaying = true;
+        IsPlayingChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Pause()
     {
         timer.Stop();
+        IsPlaying = false;
+        IsPlayingChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Load(Uri uri)
@@ -44,6 +48,10 @@ public class MockPlaybackService : IPlaybackService
     public TimeSpan Duration => duration;
 
     public TimeSpan Position { get; set; }
+    
+    public bool IsPlaying { get; private set; }
+    
+    public event EventHandler IsPlayingChanged;
 
     public event EventHandler TimerTick;
 

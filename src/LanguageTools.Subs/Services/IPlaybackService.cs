@@ -13,7 +13,11 @@ public interface IPlaybackService
     TimeSpan Duration { get; }
     
     TimeSpan Position { get; set; }
+    
+    bool IsPlaying { get; }
 
+    event EventHandler IsPlayingChanged;
+    
     event EventHandler TimerTick;
     
     event EventHandler EndReached;
