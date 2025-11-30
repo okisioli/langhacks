@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using LanguageTools.Subs.Models;
+using LanguageTools.Subs.ViewModels;
 
 namespace LanguageTools.Subs.WPF.Controls;
 
@@ -27,8 +28,8 @@ public class SegmentPanel : Panel
         for (int i = 0; i < InternalChildren.Count; i++)
         {
             var child = InternalChildren[i];
-            var childRect = IsItemsHost && child is FrameworkElement { DataContext: Segment segment }
-                ? ArrangeSegment(segment)
+            var childRect = IsItemsHost && child is FrameworkElement { DataContext: SegmentViewModel segment }
+                ? ArrangeSegment(segment.Segment)
                 : ArrangeArbitraryChild();
             
             child.Arrange(childRect);

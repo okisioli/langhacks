@@ -9,7 +9,6 @@ public partial class Segment : ObservableObject
     [ObservableProperty] private TimeSpan startTime;
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence; // TODO remove
-    [ObservableProperty] private SegmentState state = SegmentState.Idle;
 
     public int Index { get; }
 

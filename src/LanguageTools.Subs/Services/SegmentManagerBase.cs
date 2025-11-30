@@ -19,9 +19,10 @@ public abstract class SegmentManagerBase
     
     public event Action<Segment> SegmentAdded; 
     
-    public event Action<Segment> SegmentStateChanged;
+    // TODO create EventArgs
+    public event Action<SegmentStateEventArgs> SegmentStateChanged;
 
-    public event Action<(Segment, Exception)> ProcessingError;
+    public event Action<(Segment, Language?, Exception)> ProcessingError;
     
     public SegmentManagerBase()
     {
@@ -87,10 +88,10 @@ public abstract class SegmentManagerBase
             return;
         }
 
-        OnSegmentStateChanged(segment, SegmentState.Extracting);
+        OnSegmentStateChanged(segment, default, SegmentState.Extracting);
         string audioFile = await ExtractAudio(segment);
 
-        OnSegmentStateChanged(segment, SegmentState.Transcribing);
+        OnSegmentStateChanged(segment, default, SegmentState.Transcribing);
         string transcript = await TranscribeAudio(audioFile);
         
         Debug.Assert(DefaultTrack.SegmentsInternal.ContainsKey(segment));
@@ -113,7 +114,7 @@ public abstract class SegmentManagerBase
         if (IsTranslated(segment, language) && !force)
         {
             Debug.WriteLine($"SegmentManagerBase TranscribeSegment: ABORT, already translated");
-            OnSegmentStateChanged(segment, SegmentState.Finished);
+            OnSegmentStateChanged(segment, language, SegmentState.Finished);
             return;
         }
 
@@ -121,21 +122,21 @@ public abstract class SegmentManagerBase
         {
             string transcript = DefaultTrack.SegmentsInternal[segment];
 
-            OnSegmentStateChanged(segment, SegmentState.Translating);
+            OnSegmentStateChanged(segment, language, SegmentState.Translating);
             string translation = await TranslateText(transcript, language);
             
             var track = GetTrack(language);
             track.SegmentsInternal.TryAdd(segment, null);
             track.SegmentsInternal[segment] = translation;
 
-            OnSegmentStateChanged(segment, SegmentState.Finished);
+            OnSegmentStateChanged(segment, language, SegmentState.Finished);
             Debug.WriteLine($"SegmentManagerBase TranslateSegment: DONE");
         }
         
         catch (Exception ex)
         {
-            OnSegmentStateChanged(segment, SegmentState.Error);
-            ProcessingError?.Invoke((segment, ex));
+            OnSegmentStateChanged(segment, language, SegmentState.Error);
+            ProcessingError?.Invoke((segment, language, ex));
         }
     }
 
@@ -161,9 +162,13 @@ public abstract class SegmentManagerBase
 
     protected abstract Task<string> TranslateText(string transcript, Language language);
     
-    private void OnSegmentStateChanged(Segment segment, SegmentState state)
+    private void OnSegmentStateChanged(Segment segment, Language language, SegmentState state)
     {
-        segment.State = state;
-        SegmentStateChanged?.Invoke(segment);
+        SegmentStateChanged?.Invoke(new SegmentStateEventArgs()
+        {
+            Segment = segment,
+            Language = language,
+            State = state
+        });
     }
 }

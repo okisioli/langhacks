@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LanguageTools.Subs.Models;
@@ -84,9 +85,13 @@ public partial class TimelineViewModel : ObservableObject
                 item.NotifySegmentAdded(segment);
         });
     }
-    
-    private void SegmentManager_SegmentStateChanged(Segment obj)
+
+    private void SegmentManager_SegmentStateChanged(SegmentStateEventArgs obj)
     {
-        // ODO
+        foreach (var track in Tracks)
+        {
+            if (obj.IsForAllTracks || track.Language == obj.Language)
+                track.NotifySegmentStateChanged(obj.Segment, obj.State);
+        }
     }
 }

@@ -41,13 +41,13 @@
     </ListBox.ItemContainerStyle>
 
     <ListBox.ItemTemplate>
-        <DataTemplate DataType="{x:Type models:Segment}">
+        <DataTemplate DataType="{x:Type viewModels:SegmentViewModel}">
             <DataTemplate.Resources>
                 <Style TargetType="Border">
                     <Setter Property="Background" Value="SlateBlue" />
 
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsSilence}" Value="True">
+                        <DataTrigger Binding="{Binding Segment.IsSilence}" Value="True">
                             <Setter Property="Background" Value="DimGray" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}" Value="Extracting">

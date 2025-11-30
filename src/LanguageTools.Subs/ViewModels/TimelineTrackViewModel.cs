@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using LanguageTools.Subs.Messages;
@@ -11,11 +12,11 @@ namespace LanguageTools.Subs.ViewModels;
 
 public partial class TimelineTrackViewModel : ObservableObject
 {
-    private readonly ObservableCollection<Segment> items = new();
+    private readonly ObservableCollection<SegmentViewModel> items = new();
     private readonly TimelineViewModel timeline;
     
     [ObservableProperty]
-    private Segment selectedItem;
+    private SegmentViewModel selectedItem;
 
     public LanguageTrack Track { get; }
     
@@ -38,7 +39,13 @@ public partial class TimelineTrackViewModel : ObservableObject
 
     internal void NotifySegmentAdded(Segment segment)
     {
-        items.Add(segment);
+        items.Add(new SegmentViewModel(segment));
+    }
+    
+    public void NotifySegmentStateChanged(Segment segment, SegmentState state)
+    {
+        if (items.FirstOrDefault(x => x.Segment == segment) is { } vm)
+            vm.State = state;
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -47,7 +54,7 @@ public partial class TimelineTrackViewModel : ObservableObject
 
         if (e.PropertyName == nameof(SelectedItem))
         {
-            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<Segment>(SelectedItem));
+            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<SegmentViewModel>(SelectedItem));
         }
     }
 }

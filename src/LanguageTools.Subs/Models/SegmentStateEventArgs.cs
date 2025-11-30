@@ -1,0 +1,14 @@
+using System;
+
+namespace LanguageTools.Subs.Models;
+
+public class SegmentStateEventArgs : EventArgs
+{
+    public bool IsForAllTracks => Language == null;
+    
+    public Segment Segment { get; init; }
+    
+    public Language? Language { get; init; }
+    
+    public SegmentState State { get; init; }
+}
