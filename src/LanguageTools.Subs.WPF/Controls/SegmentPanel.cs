@@ -41,7 +41,7 @@ public class SegmentPanel : Panel
             double segmentMs = segmentDuration.TotalMilliseconds;
             double factor = segmentMs / Duration.TotalMilliseconds;
             var width = finalSize.Width * factor;
-            Debug.WriteLine($"PANEL Arrange segment; left: {currentLeft}, factor: {factor}; width: {width}");
+            // Debug.WriteLine($"PANEL Arrange segment; left: {currentLeft}, factor: {factor}; width: {width}");
             return new Rect(currentLeft, 0, width, finalSize.Height);
         }
 
