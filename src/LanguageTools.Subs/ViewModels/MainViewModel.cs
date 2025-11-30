@@ -57,14 +57,14 @@ public partial class MainViewModel : ObservableObject
 
         foreach (var track in Timeline.Tracks)
         {
-            var segment = segmentManager.CreateNextSegment(Timeline.CurrentProgress, isSilence, track.Language);
-            _ = segmentManager.ProcessSegment(segment);
+            var segment = segmentManager.CreateNextSegment(Timeline.CurrentProgress, isSilence);
+            _ = segmentManager.ProcessSegment(segment, track.Language);
         }
     }
     
-    public void RetrySegment(Segment segment)
+    public void RetrySegment(Segment segment, Language language)
     {
-        _ = segmentManager.ProcessSegment(segment);
+        _ = segmentManager.ProcessSegment(segment, language);
     }
 
     public void Shutdown()

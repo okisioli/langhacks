@@ -54,7 +54,7 @@ public abstract class SegmentManagerBase
         return segment;
     }
 
-    public async Task ProcessSegment(Segment segment)
+    public async Task ProcessSegment(Segment segment, Language language)
     {
         if (segment.IsSilence)
             throw new ArgumentException("Segment is silence");
@@ -66,11 +66,11 @@ public abstract class SegmentManagerBase
 
             OnSegmentStateChanged(segment, SegmentState.Transcribing);
             string transcript = await TranscribeAudio(audioFile);
-            segment.Transcript = transcript;
+            // TODO segment.Transcript = transcript;
 
             OnSegmentStateChanged(segment, SegmentState.Translating);
-            string translation = await TranslateText(transcript, segment.Language);
-            segment.TranslatedText = translation;
+            string translation = await TranslateText(transcript, language);
+            // TODO segment.TranslatedText = translation;
 
             OnSegmentStateChanged(segment, SegmentState.Finished);
         }

@@ -8,7 +8,7 @@ namespace LanguageTools.Subs.WPF.Controls;
 
 public partial class TimelineTrack : ListBox
 {
-    private MainViewModel ViewModel => DataContext as MainViewModel;
+    private TimelineTrackViewModel ViewModel => DataContext as TimelineTrackViewModel;
     
     public TimelineTrack()
     {

@@ -21,6 +21,11 @@ public partial class TimelineTrackViewModel(TimelineViewModel timeline) : Observ
     private Segment selectedItem;
     
     public TimeSpan Duration => timeline.Duration;
+    
+    public void RetrySegment(Segment segment)
+    {
+        WeakReferenceMessenger.Default.Send(new RetrySegmentMessage(segment, Language));
+    }
 
     internal void NotifySegmentAdded(Segment segment)
     {
