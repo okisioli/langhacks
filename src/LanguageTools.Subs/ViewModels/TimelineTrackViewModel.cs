@@ -9,17 +9,26 @@ using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.ViewModels;
 
-public partial class TimelineTrackViewModel(TimelineViewModel timeline) : ObservableObject
+public partial class TimelineTrackViewModel : ObservableObject
 {
     private readonly ObservableCollection<Segment> items = new();
-    
-    public Language Language { get; init; }
-    
-    public INotifyCollectionChanged Items => items;
+    private readonly TimelineViewModel timeline;
     
     [ObservableProperty]
     private Segment selectedItem;
+
+    public LanguageTrack Track { get; }
     
+    public Language? Language => Track.Language;
+    
+    public INotifyCollectionChanged Items => items;
+
+    public TimelineTrackViewModel(LanguageTrack track, TimelineViewModel timeline)
+    {
+        this.timeline = timeline;
+        Track = track;
+    }
+
     public TimeSpan Duration => timeline.Duration;
     
     public void RetrySegment(Segment segment)

@@ -58,18 +58,29 @@ public partial class MainViewModel : ObservableObject
         foreach (var track in Timeline.Tracks)
         {
             var segment = segmentManager.CreateNextSegment(Timeline.CurrentProgress, isSilence);
-            _ = segmentManager.ProcessSegment(segment, track.Language);
+            _ = ProcessSegment(segment, track.Language);
         }
     }
     
+    // TODO retry is not called
     public void RetrySegment(Segment segment, Language language)
     {
-        _ = segmentManager.ProcessSegment(segment, language);
+        _ = ProcessSegment(segment, language);
     }
 
     public void Shutdown()
     {
         Timeline.Shutdown();
+    }
+
+    private async Task ProcessSegment(Segment segment, Language? language)
+    {
+        await segmentManager.TranscribeSegment(segment, false);
+        // TODO if not gonna translate (just transcribe for def.track,
+        // set State to Success
+
+        if (language.HasValue)
+            await segmentManager.TranslateSegment(segment, language.Value, false);
     }
 
     [RelayCommand]

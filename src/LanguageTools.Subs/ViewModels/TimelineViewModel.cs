@@ -11,6 +11,7 @@ public partial class TimelineViewModel : ObservableObject
 {
     private readonly MainViewModel mainViewModel;
     private readonly IPlaybackService playbackService;
+    private readonly SegmentManagerBase segmentManager;
     private readonly IPlatformService platform;
     
     public ObservableCollection<TimelineTrackViewModel> Tracks { get; }
@@ -31,6 +32,7 @@ public partial class TimelineViewModel : ObservableObject
         IPlatformService platform)
     {
         this.playbackService = playbackService;
+        this.segmentManager = segmentManager;
         this.platform = platform;
 
         playbackService.TimerTick += PlaybackService_TimerTick;
@@ -53,9 +55,9 @@ public partial class TimelineViewModel : ObservableObject
     {
         Tracks.Clear();
         // TODO set languages
-        Tracks.Add(new TimelineTrackViewModel(this));
-        Tracks.Add(new TimelineTrackViewModel(this));
-        Tracks.Add(new TimelineTrackViewModel(this));
+        
+        foreach (var track in segmentManager.LanguageTracks)
+            Tracks.Add(new TimelineTrackViewModel(track, this));
     }
     
     private void FileManagerService_IsFileLoadedChanged()

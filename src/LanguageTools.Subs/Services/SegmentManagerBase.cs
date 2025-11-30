@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using LanguageTools.Subs.Models;
@@ -12,6 +13,10 @@ public abstract class SegmentManagerBase
     
     private readonly List<LanguageTrack> languageTracks = new();
     
+    public IReadOnlyList<LanguageTrack> LanguageTracks => languageTracks;
+    
+    private LanguageTrack DefaultTrack { get; }
+    
     public event Action<Segment> SegmentAdded; 
     
     public event Action<Segment> SegmentStateChanged;
@@ -21,7 +26,14 @@ public abstract class SegmentManagerBase
     public SegmentManagerBase()
     {
         // Add default (original) language
-        languageTracks.Add(new LanguageTrack(null));
+        DefaultTrack = new LanguageTrack(null);
+        languageTracks.Add(DefaultTrack);
+        
+#if DEBUG
+        // TODO REMOVE
+        languageTracks.Add(new LanguageTrack(Language.English));
+        languageTracks.Add(new LanguageTrack(Language.Czech));
+#endif
     }
     
     public IReadOnlyList<Segment> GetSegments(Language language)
@@ -53,26 +65,40 @@ public abstract class SegmentManagerBase
 
         segmentIndex++;
         
-        foreach (var languageTrack in languageTracks)
-            languageTrack.SegmentsInternal.Add(segment);
-        
+        DefaultTrack.SegmentsInternal.Add(segment, null);
         SegmentAdded?.Invoke(segment);
         return segment;
     }
 
-    public async Task ProcessSegment(Segment segment, Language language)
+    public async Task TranscribeSegment(Segment segment, bool force)
+    {
+        if (IsTranscribed(segment) && !force)
+            return;
+
+        OnSegmentStateChanged(segment, SegmentState.Extracting);
+        string audioFile = await ExtractAudio(segment);
+
+        OnSegmentStateChanged(segment, SegmentState.Transcribing);
+        string transcript = await TranscribeAudio(audioFile);
+        
+        // TODO segment.Transcript = transcript;
+    }
+
+    public async Task TranslateSegment(Segment segment, Language language, bool force)
     {
         if (segment.IsSilence)
             throw new ArgumentException("Segment is silence");
-
+        if (!IsTranscribed(segment))
+            throw new ArgumentException("Segment is not transcribed");
+        if (LanguageTracks.All(s => s.Language != language))
+            throw new KeyNotFoundException($"Language {language} was not added.");
+        
+        if (IsTranscribed(segment) && !force)
+            return;
+        
         try
         {
-            OnSegmentStateChanged(segment, SegmentState.Extracting);
-            string audioFile = await ExtractAudio(segment);
-
-            OnSegmentStateChanged(segment, SegmentState.Transcribing);
-            string transcript = await TranscribeAudio(audioFile);
-            // TODO segment.Transcript = transcript;
+            string transcript = DefaultTrack.SegmentsInternal[segment];
 
             OnSegmentStateChanged(segment, SegmentState.Translating);
             string translation = await TranslateText(transcript, language);
@@ -86,6 +112,23 @@ public abstract class SegmentManagerBase
             OnSegmentStateChanged(segment, SegmentState.Error);
             ProcessingError?.Invoke((segment, ex));
         }
+    }
+
+    private bool IsTranscribed(Segment segment)
+    {
+        return DefaultTrack.SegmentsInternal.ContainsKey(segment) 
+            && DefaultTrack.SegmentsInternal[segment] != null;
+    }
+
+    private bool IsTranslated(Segment segment, Language language)
+    {
+        var track = LanguageTracks.FirstOrDefault(s => s.Language == language);
+        
+        if (track == null)
+            return false;
+        
+        string translation = DefaultTrack.SegmentsInternal[segment];
+        return translation != null;
     }
     
     protected abstract Task<string> ExtractAudio(Segment segment);
