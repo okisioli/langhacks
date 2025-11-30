@@ -10,7 +10,8 @@ public abstract class SegmentManagerBase
 {
     private int segmentIndex;
     
-    private readonly List<Segment> segments = new();
+    // TODO replace with a dedicated class (LanguageTrack) ?
+    private readonly Dictionary<Language, List<Segment>> segments = new();
     
     public event Action<Segment> SegmentAdded; 
     
@@ -18,19 +19,26 @@ public abstract class SegmentManagerBase
 
     public event Action<(Segment, Exception)> ProcessingError;
     
-    public IReadOnlyList<Segment> GetSegments(Language language) => new List<Segment>(segments)
-        .Where(s => s.Language == language)
-        .OrderBy(s => s.StartTime).ToList();
-
-    public Segment CreateNextSegment(TimeSpan currentTime, bool isSilence, Language language)
+    public IReadOnlyList<Segment> GetSegments(Language language)
     {
-        // TODO
+        if (!segments.ContainsKey(language))
+            throw new KeyNotFoundException($"Language {language} was not added.");
         
-        var lastSegment = GetSegments(language).LastOrDefault();
+        return new List<Segment>(segments[language])
+            .OrderBy(s => s.StartTime)
+            .ToList();
+    }
+
+    public Segment CreateNextSegment(TimeSpan currentTime, bool isSilence)
+    {
+        // TODO review this
+        var someLanguage = segments.Keys.FirstOrDefault();
+        var lastSegment = GetSegments(someLanguage).LastOrDefault();
+        
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = currentTime;
         
-        var segment = new Segment(segmentIndex, language)
+        var segment = new Segment(segmentIndex)
         {
             StartTime = startTime,
             EndTime = endTime,
@@ -39,7 +47,9 @@ public abstract class SegmentManagerBase
 
         segmentIndex++;
         
-        segments.Add(segment);
+        foreach (var language in segments.Keys)
+            segments[language].Add(segment);
+        
         SegmentAdded?.Invoke(segment);
         return segment;
     }

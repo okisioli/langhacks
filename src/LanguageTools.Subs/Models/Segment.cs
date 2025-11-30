@@ -10,17 +10,13 @@ public partial class Segment : ObservableObject
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence;
     [ObservableProperty] private SegmentState state = SegmentState.Idle;
-    [ObservableProperty] private string translatedText;
+    
+    [ObservableProperty] private string text; // TODO keep Text here or not?
 
     public int Index { get; }
-    
-    public Language Language { get; }
-    
-    public string Transcript { get; internal set; }
 
-    internal Segment(int index, Language language)
+    internal Segment(int index)
     {
         Index = index;
-        Language = language;
     }
 }
