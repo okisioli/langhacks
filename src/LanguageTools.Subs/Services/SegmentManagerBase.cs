@@ -10,8 +10,7 @@ public abstract class SegmentManagerBase
 {
     private int segmentIndex;
     
-    // TODO replace with a dedicated class (LanguageTrack) ?
-    private readonly Dictionary<Language, List<Segment>> segments = new();
+    private readonly List<LanguageTrack> languageTracks = new();
     
     public event Action<Segment> SegmentAdded; 
     
@@ -19,12 +18,19 @@ public abstract class SegmentManagerBase
 
     public event Action<(Segment, Exception)> ProcessingError;
     
+    public SegmentManagerBase()
+    {
+        // Add default (original) language
+        languageTracks.Add(new LanguageTrack(null));
+    }
+    
     public IReadOnlyList<Segment> GetSegments(Language language)
     {
-        if (!segments.ContainsKey(language))
+        var languageTrack = languageTracks.FirstOrDefault(s => s.Language == language);
+        if (languageTrack == null)
             throw new KeyNotFoundException($"Language {language} was not added.");
         
-        return new List<Segment>(segments[language])
+        return new List<Segment>(languageTrack.Segments)
             .OrderBy(s => s.StartTime)
             .ToList();
     }
@@ -32,8 +38,8 @@ public abstract class SegmentManagerBase
     public Segment CreateNextSegment(TimeSpan currentTime, bool isSilence)
     {
         // TODO review this
-        var someLanguage = segments.Keys.FirstOrDefault();
-        var lastSegment = GetSegments(someLanguage).LastOrDefault();
+        var someLanguage = languageTracks.First();
+        var lastSegment = someLanguage.Segments.LastOrDefault();
         
         var startTime = lastSegment?.EndTime ?? TimeSpan.FromSeconds(0);
         var endTime = currentTime;
@@ -47,8 +53,8 @@ public abstract class SegmentManagerBase
 
         segmentIndex++;
         
-        foreach (var language in segments.Keys)
-            segments[language].Add(segment);
+        foreach (var languageTrack in languageTracks)
+            languageTrack.SegmentsInternal.Add(segment);
         
         SegmentAdded?.Invoke(segment);
         return segment;
