@@ -17,4 +17,9 @@ public partial class Segment : ObservableObject
     {
         Index = index;
     }
+
+    public override string ToString()
+    {
+        return $"Segment #{Index}: {StartTime} - {EndTime}";
+    }
 }

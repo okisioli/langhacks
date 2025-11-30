@@ -35,6 +35,12 @@ public abstract class SegmentManagerBase
         languageTracks.Add(new LanguageTrack(Language.Czech));
 #endif
     }
+
+    public void AddLanguageTrack(Language language)
+    {
+        languageTracks.Add(new LanguageTrack(language));
+        Debug.WriteLine($"SegmentManagerBase AddLanguageTrack: {language}");
+    }
     
     public IReadOnlyList<Segment> GetSegments(Language language)
     {
@@ -66,36 +72,47 @@ public abstract class SegmentManagerBase
         segmentIndex++;
         
         DefaultTrack.SegmentsInternal.Add(segment, null);
+        Debug.WriteLine($"SegmentManagerBase CreateNextSegment: {segment}, added to DefaultTrack");
         SegmentAdded?.Invoke(segment);
         return segment;
     }
 
     public async Task TranscribeSegment(Segment segment, bool force)
     {
+        Debug.WriteLine($"SegmentManagerBase TranscribeSegment: {segment}");
+
         if (IsTranscribed(segment) && !force)
+        {
+            Debug.WriteLine($"SegmentManagerBase TranscribeSegment: ABORT");
             return;
+        }
 
         OnSegmentStateChanged(segment, SegmentState.Extracting);
         string audioFile = await ExtractAudio(segment);
 
         OnSegmentStateChanged(segment, SegmentState.Transcribing);
         string transcript = await TranscribeAudio(audioFile);
-        
-        // TODO segment.Transcript = transcript;
+        DefaultTrack.SegmentsInternal.Add(segment, transcript);
+        Debug.WriteLine($"SegmentManagerBase TranscribeSegment: DONE");
     }
 
     public async Task TranslateSegment(Segment segment, Language language, bool force)
     {
+        Debug.WriteLine($"SegmentManagerBase TranslateSegment: {segment}; language={language}");
+        
         if (segment.IsSilence)
             throw new ArgumentException("Segment is silence");
         if (!IsTranscribed(segment))
             throw new ArgumentException("Segment is not transcribed");
         if (LanguageTracks.All(s => s.Language != language))
             throw new KeyNotFoundException($"Language {language} was not added.");
-        
-        if (IsTranscribed(segment) && !force)
+
+        if (IsTranslated(segment, language) && !force)
+        {
+            Debug.WriteLine($"SegmentManagerBase TranscribeSegment: ABORT, already translated");
             return;
-        
+        }
+
         try
         {
             string transcript = DefaultTrack.SegmentsInternal[segment];
@@ -105,6 +122,7 @@ public abstract class SegmentManagerBase
             // TODO segment.TranslatedText = translation;
 
             OnSegmentStateChanged(segment, SegmentState.Finished);
+            Debug.WriteLine($"SegmentManagerBase TranslateSegment: DONE");
         }
         
         catch (Exception ex)

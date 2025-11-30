@@ -55,32 +55,36 @@ public partial class MainViewModel : ObservableObject
         // TODO disable too short segments
         // TODO prevent adding a segment overlapping with another
 
-        foreach (var track in Timeline.Tracks)
+        var segment = segmentManager
+            .CreateNextSegment(Timeline.CurrentProgress, isSilence);
+
+        if (isSilence)
+            return;
+
+        var languages = Timeline.Tracks
+            .Where(t => t.Language is not null)
+            .Select(t => t.Language.Value);
+        
+        segmentManager.TranscribeSegment(segment, false).ContinueWith(t =>
         {
-            var segment = segmentManager.CreateNextSegment(Timeline.CurrentProgress, isSilence);
-            _ = ProcessSegment(segment, track.Language);
-        }
+            foreach (var language in languages)
+                _ = segmentManager.TranslateSegment(segment, language, false);
+        });
+        
+        // TODO if not gonna translate (just transcribe for def.track,
+        // set State to Success
     }
     
     // TODO retry is not called
     public void RetrySegment(Segment segment, Language language)
     {
-        _ = ProcessSegment(segment, language);
+        segmentManager.TranscribeSegment(segment, false)
+            .ContinueWith(_ => segmentManager.TranslateSegment(segment, language, false));
     }
 
     public void Shutdown()
     {
         Timeline.Shutdown();
-    }
-
-    private async Task ProcessSegment(Segment segment, Language? language)
-    {
-        await segmentManager.TranscribeSegment(segment, false);
-        // TODO if not gonna translate (just transcribe for def.track,
-        // set State to Success
-
-        if (language.HasValue)
-            await segmentManager.TranslateSegment(segment, language.Value, false);
     }
 
     [RelayCommand]
