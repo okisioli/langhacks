@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using LanguageTools.Core.Models;
 using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.Services;
@@ -31,9 +32,8 @@ public class MockSegmentManager : SegmentManagerBase
     {
         bool fail = random.Next(0, 10) > 8;
         await Task.Delay(random.Next(0, 5000));
-       /*
+
         if (fail)
             throw new Exception();
-            */
     }
 }

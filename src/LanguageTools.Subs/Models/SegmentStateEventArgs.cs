@@ -1,4 +1,5 @@
 using System;
+using LanguageTools.Core.Models;
 
 namespace LanguageTools.Subs.Models;
 

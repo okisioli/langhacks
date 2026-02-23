@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LanguageTools.Core.Models;
 using LanguageTools.Subs.Models;
 using LanguageTools.Subs.Services;
 
@@ -63,7 +64,7 @@ public partial class MainViewModel : ObservableObject
 
         var languages = Timeline.Tracks
             .Where(t => t.Language is not null)
-            .Select(t => t.Language.Value);
+            .Select(t => t.Language);
         
         segmentManager.TranscribeSegment(segment, false).ContinueWith(t =>
         {

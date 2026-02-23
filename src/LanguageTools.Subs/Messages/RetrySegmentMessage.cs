@@ -1,3 +1,4 @@
+using LanguageTools.Core.Models;
 using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.Messages;

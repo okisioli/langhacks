@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using LanguageTools.Core.Models;
 using LanguageTools.Subs.Models;
 
 namespace LanguageTools.Subs.Services;
@@ -32,8 +33,16 @@ public abstract class SegmentManagerBase
         
 #if DEBUG
         // TODO REMOVE
-        languageTracks.Add(new LanguageTrack(Language.English));
-        languageTracks.Add(new LanguageTrack(Language.Czech));
+        languageTracks.Add(new LanguageTrack(new Language
+        {
+            Code = "cs",
+            Name = "Czech"
+        }));
+        languageTracks.Add(new LanguageTrack(new Language
+        {
+            Code = "en",
+            Name = "English"
+        }));
 #endif
     }
 

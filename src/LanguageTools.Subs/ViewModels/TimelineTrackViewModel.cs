@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using LanguageTools.Core.Models;
 using LanguageTools.Subs.Messages;
 using LanguageTools.Subs.Models;
 
