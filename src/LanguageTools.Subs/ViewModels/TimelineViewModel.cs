@@ -2,13 +2,15 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using LanguageTools.Subs.Messages;
 using LanguageTools.Subs.Models;
 using LanguageTools.Subs.Services;
 
 namespace LanguageTools.Subs.ViewModels;
 
-public partial class TimelineViewModel : ObservableObject
+public partial class TimelineViewModel : ObservableObject,
+    IRecipient<ItemSelectedMessage<SegmentViewModel>>
 {
     private readonly MainViewModel mainViewModel;
     private readonly IPlaybackService playbackService;
@@ -45,6 +47,8 @@ public partial class TimelineViewModel : ObservableObject
         
         // TODO implement track adding / removing
         Tracks = new ObservableCollection<TimelineTrackViewModel>();
+        
+        WeakReferenceMessenger.Default.Register<ItemSelectedMessage<SegmentViewModel>>(this);
     }
 
     public void Shutdown()
@@ -93,5 +97,18 @@ public partial class TimelineViewModel : ObservableObject
             if (obj.IsForAllTracks || track.Language == obj.Language)
                 track.NotifySegmentStateChanged(obj.Segment, obj.State);
         }
+    }
+
+    public void Receive(ItemSelectedMessage<SegmentViewModel> message)
+    {
+        var segment = message.Item.Segment;
+
+        foreach (var track in Tracks)
+        {
+            track.SelectedItem = track.Items
+                .FirstOrDefault(x => x.Segment.Index == segment.Index)!;
+        }
+
+        CurrentProgress = segment.StartTime;
     }
 }
