@@ -28,7 +28,10 @@ public class ReelDownloadService
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
 
         string workingDirectory = Constants.GetFullTempFolderPath();
-        
+
+        if (!Directory.Exists(workingDirectory))
+            Directory.CreateDirectory(workingDirectory);
+
         try
         {
             string args = $"-o \"{filename}.%(ext)s\" {url}";            
@@ -37,6 +40,14 @@ public class ReelDownloadService
         }
         catch (Exception)
         {
+            // TODO IMPORTANT yt-dlp might crash if not updated (older than 90 auys)
+            // or anny other "WARNING" output like
+            /*
+            WARNING: Your yt-dlp version (2025.10.22) is older than 90 days!
+            It is strongly recommended to always use the latest version.
+                Run "yt-dlp --update" or "yt-dlp -U" to update.
+                To suppress this warning, add --no-update to your command/config.
+            */
             return null;
         }
 
