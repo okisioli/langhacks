@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -22,7 +22,7 @@ public partial class TimelineTrackViewModel : ObservableObject
     
     public Language? Language => Track.Language;
     
-    public INotifyCollectionChanged Items => items;
+    public IReadOnlyList<SegmentViewModel> Items => items;
 
     public TimelineTrackViewModel(LanguageTrack track, TimelineViewModel timeline)
     {

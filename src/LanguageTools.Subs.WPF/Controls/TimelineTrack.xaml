@@ -74,6 +74,7 @@
 
             <Border HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
+                    Margin="2, -2"
                     MouseDown="UIElement_OnMouseDown"/>
         </DataTemplate>
     </ListBox.ItemTemplate>

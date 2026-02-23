@@ -15,7 +15,7 @@ public static class Bootstrapper
         var builder = new ServiceCollection();
         
         // General servuces
-        var mockPlaybackService = new MockPlaybackService(TimeSpan.FromSeconds(30));
+        var mockPlaybackService = new MockPlaybackService(TimeSpan.FromSeconds(5));
         builder.AddSingleton<IPlaybackService>(mockPlaybackService);
         builder.AddSingleton<IFileManagerService, FileManagerService>();
         builder.AddSingleton<SegmentManagerBase, MockSegmentManager>();
