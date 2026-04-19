@@ -10,7 +10,7 @@ using LanguageTools.Subs.Services;
 namespace LanguageTools.Subs.ViewModels;
 
 public partial class TimelineViewModel : ObservableObject,
-    IRecipient<ItemSelectedMessage<SegmentViewModel>>
+    IRecipient<ItemSelectedMessage<Segment>>
 {
     private readonly MainViewModel mainViewModel;
     private readonly IPlaybackService playbackService;
@@ -48,7 +48,7 @@ public partial class TimelineViewModel : ObservableObject,
         // TODO implement track adding / removing
         Tracks = new ObservableCollection<TimelineTrackViewModel>();
         
-        WeakReferenceMessenger.Default.Register<ItemSelectedMessage<SegmentViewModel>>(this);
+        WeakReferenceMessenger.Default.Register<ItemSelectedMessage<Segment>>(this);
     }
 
     public void Shutdown()
@@ -99,14 +99,14 @@ public partial class TimelineViewModel : ObservableObject,
         }
     }
 
-    public void Receive(ItemSelectedMessage<SegmentViewModel> message)
+    public void Receive(ItemSelectedMessage<Segment> message)
     {
-        var segment = message.Item.Segment;
+        var segment = message.Item;
 
         foreach (var track in Tracks)
         {
             track.SelectedItem = track.Items
-                .FirstOrDefault(x => x.Segment.Index == segment.Index)!;
+                .FirstOrDefault(x => x.Index == segment.Index)!;
         }
 
         CurrentProgress = segment.StartTime;

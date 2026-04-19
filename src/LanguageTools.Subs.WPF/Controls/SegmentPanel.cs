@@ -28,8 +28,8 @@ public class SegmentPanel : Panel
         for (int i = 0; i < InternalChildren.Count; i++)
         {
             var child = InternalChildren[i];
-            var childRect = IsItemsHost && child is FrameworkElement { DataContext: SegmentViewModel segment }
-                ? ArrangeSegment(segment.Segment)
+            var childRect = IsItemsHost && child is FrameworkElement { DataContext: Segment segment }
+                ? ArrangeSegment(segment)
                 : ArrangeArbitraryChild();
             
             child.Arrange(childRect);

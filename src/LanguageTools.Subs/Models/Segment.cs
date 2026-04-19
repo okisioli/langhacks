@@ -9,6 +9,9 @@ public partial class Segment : ObservableObject
     [ObservableProperty] private TimeSpan startTime;
     [ObservableProperty] private TimeSpan endTime;
     [ObservableProperty] private bool isSilence; // TODO remove
+    
+    [ObservableProperty] private SegmentState state;
+    [ObservableProperty] private bool hasError;
 
     public int Index { get; }
 
@@ -18,7 +21,5 @@ public partial class Segment : ObservableObject
     }
 
     public override string ToString()
-    {
-        return $"Segment #{Index}: {StartTime} - {EndTime}";
-    }
+        => $"Segment #{Index}: {StartTime} - {EndTime}";
 }

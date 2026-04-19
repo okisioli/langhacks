@@ -7,5 +7,5 @@ public enum SegmentState
     Transcribing,
     Translating,
     Finished,
-    Error
+    Error, // TODO remove?
 }

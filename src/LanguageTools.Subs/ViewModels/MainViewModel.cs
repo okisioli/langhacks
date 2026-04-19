@@ -51,7 +51,7 @@ public partial class MainViewModel : ObservableObject
 
     public bool ShowPlayButton => fileManagerService.IsFileLoaded && !Timeline.IsPlaying;
 
-    public void CommitSegment(bool isSilence)
+    public async Task CommitSegment(bool isSilence)
     {
         // TODO disable too short segments
         // TODO prevent adding a segment overlapping with another
@@ -65,13 +65,19 @@ public partial class MainViewModel : ObservableObject
         var languages = Timeline.Tracks
             .Where(t => t.Language is not null)
             .Select(t => t.Language);
-        
-        segmentManager.TranscribeSegment(segment, false).ContinueWith(t =>
+
+        try
         {
+            await segmentManager.TranscribeSegment(segment, false);
+
             foreach (var language in languages)
-                _ = segmentManager.TranslateSegment(segment, language, false);
-        });
-        
+                await segmentManager.TranslateSegment(segment, language, false);
+        }
+        catch (Exception ex)
+        {
+            segment.HasError = true;
+        }
+
         // TODO if not gonna translate (just transcribe for def.track,
         // set State to Success
     }

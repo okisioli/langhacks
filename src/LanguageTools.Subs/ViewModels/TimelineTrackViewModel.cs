@@ -13,17 +13,17 @@ namespace LanguageTools.Subs.ViewModels;
 
 public partial class TimelineTrackViewModel : ObservableObject
 {
-    private readonly ObservableCollection<SegmentViewModel> items = new();
+    private readonly ObservableCollection<Segment> items = new();
     private readonly TimelineViewModel timeline;
     
     [ObservableProperty]
-    private SegmentViewModel selectedItem;
+    private Segment selectedItem;
 
     public LanguageTrack Track { get; }
     
     public Language? Language => Track.Language;
     
-    public IReadOnlyList<SegmentViewModel> Items => items;
+    public IReadOnlyList<Segment> Items => items;
 
     public TimelineTrackViewModel(LanguageTrack track, TimelineViewModel timeline)
     {
@@ -40,13 +40,15 @@ public partial class TimelineTrackViewModel : ObservableObject
 
     internal void NotifySegmentAdded(Segment segment)
     {
-        items.Add(new SegmentViewModel(segment));
+        items.Add(segment);
     }
     
     public void NotifySegmentStateChanged(Segment segment, SegmentState state)
     {
+        /* TODO not needed?
         if (items.FirstOrDefault(x => x.Segment == segment) is { } vm)
             vm.State = state;
+        */
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -55,7 +57,7 @@ public partial class TimelineTrackViewModel : ObservableObject
 
         if (e.PropertyName == nameof(SelectedItem))
         {
-            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<SegmentViewModel>(SelectedItem));
+            WeakReferenceMessenger.Default.Send(new ItemSelectedMessage<Segment>(SelectedItem));
         }
     }
 }

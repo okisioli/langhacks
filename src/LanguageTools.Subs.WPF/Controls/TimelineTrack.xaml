@@ -41,7 +41,7 @@
     </ListBox.ItemContainerStyle>
 
     <ListBox.ItemTemplate>
-        <DataTemplate DataType="{x:Type viewModels:SegmentViewModel}">
+        <DataTemplate DataType="{x:Type models:Segment}">
             <DataTemplate.Resources>
                 <Style TargetType="Border">
                     <Setter Property="Background" Value="SlateBlue" />
