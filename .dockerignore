@@ -1,0 +1,9 @@
+.git
+.github
+.idea
+.vs
+build
+publish
+**/bin
+**/obj
+**/*.user
