@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+using LanguageTools.Core;
 using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 
@@ -16,7 +17,7 @@ public class MediaDownloadService
     public MediaDownloadService(HttpClient httpClient)
     {
         this.httpClient = httpClient;
-        botToken = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_BOT_TOKEN) 
+        botToken = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_BOT_TOKEN) 
             ?? throw new Exception("Bot token environment variable not set");
     }
     

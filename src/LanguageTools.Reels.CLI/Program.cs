@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using LanguageTools.Core;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
@@ -15,7 +16,7 @@ class Program
     
     static async Task Main(string[] args)
     {
-        ApiKey = Environment.GetEnvironmentVariable("DEV_APIKEY_OPENAI_SANDBOX")
+        ApiKey = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_OPENAI_APIKEY)
             ?? throw new InvalidOperationException("API key not present in environment variables.");
 
         Console.WriteLine("Enter the reel's URL:");

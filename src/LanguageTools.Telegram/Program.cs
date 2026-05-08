@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
+using LanguageTools.Core;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
-using LanguageTools.Telegram;
 using LanguageTools.Telegram.Services;
 using LanguageTools.Telegram.Services.Telegram;
 using Microsoft.AspNetCore.Builder;
@@ -20,6 +20,7 @@ using NLog;
 using NLog.Extensions.Logging;
 using NLog.Web;
 using Telegram.Bot.Types;
+using Constants = LanguageTools.Telegram.Constants;
 using CoreConstants = LanguageTools.Core.Constants;
 using LogLevel = NLog.LogLevel;
 
@@ -46,7 +47,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRazorPages();
 
-string openAiApiKey = Environment.GetEnvironmentVariable(Constants.ENV_VARIABLE_OPENAI_APIKEY)
+string openAiApiKey = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_OPENAI_APIKEY)
     ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
 
 // Custom services
