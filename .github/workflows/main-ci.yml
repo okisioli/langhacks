@@ -1,0 +1,43 @@
+name: Main CI
+
+on:
+  push:
+    branches: [ "master" ]
+
+env:
+  CONFIGURATION: "release"
+  DOTNET_VERSION: 9.0.x
+
+jobs:
+  build-core:
+    name: "Build Core library"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PROJECT_PATH: ./src/LanguageTools.Core/LanguageTools.Core.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore
+      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
+
+  build-core:
+    name: "Build Reels library"
+    needs: build-core
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PROJECT_PATH: ./src/LanguageTools.Reeks/LanguageTools.Reels.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore
+      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
