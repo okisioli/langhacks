@@ -15,8 +15,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      PROJECT_PATH: ./src/LanguageTools.Reels.CLI/LanguageTools.Reels.CLI.csproj
+    defaults:
+      run:
+        working-directory: ./src/LanguageTools.Reels.CLI
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -31,8 +32,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      PROJECT_PATH: ./src/LanguageTools.Subs.WPF/LanguageTools.Subs.WPF.csproj
+    defaults:
+      run:
+        working-directory: ./src/LanguageTools.Subs.WPF
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -47,8 +49,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      PROJECT_PATH: ./src/LanguageTools.Telegram/LanguageTools.Telegram.csproj
+    defaults:
+      run:
+        working-directory: ./src/LanguageTools.Telegram
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
