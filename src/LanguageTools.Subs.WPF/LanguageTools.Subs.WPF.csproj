@@ -1,5 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
+        <BaseOutputPath>$(SolutionDir)..\build\Windows\</BaseOutputPath>
+        <ApplicationName>LangHacks Subs WPF</ApplicationName>
+        <TargetFramework>net9.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+        <UseWindowsForms>true</UseWindowsForms>
+        <OutputType>WinExe</OutputType>
+        <Version>1.0.0</Version>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
     
