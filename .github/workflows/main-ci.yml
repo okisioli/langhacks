@@ -2,10 +2,10 @@ name: Main CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "refactor/github-ci-fix" ]
 
 env:
-  CONFIGURATION: "release"
+  CONFIGURATION: Release
   DOTNET_VERSION: 9.0.x
 
 jobs:
