@@ -9,14 +9,14 @@ env:
   DOTNET_VERSION: 9.0.x
 
 jobs:
-  build-core:
-    name: "Build Core library"
+  build-reels:
+    name: "Build Reels CLI"
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     env:
-      PROJECT_PATH: ./src/LanguageTools.Core/LanguageTools.Core.csproj
+      PROJECT_PATH: ./src/LanguageTools.Reels.CLI/LanguageTools.Reels.CLI.csproj
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -25,15 +25,30 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
 
-  build-reels:
-    name: "Build Reels library"
-    needs: build-core
+  build-subs-wpf:
+    name: "Build Subs WPF App"
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     env:
-      PROJECT_PATH: ./src/LanguageTools.Reeks/LanguageTools.Reels.csproj
+      PROJECT_PATH: ./src/LanguageTools.Subs.WPF/LanguageTools.Subs.WPF.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore
+      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
+
+  build-server:
+    name: "Build Server App"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PROJECT_PATH: ./src/LanguageTools.Telegram/LanguageTools.Telegram.csproj
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
