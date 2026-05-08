@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="..\Directory.Build.props" />
+
   <PropertyGroup>
     <ApplicationName>LangHacks Reels.Core</ApplicationName>
     <TargetFramework>net9.0</TargetFramework>

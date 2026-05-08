@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="..\Directory.Build.props" />
+
   <PropertyGroup>
     <BaseOutputPath>$(SolutionDir)..\build\Windows\</BaseOutputPath>
     <ApplicationName>LangHacks Subs WPF</ApplicationName>

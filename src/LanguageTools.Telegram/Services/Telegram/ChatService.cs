@@ -1,10 +1,10 @@
 ﻿using System;
 using System.IO;
 using System.Threading.Tasks;
-using LanguageTools.Core;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
+using LanguageTools.Telegram.Configuration;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -22,6 +22,7 @@ public class ChatService
     // Translation
     private readonly TranslateService translateService;
     private readonly ReelTranslateService reelTranslateService;
+    private readonly string publicBaseUrl;
     
     // AI dependencies
     private readonly ISpeechService speechService;
@@ -39,7 +40,9 @@ public class ChatService
         TranslateService translateService,
         ReelTranslateService reelTranslateService,
         ISpeechService speechService,
-        ReelDownloadService reelDownloadService)
+        ReelDownloadService reelDownloadService,
+        ITelegramBotClient botClient,
+        TelegramOptions telegramOptions)
     {
         this.chatId = chatId;
         this.audioExtractService = audioExtractService;
@@ -48,13 +51,10 @@ public class ChatService
         this.speechService = speechService;
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
-        
+        this.botClient = botClient;
+        publicBaseUrl = telegramOptions.PublicBaseUrl.TrimEnd('/');
+
         chatStateManager = new ChatStateManager();
-        
-        string botToken = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_BOT_TOKEN)
-            ?? throw new Exception("Bot token environment variable not set");
-        
-        botClient = new TelegramBotClient(botToken);
     }
     
     public async Task ProcessUpdate(Update update)
@@ -181,7 +181,7 @@ public class ChatService
         
         // TODO handle caching (Linear DEF-37)
 
-        string response = $"{Constants.GetServerUrl()}/api/telegram/view?lang={targetLanguage}" +
+        string response = $"{publicBaseUrl}/api/telegram/view?lang={targetLanguage}" +
             $"&v={Path.GetFileNameWithoutExtension(videoFile)}";
         
         await SendReply(response);

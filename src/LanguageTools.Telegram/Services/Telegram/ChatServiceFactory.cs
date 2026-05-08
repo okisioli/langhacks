@@ -3,7 +3,9 @@ using System.Collections.Concurrent;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
+using LanguageTools.Telegram.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Telegram.Bot;
 using Telegram.Bot.Types;
 
 namespace LanguageTools.Telegram.Services.Telegram;
@@ -34,6 +36,8 @@ public class ChatServiceFactory
             serviceProvider.GetRequiredService<TranslateService>(),
             serviceProvider.GetRequiredService<ReelTranslateService>(),
             serviceProvider.GetRequiredService<ISpeechService>(),
-            serviceProvider.GetRequiredService<ReelDownloadService>());
+            serviceProvider.GetRequiredService<ReelDownloadService>(),
+            serviceProvider.GetRequiredService<ITelegramBotClient>(),
+            serviceProvider.GetRequiredService<TelegramOptions>());
     }
 }

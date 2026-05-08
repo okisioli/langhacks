@@ -3,7 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
-using LanguageTools.Core;
+using LanguageTools.Telegram.Configuration;
 using LanguageTools.Telegram.DTO;
 using Telegram.Bot.Types;
 
@@ -14,11 +14,10 @@ public class MediaDownloadService
     private readonly HttpClient httpClient;
     private readonly string botToken;
 
-    public MediaDownloadService(HttpClient httpClient)
+    public MediaDownloadService(HttpClient httpClient, TelegramOptions telegramOptions)
     {
         this.httpClient = httpClient;
-        botToken = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_BOT_TOKEN) 
-            ?? throw new Exception("Bot token environment variable not set");
+        botToken = telegramOptions.BotToken;
     }
     
     public async Task<string> DownloadAudio(Voice voiceMessage)
@@ -39,7 +38,7 @@ public class MediaDownloadService
             throw new ArgumentNullException(nameof(telegramPath));
         
         string fileUrl = $"https://api.telegram.org/file/bot{botToken}/{telegramPath}";
-        Console.WriteLine($"Media URL: {fileUrl}");
+        Console.WriteLine($"Downloading media file: {telegramPath}");
 
         string ext = Path.GetExtension(telegramPath);
         string tempFileName = $"{DateTime.Now.Ticks}{ext}";

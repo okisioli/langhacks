@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="..\Directory.Build.props" />
+
   <PropertyGroup>
     <BaseOutputPath>$(SolutionDir)..\build\CLI\</BaseOutputPath>
     <ApplicationName>LangHacks.Reels.CLI</ApplicationName>

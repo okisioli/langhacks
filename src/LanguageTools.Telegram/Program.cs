@@ -2,14 +2,16 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using LanguageTools.Core;
+using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
+using LanguageTools.Telegram.Configuration;
 using LanguageTools.Telegram.Services;
 using LanguageTools.Telegram.Services.Telegram;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +21,7 @@ using Microsoft.Extensions.Logging;
 using NLog;
 using NLog.Extensions.Logging;
 using NLog.Web;
+using Telegram.Bot;
 using Telegram.Bot.Types;
 using Constants = LanguageTools.Telegram.Constants;
 using CoreConstants = LanguageTools.Core.Constants;
@@ -47,18 +50,30 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRazorPages();
 
-string openAiApiKey = Environment.GetEnvironmentVariable(EnvVariables.ENV_VARIABLE_OPENAI_APIKEY)
-    ?? throw new InvalidOperationException("OpenAI API key not present in environment variables.");
+OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
+    builder.Configuration,
+    OpenAiOptions.SectionName,
+    options => !string.IsNullOrWhiteSpace(options.ApiKey),
+    $"Missing required configuration value '{OpenAiOptions.SectionName}:ApiKey'.");
+
+TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
+    builder.Configuration,
+    TelegramOptions.SectionName,
+    options => !string.IsNullOrWhiteSpace(options.BotToken),
+    $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
 
 // Custom services
 
+builder.Services.AddSingleton(openAiOptions);
+builder.Services.AddSingleton(telegramOptions);
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
 builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFolderPath()));
 
-builder.Services.AddSingleton<IChatService>(new ChatServiceOpenAI(openAiApiKey));
-builder.Services.AddSingleton<ISpeechService>(new SpeechServiceOpenAI(openAiApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
+builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
+builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey));
+builder.Services.AddSingleton<ISpeechService>(_ => new SpeechServiceOpenAI(openAiOptions.ApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
 builder.Services.AddSingleton<ChatServiceFactory>();
 builder.Services.AddSingleton<MediaDownloadService>();
@@ -119,4 +134,19 @@ async Task<IResult> OnUpdateReceived([FromBody] Update update)
     
     
     return Results.Ok();
+}
+
+static TOptions GetRequiredOptions<TOptions>(
+    IConfiguration configuration,
+    string sectionName,
+    Func<TOptions, bool> isValid,
+    string errorMessage)
+    where TOptions : new()
+{
+    TOptions options = configuration.GetSection(sectionName).Get<TOptions>() ?? new TOptions();
+
+    if (!isValid(options))
+        throw new InvalidOperationException(errorMessage);
+
+    return options;
 }

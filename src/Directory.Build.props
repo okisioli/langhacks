@@ -1,8 +1,9 @@
 <Project>
   <PropertyGroup>
-    <LangVersion>11.0</LangVersion>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>ss
+    <LangVersion>13.0</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UserSecretsId>langhacks-dev-secrets</UserSecretsId>
   </PropertyGroup>
 </Project>
