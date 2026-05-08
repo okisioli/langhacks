@@ -1,11 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-        <PackageReference Include="Swashbuckle.AspNetCore" />
-        <PackageReference Include="Telegram.Bot" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Core.csproj" />
       <ProjectReference Include="..\LanguageTools.Reels\LanguageTools.Reels.csproj" />
     </ItemGroup>
