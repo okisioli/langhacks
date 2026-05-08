@@ -1,61 +1,45 @@
-name: Main CI
+name: Publish Server Image
 
 on:
-  push:
-    branches: [ "master", "refactor/github-ci-fix" ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to publish
+        required: true
+        default: latest
 
 env:
-  CONFIGURATION: Release
-  DOTNET_VERSION: 9.0.x
+  REGISTRY: ghcr.io
+  IMAGE_NAME: oli-g-sk/langhacks/server
 
 jobs:
-  build-reels:
-    name: "Build Reels CLI"
+  build-and-push:
+    name: Build and Push Server Image
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    defaults:
-      run:
-        working-directory: ./src/LanguageTools.Reels.CLI
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: dotnet restore
-      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
 
-  build-subs-wpf:
-    name: "Build Subs WPF App"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    defaults:
-      run:
-        working-directory: ./src/LanguageTools.Subs.WPF
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: dotnet restore
-      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-  build-server:
-    name: "Build Server App"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    defaults:
-      run:
-        working-directory: ./src/LanguageTools.Telegram
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: dotnet restore
-      - run: dotnet build --configuration ${{ env.CONFIGURATION }} --no-restore
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./src/LanguageTools.Telegram/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ inputs.tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
