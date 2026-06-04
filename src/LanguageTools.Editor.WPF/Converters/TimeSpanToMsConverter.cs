@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows.Data;
 
-namespace LanguageTools.Subs.WPF.Converters;
+namespace LanguageTools.Editor.WPF.Converters;
 
 public class TimeSpanToMsConverter : IValueConverter
 {

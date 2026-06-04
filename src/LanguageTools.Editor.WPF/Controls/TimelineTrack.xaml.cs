@@ -1,10 +1,9 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using LanguageTools.Editor.Models;
 using LanguageTools.Editor.ViewModels;
 
-namespace LanguageTools.Subs.WPF.Controls;
+namespace LanguageTools.Editor.WPF.Controls;
 
 public partial class TimelineTrack : ListBox
 {

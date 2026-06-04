@@ -2,9 +2,8 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
-using Application = System.Windows.Application;
 
-namespace LanguageTools.Subs.WPF;
+namespace LanguageTools.Editor.WPF;
 
 /// <summary>
 /// Interaction logic for App.xaml

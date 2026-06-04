@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace LanguageTools.Subs.WPF.Controls;
+namespace LanguageTools.Editor.WPF.Controls;
 
 public partial class TimelineControl : UserControl
 {

@@ -4,7 +4,7 @@ using LanguageTools.Editor.Services;
 using LanguageTools.Editor.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LanguageTools.Subs.WPF;
+namespace LanguageTools.Editor.WPF;
 
 public static class Bootstrapper
 {

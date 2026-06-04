@@ -11,7 +11,7 @@
     <UserSecretsId>langhacks-dev-secrets</UserSecretsId>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').EndsWith('LanguageTools.Subs.WPF')) == 'true'">
+  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').EndsWith('LanguageTools.Editor.WPF')) == 'true'">
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>

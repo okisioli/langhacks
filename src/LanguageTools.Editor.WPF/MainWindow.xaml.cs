@@ -1,14 +1,11 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Forms;
 using System.Windows.Input;
 using LanguageTools.Editor.ViewModels;
-using Okisioli.MediaPlayback.LibVlc;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
-namespace LanguageTools.Subs.WPF;
+namespace LanguageTools.Editor.WPF;
 
 /// <summary>
 /// Interaction logic for MainWindow.xaml
@@ -54,7 +51,7 @@ public partial class MainWindow : Window
         if (e.ChangedButton != MouseButton.Left)
             return;
         
-        var dialog = new OpenFileDialog();
+        var dialog = new System.Windows.Forms.OpenFileDialog();
         var result = dialog.ShowDialog();
 
         if (result == System.Windows.Forms.DialogResult.OK)

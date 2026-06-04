@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using LanguageTools.Editor.Services;
 
-namespace LanguageTools.Subs.WPF;
+namespace LanguageTools.Editor.WPF;
 
 public class PlatformService(Dispatcher dispatcher) : IPlatformService
 {

@@ -1,11 +1,9 @@
 using System;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using LanguageTools.Editor.Models;
-using LanguageTools.Editor.ViewModels;
 
-namespace LanguageTools.Subs.WPF.Controls;
+namespace LanguageTools.Editor.WPF.Controls;
 
 public class SegmentPanel : Panel
 {
