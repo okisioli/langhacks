@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace LanguageTools.Telegram.Services.Telegram;
+namespace LanguageTools.Server.Services.Telegram;
 
 public class ChatStateManager
 {

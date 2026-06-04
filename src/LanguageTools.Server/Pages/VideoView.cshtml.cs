@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace LanguageTools.Telegram.Pages;
+namespace LanguageTools.Server.Pages;
 
-public class Index : PageModel
+public class VideoView : PageModel
 {
     public void OnGet()
     {

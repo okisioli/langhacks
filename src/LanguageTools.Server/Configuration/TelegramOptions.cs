@@ -1,4 +1,4 @@
-namespace LanguageTools.Telegram.Configuration;
+namespace LanguageTools.Server.Configuration;
 
 public sealed class TelegramOptions
 {

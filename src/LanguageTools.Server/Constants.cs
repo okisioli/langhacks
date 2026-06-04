@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace LanguageTools.Telegram;
+namespace LanguageTools.Server;
 
 public static class Constants
 {

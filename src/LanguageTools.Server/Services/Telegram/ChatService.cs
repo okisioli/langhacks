@@ -4,12 +4,12 @@ using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
-using LanguageTools.Telegram.Configuration;
+using LanguageTools.Server.Configuration;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace LanguageTools.Telegram.Services.Telegram;
+namespace LanguageTools.Server.Services.Telegram;
 
 public class ChatService
 {

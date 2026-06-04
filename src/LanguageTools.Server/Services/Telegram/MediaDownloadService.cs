@@ -3,11 +3,11 @@ using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
-using LanguageTools.Telegram.Configuration;
-using LanguageTools.Telegram.DTO;
+using LanguageTools.Server.Configuration;
+using LanguageTools.Server.DTO;
 using Telegram.Bot.Types;
 
-namespace LanguageTools.Telegram.Services.Telegram;
+namespace LanguageTools.Server.Services.Telegram;
 
 public class MediaDownloadService
 {

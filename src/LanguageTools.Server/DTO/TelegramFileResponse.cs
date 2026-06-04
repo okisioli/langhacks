@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace LanguageTools.Telegram.DTO;
+namespace LanguageTools.Server.DTO;
 
 public class TelegramFileResponse
 {
