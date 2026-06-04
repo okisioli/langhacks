@@ -1,0 +1,105 @@
+﻿<Window x:Class="LanguageTools.Subs.WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:LanguageTools.Editor.WPF.Controls"
+        xmlns:converters="clr-namespace:LanguageTools.Editor.WPF.Converters"
+        xmlns:viewModels="clr-namespace:LanguageTools.Editor.ViewModels;assembly=LanguageTools.Editor"
+        xmlns:models="clr-namespace:LanguageTools.Editor.Models;assembly=LanguageTools.Editor"
+        xmlns:system="clr-namespace:System;assembly=System.Runtime"
+        d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid Margin="15">
+        <Grid.Resources>
+            <system:Double x:Key="MarginInnerGaps">8</system:Double>
+            
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityInverted"
+                                                  Inverted="True"/>
+            <Style TargetType="GridSplitter">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="Background" Value="Transparent"></Setter>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="96" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="4*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        
+        <GridSplitter Grid.Row="1" Grid.Column="0"
+                      Grid.ColumnSpan="3"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      VerticalAlignment="Top"
+                      Height="{StaticResource MarginInnerGaps}"/>
+        
+        <GridSplitter Grid.Row="0" Grid.Column="1"
+                      Grid.RowSpan="3"
+                      ResizeDirection="Columns"
+                      Width="{StaticResource MarginInnerGaps}"/>
+        
+        <Grid Grid.Row="0" Grid.Column="0"
+              Background="#66000000">
+            <Grid.Resources>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="Padding" Value="16,8" />
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+            </Grid.Resources>
+            <Button Content="Open" Visibility="{Binding IsFileLoaded,
+                    Converter={StaticResource BoolToVisibilityInverted}}"
+                    Command="{Binding OpenFileCommand}"/>
+            <Button Content="Play" Visibility="{Binding ShowPlayButton,
+                    Converter={StaticResource BoolToVisibility}}"
+                    Command="{Binding PlayCommand}"/>
+        </Grid>
+        
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <!-- gap -->
+            <Border DockPanel.Dock="Top"
+                    Height="{StaticResource MarginInnerGaps}" />
+            <Border DockPanel.Dock="Bottom"
+                   Height="{StaticResource MarginInnerGaps}" />
+            
+            <StackPanel DockPanel.Dock="Left">
+                <Button Content="Record Segments"></Button>
+            </StackPanel>
+        </DockPanel>
+        
+        <!-- TODO zoom not working -->
+        <controls:TimelineControl Grid.Row="2"
+                                 Grid.Column="0"
+                                 Grid.ColumnSpan="3"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch"
+                                 DataContext="{Binding Timeline}"/>
+        
+        <!-- TODO bind to SELECTED TRACK -->
+        <ListBox Grid.Column="2" Grid.Row="0"
+                 ItemsSource="{Binding Segments}">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:Segment}">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding StartTime}" />
+                            <TextBlock Text=" >> "></TextBlock>
+                            <TextBlock Text="{Binding EndTime}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Text}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</Window>

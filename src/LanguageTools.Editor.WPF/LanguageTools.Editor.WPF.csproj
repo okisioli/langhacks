@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <ApplicationName>LangHacks Subs WPF</ApplicationName>
+        <RootNamespace>LanguageTools.Subs.WPF</RootNamespace>
+    </PropertyGroup>
+    
+    <ItemGroup>
+      <PackageReference Include="okisioli.mediaplayback.libvlc" />
+    </ItemGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\LanguageTools.Editor\LanguageTools.Editor.csproj" />
+    </ItemGroup>
+</Project>
