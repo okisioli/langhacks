@@ -26,13 +26,18 @@
                     BorderThickness="1"
                     CornerRadius="6"
                     DoubleTapped="DownloadItem_DoubleTapped">
-              <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+              <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                 <TextBlock Text="{Binding DisplayName}"
                            TextTrimming="CharacterEllipsis" />
                 <ProgressBar Grid.Row="1"
-                             IsIndeterminate="True"
-                             IsVisible="{Binding IsDownloading}" />
+                             IsIndeterminate="{Binding IsProgressIndeterminate}"
+                             IsVisible="{Binding IsDownloading}"
+                             Maximum="100"
+                             Value="{Binding ProgressValue}" />
                 <TextBlock Grid.Row="2"
+                           Text="{Binding StatusText}"
+                           TextWrapping="Wrap" />
+                <TextBlock Grid.Row="3"
                            Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                            IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                            Text="{Binding ErrorMessage}"
