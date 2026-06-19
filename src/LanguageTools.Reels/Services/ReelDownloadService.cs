@@ -63,7 +63,7 @@ public class ReelDownloadService
         return outputPath;
     }
 
-    public void Finalize(string fileName)
+    public string Finalize(string fileName)
     {
         string destination = Path.Combine(outputDirectory, Path.GetFileName(fileName));
         string tempAudioFile = Path.Combine(Constants.GetFullTempFolderPath(), $"{NoExt(fileName)}_audio.mp4");
@@ -73,6 +73,7 @@ public class ReelDownloadService
 
         File.Move(fileName, destination);
         File.Delete(tempAudioFile);
+        return destination;
     }
 
     private void OnOutput(string message)
