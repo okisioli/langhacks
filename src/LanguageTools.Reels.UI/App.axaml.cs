@@ -8,11 +8,14 @@ using LanguageTools.Core.Configuration;
 using LanguageTools.Reels.Services;
 using LanguageTools.Reels.UI.ViewModels;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LanguageTools.Reels.UI;
 
 public sealed partial class App : Application
 {
+    private ServiceProvider? services;
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -24,11 +27,17 @@ public sealed partial class App : Application
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 "Reels");
 
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new DownloadsViewModel(
-                    new ReelProcessingService(outputPath, options.ApiKey)),
-            };
+            services = new ServiceCollection()
+                .AddSingleton(new ReelProcessingService(outputPath, options.ApiKey))
+                .AddSingleton<DownloadsViewModel>()
+                .AddSingleton(serviceProvider => new MainWindow
+                {
+                    DataContext = serviceProvider.GetRequiredService<DownloadsViewModel>(),
+                })
+                .BuildServiceProvider();
+
+            desktop.MainWindow = services.GetRequiredService<MainWindow>();
+            desktop.ShutdownRequested += (_, _) => services.Dispose();
         }
 
         base.OnFrameworkInitializationCompleted();
