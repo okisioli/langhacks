@@ -5,12 +5,14 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LanguageTools.Reels.Services;
+using Microsoft.Extensions.Logging;
 
 namespace LanguageTools.Reels.UI.ViewModels;
 
 public sealed partial class DownloadItemViewModel(
     string url,
-    ReelProcessingService processingService) : ObservableObject
+    ReelProcessingService processingService,
+    ILogger<DownloadItemViewModel> logger) : ObservableObject
 {
     public string Url { get; } = url;
 
@@ -34,10 +36,13 @@ public sealed partial class DownloadItemViewModel(
     {
         try
         {
+            logger.LogInformation("Processing reel {Url}", Url);
             OutputPath = await processingService.ProcessAsync(Url);
+            logger.LogInformation("Reel saved to {OutputPath}", OutputPath);
         }
         catch (Exception exception)
         {
+            logger.LogError(exception, "Failed to process reel {Url}", Url);
             ErrorMessage = exception.Message;
         }
         finally

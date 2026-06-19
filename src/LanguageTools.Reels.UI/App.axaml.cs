@@ -9,6 +9,7 @@ using LanguageTools.Reels.Services;
 using LanguageTools.Reels.UI.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace LanguageTools.Reels.UI;
 
@@ -28,6 +29,7 @@ public sealed partial class App : Application
                 "Reels");
 
             services = new ServiceCollection()
+                .AddLogging(logging => logging.AddConsole())
                 .AddSingleton(new ReelProcessingService(outputPath, options.ApiKey))
                 .AddSingleton<DownloadsViewModel>()
                 .AddSingleton(serviceProvider => new MainWindow
