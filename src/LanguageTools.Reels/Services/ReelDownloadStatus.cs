@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace LanguageTools.Reels.Services;
 
-public class ReelDownloadStatus
+public sealed class ReelDownloadStatus : EventArgs
 {
     private static readonly Regex LinePattern = new(
         @"\[download\]\s+(?<percent>[\d\.]+)% of\s+(?<size>[\d\.]+)(?<sizeUnit>\w+)\s+at\s+(?<speed>[\d\.]+)(?<speedUnit>\w+/s)\s+ETA\s+(?<eta>\d{2}:\d{2})",

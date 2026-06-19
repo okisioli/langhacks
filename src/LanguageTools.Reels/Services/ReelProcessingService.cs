@@ -9,15 +9,24 @@ public sealed class ReelProcessingService(string outputPath, string apiKey)
 {
     private const string PrimarySubtitlesSuffix = "00";
 
-    public async Task<string> ProcessAsync(string url)
+    public ReelProcessingOperation CreateOperation(string url) => new(url, this);
+
+    public Task<string> ProcessAsync(string url) => CreateOperation(url).RunAsync();
+
+    internal async Task<string> ProcessAsync(ReelProcessingOperation operation)
     {
         var mediaService = new AudioExtractService();
         var localMediaService = new ReelDownloadService(outputPath);
+        localMediaService.DownloadProgress += (_, status) => operation.ReportDownloadProgress(status);
 
-        string videoFile = await localMediaService.DownloadVideo(url)
+        operation.ReportState(ReelProcessingState.Downloading);
+        string videoFile = await localMediaService.DownloadVideo(operation.Url)
             ?? throw new InvalidOperationException("The video could not be downloaded.");
+
+        operation.ReportState(ReelProcessingState.ExtractingAudio);
         string audioFile = await mediaService.ExtractAudio(videoFile);
 
+        operation.ReportState(ReelProcessingState.Transcribing);
         var transcriber = new SpeechServiceOpenAI(apiKey) { Timestamps = true };
         string transcript = await transcriber.TranscribeFile(audioFile);
 
@@ -25,12 +34,16 @@ public sealed class ReelProcessingService(string outputPath, string apiKey)
         var translateService = new TranslateService(chatService);
         var reelTranslator = new ReelTranslateService(translateService);
 
+        operation.ReportState(ReelProcessingState.Translating);
         await Task.WhenAll(
             SaveOriginalSubtitlesAsync(localMediaService, translateService, videoFile, transcript),
             SaveTranslationAsync(localMediaService, reelTranslator, videoFile, transcript, "English", "en"),
             SaveTranslationAsync(localMediaService, reelTranslator, videoFile, transcript, "Czech", "cz"));
 
-        return localMediaService.Finalize(videoFile);
+        operation.ReportState(ReelProcessingState.Finalizing);
+        string outputFile = localMediaService.Finalize(videoFile);
+        operation.ReportState(ReelProcessingState.Completed);
+        return outputFile;
     }
 
     private static async Task SaveOriginalSubtitlesAsync(

@@ -11,7 +11,7 @@ public class ReelDownloadService
 {
     private readonly string outputDirectory;
     
-    public event Action<ReelDownloadStatus> DownloadProgress;
+    public event EventHandler<ReelDownloadStatus>? DownloadProgress;
     
     public ReelDownloadService(string outputDirectory)
     {
@@ -79,7 +79,7 @@ public class ReelDownloadService
     private void OnOutput(string message)
     {
         if (ReelDownloadStatus.Parse(message) is { } status)
-            DownloadProgress?.Invoke(status);
+            DownloadProgress?.Invoke(this, status);
     }
 
     private static void OnError(string message)
