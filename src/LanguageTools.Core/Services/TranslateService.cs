@@ -8,8 +8,9 @@ public class TranslateService(IChatService chatService)
 {
     private const string SystemPromptDetectLanguage =
         """
-        You are given a piece of text and your goal is to detect its language.
-        Please respond using only a single, two-letter ISO 639 language code.
+        Identify the predominant spoken language in the provided text.
+        Ignore subtitle numbers, timestamps, and formatting.
+        Respond with only its two-letter ISO 639-1 language code.
         """;
     
     private const string SystemPromptReformulate =
