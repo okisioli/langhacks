@@ -30,13 +30,15 @@ public sealed class ReelProcessingService(string outputPath, string apiKey)
         var transcriber = new SpeechServiceOpenAI(apiKey) { Timestamps = true };
         string transcript = await transcriber.TranscribeFile(audioFile);
 
-        var chatService = new ChatServiceOpenAI(apiKey);
-        var translateService = new TranslateService(chatService);
-        var reelTranslator = new ReelTranslateService(translateService);
+        var languageDetectionService = new TranslateService(
+            new ChatServiceOpenAI(apiKey, "gpt-4.1-nano"));
+        var translationService = new TranslateService(
+            new ChatServiceOpenAI(apiKey, "gpt-4.1-mini"));
+        var reelTranslator = new ReelTranslateService(translationService);
 
         operation.ReportState(ReelProcessingState.Translating);
         await Task.WhenAll(
-            SaveOriginalSubtitlesAsync(localMediaService, translateService, videoFile, transcript),
+            SaveOriginalSubtitlesAsync(localMediaService, languageDetectionService, videoFile, transcript),
             SaveTranslationAsync(localMediaService, reelTranslator, videoFile, transcript, "English", "en"),
             SaveTranslationAsync(localMediaService, reelTranslator, videoFile, transcript, "Czech", "cz"));
 

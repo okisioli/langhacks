@@ -6,10 +6,16 @@ using OpenAI.Chat;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
-public class ChatServiceOpenAI(string apiKey) : IChatService
+public class ChatServiceOpenAI : IChatService
 {
-    // TODO only use gpt-5 for translations, nothing else
-    private readonly ChatClient client = new(model: "gpt-5", apiKey);
+    public const string DefaultModel = "gpt-4.1-mini";
+
+    private readonly ChatClient client;
+
+    public ChatServiceOpenAI(string apiKey, string model = DefaultModel)
+    {
+        client = new ChatClient(model, apiKey);
+    }
     
     public async Task<string> Complete(string systemPrompt, string message)
     {
