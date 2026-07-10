@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/LanguageTools.Core/LanguageTools.Core.csproj" />
+  <Project Path="src/LanguageTools.Reels.CLI/LanguageTools.Reels.CLI.csproj" />
+  <Project Path="src/LanguageTools.Reels/LanguageTools.Reels.csproj" />
+  <Project Path="src/LanguageTools.Subs.WPF/LanguageTools.Subs.WPF.csproj" />
+  <Project Path="src/LanguageTools.Subs/LanguageTools.Subs.csproj" />
+  <Project Path="src/LanguageTools.Telegram/LanguageTools.Telegram.csproj" />
+</Solution>
