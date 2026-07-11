@@ -49,3 +49,21 @@ Required values:
 Optional values:
 
 - `Telegram:PublicBaseUrl`: public base URL used when the Telegram bot returns video view links
+
+Run the Telegram server
+
+- Port: the Telegram server is configured to run on port 8080 (ASPNETCORE_URLS=http://+:8080).
+- In Rider / dotnet run: use the `LanguageTools.Telegram` launch profile (Properties/launchSettings.json) — it is set to http://localhost:8080.
+- With Docker Compose: from the repository root run `docker-compose up --build`. The compose file maps container port 8080 to host port 8080.
+
+Docker Compose environment variables
+
+The docker-compose.yml expects host environment variables to provide secrets. Example (PowerShell):
+
+```powershell
+$env:OPENAI__APIKEY = "<openai-api-key>"
+$env:TELEGRAM__BOT_TOKEN = "<telegram-bot-token>"
+docker-compose up --build
+```
+
+Alternatively keep using `dotnet user-secrets` for local development as described above; the projects share the same UserSecretsId so setting secrets via `LanguageTools.Telegram` also makes them available to the CLI apps.
