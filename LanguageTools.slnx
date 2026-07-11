@@ -1,8 +1,9 @@
 <Solution>
   <Project Path="src/LanguageTools.Core/LanguageTools.Core.csproj" />
+  <Project Path="src/LanguageTools.Editor.WPF/LanguageTools.Editor.WPF.csproj" />
+  <Project Path="src/LanguageTools.Editor/LanguageTools.Editor.csproj" />
   <Project Path="src/LanguageTools.Reels.CLI/LanguageTools.Reels.CLI.csproj" />
+  <Project Path="src/LanguageTools.Reels.UI/LanguageTools.Reels.UI.csproj" />
   <Project Path="src/LanguageTools.Reels/LanguageTools.Reels.csproj" />
-  <Project Path="src/LanguageTools.Subs.WPF/LanguageTools.Subs.WPF.csproj" />
-  <Project Path="src/LanguageTools.Subs/LanguageTools.Subs.csproj" />
-  <Project Path="src/LanguageTools.Telegram/LanguageTools.Telegram.csproj" />
+  <Project Path="src/LanguageTools.Server/LanguageTools.Server.csproj" />
 </Solution>
