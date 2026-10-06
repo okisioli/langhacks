@@ -1,0 +1,4 @@
+.effect2-enabled [data-hover-word].is-changing {
+    opacity: 0.55;
+    transition: color 160ms ease, opacity 80ms ease;
+}

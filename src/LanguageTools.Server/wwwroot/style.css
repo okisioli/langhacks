@@ -2,6 +2,11 @@
     box-sizing: border-box;
 }
 
+:root {
+    --ukrainian-blue: #1575e2ff;
+    --ukrainian-yellow: #ffcc4d;
+}
+
 html,
 body {
     min-height: 100%;
@@ -41,13 +46,69 @@ p {
 .cta {
     padding: 0.9rem 1.4rem;
     border-radius: 0.65rem;
-    background: #597dff;
+    background: var(--ukrainian-blue);
     color: #fff;
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
+    transition: background-color 160ms ease;
 }
 
 .cta:hover {
-    background: #7692ff;
+    background-color: var(--ukrainian-yellow);
+}
+
+.hover-letter,
+.hover-word {
+    display: inline-block;
+    transition: color 160ms ease, opacity 160ms ease;
+}
+
+.effect1-enabled .hover-letter[data-hover-color="blue"]:hover,
+.effect2-enabled .hover-word[data-hover-color="blue"]:hover {
+    color: var(--ukrainian-blue);
+}
+
+.effect1-enabled .hover-letter[data-hover-color="yellow"]:hover,
+.effect2-enabled .hover-word[data-hover-color="yellow"]:hover {
+    color: var(--ukrainian-yellow);
+}
+
+.effect1-enabled .hover-letter:hover,
+.effect1-enabled .cta:hover [data-hover-word="telegram"] .hover-letter,
+.effect2-enabled .hover-word:hover,
+.effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"] {
+    animation: hover-word-pulse 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hover-letter,
+    .hover-word,
+    .cta {
+        transition: none;
+    }
+
+    .effect1-enabled .hover-letter:hover,
+    .effect1-enabled .cta:hover [data-hover-word="telegram"] .hover-letter,
+    .effect2-enabled .hover-word:hover,
+    .effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"] {
+        animation: none;
+    }
+}
+
+@keyframes hover-word-pulse {
+    0% {
+        transform: translateY(0);
+        text-shadow: none;
+    }
+
+    45% {
+        transform: translateY(-2px);
+        text-shadow: 0 0 7px rgb(255 255 255 / 35%);
+    }
+
+    100% {
+        transform: translateY(0);
+        text-shadow: none;
+    }
 }

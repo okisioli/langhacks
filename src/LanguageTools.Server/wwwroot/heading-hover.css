@@ -1,0 +1,14 @@
+.heading-letter {
+    color: var(--ukrainian-yellow);
+    transition: color 160ms ease;
+}
+
+.heading-letter:hover {
+    color: var(--ukrainian-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heading-letter {
+        transition: none;
+    }
+}
