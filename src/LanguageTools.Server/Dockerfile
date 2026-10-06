@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
-WORKDIR /../
+WORKDIR /src
 
-COPY ./ ./
-RUN dotnet restore LanguageTools.Server/LanguageTools.Server.csproj
-RUN dotnet publish LanguageTools.Server/LanguageTools.Server.csproj \
+COPY . ./
+RUN dotnet restore src/LanguageTools.Server/LanguageTools.Server.csproj
+RUN dotnet publish src/LanguageTools.Server/LanguageTools.Server.csproj \
     --configuration Release \
     --no-restore \
     --output /app/publish \

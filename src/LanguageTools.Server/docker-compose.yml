@@ -3,7 +3,7 @@ version: "3.8"
 services:
   server:
     build:
-      context: .
+      context: ../..
       dockerfile: src/LanguageTools.Server/Dockerfile
     ports:
       - "8081:8080"
