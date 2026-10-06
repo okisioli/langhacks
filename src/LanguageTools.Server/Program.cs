@@ -30,7 +30,13 @@ using LogLevel = NLog.LogLevel;
 var builder = WebApplication.CreateBuilder(args);
 
 if (builder.Environment.IsDevelopment())
+{
     builder.Configuration.AddEnvironmentVariables(prefix: "DEV_");
+    builder.Configuration["Telegram:PublicBaseUrl"] = Environment.GetEnvironmentVariable("DEV_LANGHACKS_PUBLIC_URL_BASE")
+        ?? builder.Configuration["Telegram:PublicBaseUrl"];
+    builder.Configuration["Application:PathBase"] = Environment.GetEnvironmentVariable("DEV_LANGHACKS_APP_PATH_BASE")
+        ?? builder.Configuration["Application:PathBase"];
+}
 
 var logger = LogManager.Setup()
     .LoadConfigurationFromAppSettings()
