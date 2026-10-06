@@ -14,8 +14,7 @@ RUN dotnet publish LanguageTools.Server/LanguageTools.Server.csproj \
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
-LABEL org.opencontainers.image.source="https://github.com/oli-g-sk/langhacks"
-LABEL org.opencontainers.image.description="LangHacks Telegram server"
+LABEL org.opencontainers.image.description="LanguageTools Server"
 
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080

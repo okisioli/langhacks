@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <ApplicationName>LangHacks Subs WPF</ApplicationName>
+        <ApplicationName>LanguageTools.Editor.WPF</ApplicationName>
         <RootNamespace>LanguageTools.Editor.WPF</RootNamespace>
     </PropertyGroup>
     

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
-        <ApplicationName>LangHacks.Telegram</ApplicationName>
+        <ApplicationName>LanguageTools.Server</ApplicationName>
         <RootNamespace>LanguageTools.Server</RootNamespace>
     </PropertyGroup>
 

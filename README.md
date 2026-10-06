@@ -5,13 +5,13 @@ Set local development secrets from the repository root:
 ```powershell
 dotnet user-secrets set "OpenAI:ApiKey" "<openai-api-key>" --project .\src\LanguageTools.Server
 dotnet user-secrets set "Telegram:BotToken" "<telegram-bot-token>" --project .\src\LanguageTools.Server
-dotnet user-secrets set "LangHacks:PublicBaseUrl" "https://localhost:7294" --project .\src\LanguageTools.Server
+dotnet user-secrets set "Telegram:PublicBaseUrl" "https://localhost:7294" --project .\src\LanguageTools.Server
 ```
 
 All projects share the same `UserSecretsId`:
 
 ```xml
-<UserSecretsId>langhacks-dev-secrets</UserSecretsId>
+<UserSecretsId>languagetools-dev-secrets</UserSecretsId>
 ```
 
 ...therefore setting it for one project makes it available to all of them (CLI, and any future startup apps)
@@ -37,8 +37,8 @@ $env:Telegram__PublicBaseUrl = "https://example.com"
 
 Required values:
 
-- `OpenAI:ApiKey`: used by `LanguageTools.Reels.CLI` and `LanguageTools.Telegram`
-- `Telegram:BotToken`: used only by `LanguageTools.Telegram`
+- `OpenAI:ApiKey`: used by `LanguageTools.Reels.CLI` and `LanguageTools.Server`
+- `Telegram:BotToken`: used only by `LanguageTools.Server`
 
 Optional values:
 
@@ -47,7 +47,7 @@ Optional values:
 Run the Telegram server
 
 - Port: the Telegram server is configured to run on port 8080 (ASPNETCORE_URLS=http://+:8080).
-- In Rider / dotnet run: use the `LanguageTools.Telegram` launch profile (Properties/launchSettings.json) — it is set to http://localhost:8080.
+- In Rider / dotnet run: use the `http` launch profile (Properties/launchSettings.json) — it is set to http://localhost:8080.
 - With Docker Compose: from the repository root run `docker-compose up --build`. The compose file maps container port 8080 to host port 8080.
 
 Docker Compose environment variables
@@ -60,5 +60,5 @@ $env:TELEGRAM__BOT_TOKEN = "<telegram-bot-token>"
 docker-compose up --build
 ```
 
-Alternatively keep using `dotnet user-secrets` for local development as described above; the projects share the same UserSecretsId so setting secrets via `LanguageTools.Telegram` also makes them available to the CLI apps.
+Alternatively keep using `dotnet user-secrets` for local development as described above; the projects share the same UserSecretsId so setting secrets via `LanguageTools.Server` also makes them available to the CLI apps.
 

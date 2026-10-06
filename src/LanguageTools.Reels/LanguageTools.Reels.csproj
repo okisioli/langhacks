@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <ApplicationName>LangHacks Reels.Core</ApplicationName>
+        <ApplicationName>LanguageTools.Reels.Core</ApplicationName>
     </PropertyGroup>
 
     <ItemGroup>

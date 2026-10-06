@@ -1,10 +1,10 @@
 version: "3.8"
 
 services:
-  telegram:
+  server:
     build:
       context: .
-      dockerfile: src/LanguageTools.Telegram/Dockerfile
+      dockerfile: src/LanguageTools.Server/Dockerfile
     ports:
       - "8080:8080"
     environment:
