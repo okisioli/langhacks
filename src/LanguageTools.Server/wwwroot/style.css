@@ -89,7 +89,8 @@ p {
     animation: hover-word-pulse 320ms ease-out;
 }
 
-.effect2-enabled .heart.is-active {
+.effect2-enabled .heart.is-active,
+.effect2-enabled .heart:hover {
     animation: heart-float 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -105,7 +106,8 @@ p {
     .effect1-enabled .cta:hover [data-hover-word="telegram"] .hover-letter,
     .effect2-enabled .hover-word.is-hovered,
     .effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"],
-    .effect2-enabled .heart.is-active {
+    .effect2-enabled .heart.is-active,
+    .effect2-enabled .heart:hover {
         animation: none;
     }
 }

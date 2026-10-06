@@ -39,7 +39,7 @@ document.querySelectorAll("[data-hover-word]").forEach((word) => {
     const matchingHeart = document.querySelector(`[data-hover-heart="${wordName}"]`);
     const hoverTargets = wordName === "telegram"
         ? [document.querySelector(".cta")]
-        : [word, ...(matchingHeart ? [matchingHeart] : [])];
+        : [word];
 
     addWordReplacement(word, hoverTargets, matchingHeart);
 });
