@@ -4,8 +4,8 @@ Runtime configuration comes from environment variables; user-secrets are not use
 
 - `DEV_OpenAI__ApiKey`
 - `DEV_Telegram__BotToken`
-- `DEV_LangHacks_Telegram__PublicBaseUrl` (use `http://localhost:8080` for local browser testing)
-- `DEV_LangHacks_Application__PathBase` (optional; leave empty or unset when running at the site root)
+- `DEV_Telegram__PublicBaseUrl` (use `http://localhost:8080` for local browser testing)
+- `DEV_Application__PathBase` (optional; leave empty or unset when running at the site root)
 
 Run the `http` launch profile in `LanguageTools.Server`; it listens on `http://localhost:8080`. The CLI and desktop app use the same `DEV_OpenAI__ApiKey` variable.
 

@@ -32,10 +32,6 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsDevelopment())
 {
     builder.Configuration.AddEnvironmentVariables(prefix: "DEV_");
-    builder.Configuration["Telegram:PublicBaseUrl"] = Environment.GetEnvironmentVariable("DEV_LangHacks_Telegram__PublicBaseUrl")
-        ?? builder.Configuration["Telegram:PublicBaseUrl"];
-    builder.Configuration["Application:PathBase"] = Environment.GetEnvironmentVariable("DEV_LangHacks_Application__PathBase")
-        ?? builder.Configuration["Application:PathBase"];
 }
 
 var logger = LogManager.Setup()
