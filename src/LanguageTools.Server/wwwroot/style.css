@@ -5,6 +5,9 @@
 :root {
     --ukrainian-blue: #1575e2ff;
     --ukrainian-yellow: #ffcc4d;
+    --heart-float-y: 0px;
+    --heart-float-rotation: 3deg;
+    --heart-beat-scale: 1.04;
 }
 
 html,
@@ -51,11 +54,12 @@ p {
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
 .cta:hover {
     background-color: var(--ukrainian-yellow);
+    color: var(--ukrainian-yellow);
 }
 
 .hover-letter,
@@ -64,34 +68,47 @@ p {
     transition: color 160ms ease, opacity 160ms ease;
 }
 
+.heart {
+    display: inline-block;
+    transform-origin: center bottom;
+}
+
 .effect1-enabled .hover-letter[data-hover-color="blue"]:hover,
-.effect2-enabled .hover-word[data-hover-color="blue"]:hover {
+.effect2-enabled .hover-word[data-hover-color="blue"].is-hovered {
     color: var(--ukrainian-blue);
 }
 
 .effect1-enabled .hover-letter[data-hover-color="yellow"]:hover,
-.effect2-enabled .hover-word[data-hover-color="yellow"]:hover {
+.effect2-enabled .hover-word[data-hover-color="yellow"].is-hovered {
     color: var(--ukrainian-yellow);
 }
 
 .effect1-enabled .hover-letter:hover,
 .effect1-enabled .cta:hover [data-hover-word="telegram"] .hover-letter,
-.effect2-enabled .hover-word:hover,
+.effect2-enabled .hover-word.is-hovered,
 .effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"] {
     animation: hover-word-pulse 320ms ease-out;
+}
+
+.effect2-enabled .heart.is-active,
+.effect2-enabled .heart:hover {
+    animation: heart-float 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .hover-letter,
     .hover-word,
+    .heart,
     .cta {
         transition: none;
     }
 
     .effect1-enabled .hover-letter:hover,
     .effect1-enabled .cta:hover [data-hover-word="telegram"] .hover-letter,
-    .effect2-enabled .hover-word:hover,
-    .effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"] {
+    .effect2-enabled .hover-word.is-hovered,
+    .effect2-enabled .cta:hover .hover-word[data-hover-word="telegram"],
+    .effect2-enabled .heart.is-active,
+    .effect2-enabled .heart:hover {
         animation: none;
     }
 }
@@ -99,16 +116,28 @@ p {
 @keyframes hover-word-pulse {
     0% {
         transform: translateY(0);
-        text-shadow: none;
     }
 
     45% {
         transform: translateY(-2px);
-        text-shadow: 0 0 7px rgb(255 255 255 / 35%);
     }
 
     100% {
         transform: translateY(0);
-        text-shadow: none;
+    }
+}
+
+@keyframes heart-float {
+    0%,
+    100% {
+        transform: rotate(0) scale(1);
+    }
+
+    38% {
+        transform: translateY(var(--heart-float-y)) rotate(calc(0deg - var(--heart-float-rotation))) scale(var(--heart-beat-scale));
+    }
+
+    72% {
+        transform: rotate(var(--heart-float-rotation)) scale(1);
     }
 }
