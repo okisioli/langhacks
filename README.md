@@ -1,9 +1,16 @@
 # Development
 
-Set these user-secrets to run the server:
+Set these user-secrets before running the server:
 
 - OpenAI:ApiKey
 - Telegram:BotToken
+
+Use the following commands from the `.\src\LanguageTools.Server\` folder
+
+```powershell
+dotnet user-secrets set "OpenAI:ApiKey" "your-key"
+dotnet user-secrets set "Telegram:BotToken" "your-token"
+```
 
 # Staging
 
