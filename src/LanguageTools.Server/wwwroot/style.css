@@ -2,6 +2,11 @@
     box-sizing: border-box;
 }
 
+:root {
+    --ukrainian-blue: #1c9cea;
+    --ukrainian-yellow: #ffcc4d;
+}
+
 html,
 body {
     min-height: 100%;

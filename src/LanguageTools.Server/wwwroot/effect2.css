@@ -3,7 +3,15 @@
     opacity: 1;
     transform: translateY(0);
     text-shadow: none;
-    transition: opacity 160ms ease;
+    transition: color 160ms ease, opacity 160ms ease;
+}
+
+.effect2-enabled .effect2-word[data-effect2-color="blue"]:hover {
+    color: var(--ukrainian-blue);
+}
+
+.effect2-enabled .effect2-word[data-effect2-color="yellow"]:hover {
+    color: var(--ukrainian-yellow);
 }
 
 .effect2-enabled .effect2-word:hover {
@@ -12,7 +20,7 @@
 
 .effect2-enabled .effect2-word.is-changing {
     opacity: 0.55;
-    transition: opacity 80ms ease;
+    transition: color 160ms ease, opacity 80ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
