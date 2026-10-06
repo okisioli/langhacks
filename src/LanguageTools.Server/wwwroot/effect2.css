@@ -1,11 +1,13 @@
 .effect2-enabled .effect2-word {
     display: inline-block;
-    transition: transform 160ms ease, text-shadow 160ms ease, opacity 160ms ease;
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: none;
+    transition: opacity 160ms ease;
 }
 
 .effect2-enabled .effect2-word:hover {
-    transform: translateY(-2px);
-    text-shadow: 0 0 7px rgb(255 255 255 / 35%);
+    animation: effect2-pop 320ms ease-out;
 }
 
 .effect2-enabled .effect2-word.is-changing {
@@ -16,5 +18,26 @@
 @media (prefers-reduced-motion: reduce) {
     .effect2-enabled .effect2-word {
         transition: none;
+    }
+
+    .effect2-enabled .effect2-word:hover {
+        animation: none;
+    }
+}
+
+@keyframes effect2-pop {
+    0% {
+        transform: translateY(0);
+        text-shadow: none;
+    }
+
+    45% {
+        transform: translateY(-2px);
+        text-shadow: 0 0 7px rgb(255 255 255 / 35%);
+    }
+
+    100% {
+        transform: translateY(0);
+        text-shadow: none;
     }
 }
