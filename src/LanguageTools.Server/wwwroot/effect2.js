@@ -1,10 +1,10 @@
 document.documentElement.classList.add("effect2-enabled");
 
-function addWordReplacement(word) {
+function addWordReplacement(word, hoverTarget = word) {
     const latinWord = word.textContent;
     let replacementTimeout;
 
-    word.addEventListener("pointerenter", () => {
+    hoverTarget.addEventListener("pointerenter", () => {
         window.clearTimeout(replacementTimeout);
         word.classList.add("is-changing");
 
@@ -14,7 +14,7 @@ function addWordReplacement(word) {
         }, 80);
     });
 
-    word.addEventListener("pointerleave", () => {
+    hoverTarget.addEventListener("pointerleave", () => {
         window.clearTimeout(replacementTimeout);
         word.textContent = latinWord;
         word.classList.remove("is-changing");
@@ -22,5 +22,9 @@ function addWordReplacement(word) {
 }
 
 document.querySelectorAll("[data-hover-word]").forEach((word) => {
-    addWordReplacement(word);
+    const hoverTarget = word.dataset.hoverWord === "telegram"
+        ? document.querySelector(".cta")
+        : word;
+
+    addWordReplacement(word, hoverTarget);
 });
