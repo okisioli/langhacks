@@ -1,0 +1,6 @@
+@LanguageTools.Server_HostAddress = http://localhost:5262
+
+GET {{LanguageTools.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

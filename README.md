@@ -1,64 +1,10 @@
-## Development
+# Development
 
-Set local development secrets from the repository root:
+Set these user-secrets to run the server:
 
-```powershell
-dotnet user-secrets set "OpenAI:ApiKey" "<openai-api-key>" --project .\src\LanguageTools.Server
-dotnet user-secrets set "Telegram:BotToken" "<telegram-bot-token>" --project .\src\LanguageTools.Server
-dotnet user-secrets set "LangHacks:PublicBaseUrl" "https://localhost:7294" --project .\src\LanguageTools.Server
-```
+- OpenAI:ApiKey
+- Telegram:BotToken
 
-All projects share the same `UserSecretsId`:
+# Staging
 
-```xml
-<UserSecretsId>langhacks-dev-secrets</UserSecretsId>
-```
-
-...therefore setting it for one project makes it available to all of them (CLI, and any future startup apps)
-
-To inspect the local secret names without printing them from code:
-
-```powershell
-dotnet user-secrets list --project .\src\LanguageTools.Server
-```
-<<<<<<< HEAD
-=======
-
-## Production Configuration
-
-For environment variables, use .NET's double-underscore convention for nested
-configuration keys:
-
-```powershell
-$env:OpenAI__ApiKey = "<openai-api-key>"
-$env:Telegram__BotToken = "<telegram-bot-token>"
-$env:Telegram__PublicBaseUrl = "https://example.com"
-```
-
-Required values:
-
-- `OpenAI:ApiKey`: used by `LanguageTools.Reels.CLI` and `LanguageTools.Telegram`
-- `Telegram:BotToken`: used only by `LanguageTools.Telegram`
-
-Optional values:
-
-- `Telegram:PublicBaseUrl`: public base URL used when the Telegram bot returns video view links
-
-Run the Telegram server
-
-- Port: the Telegram server is configured to run on port 8080 (ASPNETCORE_URLS=http://+:8080).
-- In Rider / dotnet run: use the `LanguageTools.Telegram` launch profile (Properties/launchSettings.json) — it is set to http://localhost:8080.
-- With Docker Compose: from the repository root run `docker-compose up --build`. The compose file maps container port 8080 to host port 8080.
-
-Docker Compose environment variables
-
-The docker-compose.yml expects host environment variables to provide secrets. Example (PowerShell):
-
-```powershell
-$env:OPENAI__APIKEY = "<openai-api-key>"
-$env:TELEGRAM__BOT_TOKEN = "<telegram-bot-token>"
-docker-compose up --build
-```
-
-Alternatively keep using `dotnet user-secrets` for local development as described above; the projects share the same UserSecretsId so setting secrets via `LanguageTools.Telegram` also makes them available to the CLI apps.
-
+Set `STG_OPENAI_API_KEY` and `STG_TELEGRAM_BOT_TOKEN` in your environment, then run `docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build` from the repository root. The container listens on port 8080 and is available at `http://localhost:8081`.

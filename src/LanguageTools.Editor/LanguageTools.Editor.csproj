@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-      <ApplicationName>LangHacks Subs</ApplicationName>
+      <ApplicationName>LanguageTools.Editor</ApplicationName>
     </PropertyGroup>
 
     <ItemGroup>
