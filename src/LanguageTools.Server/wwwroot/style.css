@@ -54,11 +54,12 @@ p {
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
 .cta:hover {
     background-color: var(--ukrainian-yellow);
+    color: var(--ukrainian-yellow);
 }
 
 .hover-letter,
@@ -115,17 +116,14 @@ p {
 @keyframes hover-word-pulse {
     0% {
         transform: translateY(0);
-        text-shadow: none;
     }
 
     45% {
         transform: translateY(-2px);
-        text-shadow: 0 0 7px rgb(255 255 255 / 35%);
     }
 
     100% {
         transform: translateY(0);
-        text-shadow: none;
     }
 }
 
