@@ -1,7 +1,8 @@
-version: "3.8"
+name: langhacks
 
 services:
   server:
+    image: langhacks
     build:
       context: ../..
       dockerfile: src/LanguageTools.Server/Dockerfile
