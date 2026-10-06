@@ -1,11 +1,5 @@
-document.querySelectorAll("[data-ukrainian]").forEach((letter) => {
-    const latinLetter = letter.textContent;
+document.documentElement.classList.add("effect1-enabled");
 
-    letter.addEventListener("pointerenter", () => {
-        letter.textContent = letter.dataset.ukrainian;
-    });
-
-    letter.addEventListener("pointerleave", () => {
-        letter.textContent = latinLetter;
-    });
+document.querySelectorAll(".hover-letter").forEach((letter) => {
+    window.addHoverReplacement(letter);
 });
