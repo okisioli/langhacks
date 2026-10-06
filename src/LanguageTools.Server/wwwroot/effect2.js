@@ -22,9 +22,13 @@ function addWordReplacement(word, hoverTargets, matchingHeart = null) {
         window.clearTimeout(replacementTimeout);
         window.clearTimeout(leaveTimeout);
         leaveTimeout = window.setTimeout(() => {
-            word.textContent = latinWord;
-            word.classList.remove("is-changing", "is-hovered");
-            matchingHeart?.classList.remove("is-active");
+            word.classList.add("is-changing");
+
+            replacementTimeout = window.setTimeout(() => {
+                word.textContent = latinWord;
+                word.classList.remove("is-changing", "is-hovered");
+                matchingHeart?.classList.remove("is-active");
+            }, 80);
         }, 100);
     }
 
