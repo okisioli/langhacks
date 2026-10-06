@@ -2,12 +2,12 @@
 
 Runtime configuration comes from environment variables; user-secrets are not used. Set these Windows user environment variables:
 
-- `DEV_OpenAI__ApiKey`
-- `DEV_Telegram__BotToken`
-- `DEV_Telegram__PublicBaseUrl` (use `http://localhost:8080` for local browser testing)
-- `DEV_Application__PathBase` (optional; leave empty or unset when running at the site root)
+- `DEV_LANGHACKS_OPENAI__APIKEY`
+- `DEV_LANGHACKS_TELEGRAM__BOTTOKEN`
+- `DEV_LANGHACKS_TELEGRAM__PUBLICBASEURL` (use `http://localhost:8080` for local browser testing)
+- `DEV_LANGHACKS_APPLICATION__PATHBASE` (optional; leave empty or unset when running at the site root)
 
-Run the `http` launch profile in `LanguageTools.Server`; it listens on `http://localhost:8080`. The CLI and desktop app use the same `DEV_OpenAI__ApiKey` variable.
+Run the `http` launch profile in `LanguageTools.Server`; it listens on `http://localhost:8080`. The CLI and desktop app use the same `DEV_LANGHACKS_OPENAI__APIKEY` variable.
 
 To test the dev copy through Cloudflare, give it its own path and public URL (for example, `/langhacks-dev`). Use a separate Telegram bot token for Development and Staging if both copies need to receive bot updates at the same time; Telegram has one active webhook URL per bot.
 
@@ -15,8 +15,8 @@ To test the dev copy through Cloudflare, give it its own path and public URL (fo
 
 Set these Windows user environment variables for the Compose instance:
 
-- `STG_OPENAI_API_KEY`
-- `STG_TELEGRAM_BOT_TOKEN`
+- `STG_LANGHACKS_OPENAI_API_KEY`
+- `STG_LANGHACKS_TELEGRAM_BOT_TOKEN`
 - `STG_LANGHACKS_PUBLIC_URL_BASE` (the public HTTPS URL, including `/langhacks`)
 - `STG_LANGHACKS_APP_PATH_BASE` (`/langhacks`)
 

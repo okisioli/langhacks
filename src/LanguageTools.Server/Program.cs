@@ -31,7 +31,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (builder.Environment.IsDevelopment())
 {
-    builder.Configuration.AddEnvironmentVariables(prefix: "DEV_");
+    builder.Configuration.AddEnvironmentVariables(prefix: "DEV_LANGHACKS_");
 }
 
 var logger = LogManager.Setup()

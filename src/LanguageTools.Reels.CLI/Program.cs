@@ -24,7 +24,7 @@ class Program
     private static OpenAiOptions GetRequiredOpenAiOptions(string[] args)
     {
         IConfigurationRoot configuration = new ConfigurationBuilder()
-            .AddEnvironmentVariables(prefix: "DEV_")
+            .AddEnvironmentVariables(prefix: "DEV_LANGHACKS_")
             .AddCommandLine(args)
             .Build();
 

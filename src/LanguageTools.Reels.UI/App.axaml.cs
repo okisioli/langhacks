@@ -48,7 +48,7 @@ public sealed partial class App : Application
     private static OpenAiOptions GetRequiredOpenAiOptions()
     {
         IConfigurationRoot configuration = new ConfigurationBuilder()
-            .AddEnvironmentVariables(prefix: "DEV_")
+            .AddEnvironmentVariables(prefix: "DEV_LANGHACKS_")
             .AddCommandLine(Environment.GetCommandLineArgs().Skip(1).ToArray())
             .Build();
 

@@ -9,8 +9,8 @@ services:
     ports:
       - "8081:8080"
     environment:
-      - OpenAI__ApiKey=${STG_OPENAI_API_KEY}
-      - Telegram__BotToken=${STG_TELEGRAM_BOT_TOKEN}
+      - OpenAI__ApiKey=${STG_LANGHACKS_OPENAI_API_KEY}
+      - Telegram__BotToken=${STG_LANGHACKS_TELEGRAM_BOT_TOKEN}
       - Telegram__PublicBaseUrl=${STG_LANGHACKS_PUBLIC_URL_BASE}
       - Application__PathBase=${STG_LANGHACKS_APP_PATH_BASE}
     restart: unless-stopped
