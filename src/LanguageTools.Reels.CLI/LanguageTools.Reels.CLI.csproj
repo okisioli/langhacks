@@ -7,8 +7,6 @@
       <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
       <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />
       <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
       <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Core.csproj" />
       <ProjectReference Include="..\LanguageTools.Reels\LanguageTools.Reels.csproj" />
     </ItemGroup>

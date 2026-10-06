@@ -47,16 +47,8 @@ public sealed partial class App : Application
 
     private static OpenAiOptions GetRequiredOpenAiOptions()
     {
-        string environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
-            ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
-            ?? "Production";
-
         IConfigurationRoot configuration = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: true)
-            .AddJsonFile($"appsettings.{environmentName}.json", optional: true)
-            .AddUserSecrets<App>(optional: true)
-            .AddEnvironmentVariables()
+            .AddEnvironmentVariables(prefix: "DEV_")
             .AddCommandLine(Environment.GetCommandLineArgs().Skip(1).ToArray())
             .Build();
 

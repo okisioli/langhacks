@@ -29,6 +29,9 @@ using LogLevel = NLog.LogLevel;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddEnvironmentVariables(prefix: "DEV_");
+
 var logger = LogManager.Setup()
     .LoadConfigurationFromAppSettings()
     .GetCurrentClassLogger();
@@ -59,8 +62,11 @@ OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
 TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
     builder.Configuration,
     TelegramOptions.SectionName,
-    options => !string.IsNullOrWhiteSpace(options.BotToken),
-    $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
+    options => !string.IsNullOrWhiteSpace(options.BotToken)
+        && Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? publicBaseUri)
+        && publicBaseUri is not null
+        && (publicBaseUri.Scheme == Uri.UriSchemeHttp || publicBaseUri.Scheme == Uri.UriSchemeHttps),
+    $"Set '{TelegramOptions.SectionName}:BotToken' and '{TelegramOptions.SectionName}:PublicBaseUrl' (an absolute HTTP(S) URL).");
 
 // Custom services
 
