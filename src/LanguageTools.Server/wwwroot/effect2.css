@@ -1,0 +1,20 @@
+.effect2-enabled .effect2-word {
+    display: inline-block;
+    transition: transform 160ms ease, text-shadow 160ms ease, opacity 160ms ease;
+}
+
+.effect2-enabled .effect2-word:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 0 7px rgb(255 255 255 / 35%);
+}
+
+.effect2-enabled .effect2-word.is-changing {
+    opacity: 0.55;
+    transition: opacity 80ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .effect2-enabled .effect2-word {
+        transition: none;
+    }
+}
