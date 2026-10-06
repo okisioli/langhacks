@@ -68,6 +68,20 @@ TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
         && (publicBaseUri.Scheme == Uri.UriSchemeHttp || publicBaseUri.Scheme == Uri.UriSchemeHttps),
     $"Set '{TelegramOptions.SectionName}:BotToken' and '{TelegramOptions.SectionName}:PublicBaseUrl' (an absolute HTTP(S) URL).");
 
+string applicationPathBase = builder.Configuration["Application:PathBase"] ?? string.Empty;
+if (applicationPathBase.Length > 0
+    && (!applicationPathBase.StartsWith('/') || applicationPathBase.EndsWith('/')))
+{
+    throw new InvalidOperationException("Application:PathBase must be empty or start with '/' and have no trailing slash.");
+}
+
+if (!Uri.TryCreate(telegramOptions.PublicBaseUrl, UriKind.Absolute, out Uri? publicBaseUri)
+    || publicBaseUri is null
+    || publicBaseUri.AbsolutePath.TrimEnd('/') != applicationPathBase)
+{
+    throw new InvalidOperationException("Telegram:PublicBaseUrl path must match Application:PathBase.");
+}
+
 // Custom services
 
 builder.Services.AddSingleton(openAiOptions);
@@ -87,6 +101,7 @@ builder.Services.AddSingleton<MediaDownloadService>();
 builder.Services.AddSingleton<HttpClient>();
 
 var app = builder.Build();
+app.UsePathBase(applicationPathBase);
 
 if (app.Environment.IsDevelopment())
 {

@@ -12,4 +12,5 @@ services:
       - OpenAI__ApiKey=${STG_OPENAI_API_KEY}
       - Telegram__BotToken=${STG_TELEGRAM_BOT_TOKEN}
       - Telegram__PublicBaseUrl=${STG_TELEGRAM_PUBLIC_BASE_URL}
+      - Application__PathBase=${STG_APPLICATION_PATH_BASE}
     restart: unless-stopped

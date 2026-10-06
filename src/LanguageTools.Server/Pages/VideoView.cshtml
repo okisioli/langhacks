@@ -8,6 +8,7 @@
     string subsLanguage = Request.Query["lang"];
     string videoFileName = Request.Query["v"] + ".mp4";
     string subsFileName = Request.Query["v"] + "." + subsLanguage + ".vtt";
+    string publicFolderUrl = $"{Request.PathBase}{Constants.PUBLIC_FOLDER_URL}";
 }
 
 <!DOCTYPE html>
@@ -40,8 +41,8 @@
 <body>
 <div class="video-container">
     <video controls>
-        <source src="@Constants.PUBLIC_FOLDER_URL/@videoFileName" type="video/mp4">
-        <track src="@Constants.PUBLIC_FOLDER_URL/@subsFileName" kind="subtitles" srclang="@subsLanguage" label="@subsLanguage" default>
+        <source src="@publicFolderUrl/@videoFileName" type="video/mp4">
+        <track src="@publicFolderUrl/@subsFileName" kind="subtitles" srclang="@subsLanguage" label="@subsLanguage" default>
         Your browser does not support the video tag.
     </video>
 </div>
