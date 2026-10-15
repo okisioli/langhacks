@@ -31,7 +31,7 @@
     min-height: 3.25rem;
     padding: 0.9rem 1.1rem;
     border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
-    background: var(--ukrainian-blue);
+    background: var(--color-message-background);
     color: var(--color-on-accent);
     font-size: 1.05rem;
     line-height: 1.4;

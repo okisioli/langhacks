@@ -3,6 +3,8 @@
     --ukrainian-blue: #1575e2ff;
     --ukrainian-yellow: #ffcc4d;
     --color-background: #171923;
+    --color-background-pattern: rgb(0 0 0 / 0.22);
+    --color-message-background: color-mix(in srgb, var(--ukrainian-blue) 50%, transparent);
     --color-text: #f4f2ed;
     --color-muted: #c5c7d0;
     --color-on-accent: #fff;
