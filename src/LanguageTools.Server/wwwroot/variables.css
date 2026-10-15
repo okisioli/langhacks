@@ -14,10 +14,9 @@
     --landing-horizontal-max-width: 80rem;
     --landing-horizontal-padding: 2rem;
     --landing-horizontal-gap: 2rem;
-    --layout-toggle-top: 1rem;
-    --layout-toggle-right: 1.5rem;
     --conversation-padding: 1rem 1.5rem 2rem;
     --conversation-width: 30rem;
     --conversation-height: 22.5rem;
+    --conversation-horizontal-height: 40rem;
     --conversation-bottom-clearance: 4.5rem;
 }

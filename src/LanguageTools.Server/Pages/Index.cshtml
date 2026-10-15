@@ -18,13 +18,8 @@
     <link rel="stylesheet" href="/conversation-effect.css" />
     <script src="/effect2.js" defer></script>
     <script src="/conversation-effect.js" defer></script>
-    <script src="/landing-layout.js" defer></script>
 </head>
 <body>
-    <label class="layout-toggle">
-        <input id="layout-toggle" type="checkbox" aria-controls="landing-content" />
-        Side by side
-    </label>
     <main id="landing-content" class="landing">
         <div class="hero">
             <h1><span class="heading-letter">L</span><span class="heading-letter">N</span><span class="heading-letter">G</span><span class="heading-letter">H</span><span class="heading-letter">X</span></h1>
@@ -35,12 +30,26 @@
         <section class="conversation" aria-label="Example Telegram conversation">
             <div class="conversation-stage" aria-hidden="true"></div>
             <ol class="conversation-transcript">
-                <li>You: /to en</li>
+                <li>You: /to ua</li>
                 <li>Telegram: 👍</li>
-                <li>You: ako sa máš</li>
-                <li>Telegram: how are you</li>
-                <li>You: speak</li>
+                <li>You: how much for the pepperoni pizza?</li>
+                <li>Telegram: Скільки коштує піца пепероні?</li>
+                <li>You: /speak</li>
                 <li>Telegram: Voice message</li>
+                <li>You: /alt</li>
+                <li>Telegram:
+                    <ol>
+                        <li>Скільки коштує піца пепероні?</li>
+                        <li>Яка ціна піци пепероні?</li>
+                        <li>Скільки треба заплатити за піцу пепероні?</li>
+                        <li>Скільки з мене за піцу пепероні?</li>
+                        <li>У скільки обійдеться піца пепероні?</li>
+                    </ol>
+                </li>
+                <li>You: /speak</li>
+                <li>Telegram: Voice message</li>
+                <li>You: Voice message</li>
+                <li>Telegram: Коли закривається метро?</li>
             </ol>
         </section>
     </main>
