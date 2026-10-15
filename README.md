@@ -21,7 +21,7 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | Asset | Voice | Spoken text | Duration |
 | --- | --- | --- | --- |
 | `voice1.mp4` | Female Ukrainian (`marin`) | Скільки коштує піца пепероні? | 2.6 s |
-| `voice2.mp4` | Female Ukrainian (`marin`) | All five numbered Ukrainian alternatives from message 7, in order | 18.4 s |
+| `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
 # Staging

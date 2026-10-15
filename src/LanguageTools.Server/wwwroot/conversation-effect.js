@@ -13,15 +13,15 @@
             type: "text",
             file: "",
             text: [
-                "1. Скільки коштує піца пепероні?",
-                "2. Яка ціна піци пепероні?",
-                "3. Скільки треба заплатити за піцу пепероні?",
-                "4. Скільки з мене за піцу пепероні?",
-                "5. У скільки обійдеться піца пепероні?"
+                "- Скільки коштує піца пепероні?",
+                "- Яка ціна піци пепероні?",
+                "- Скільки треба заплатити за піцу пепероні?",
+                "- Скільки з мене за піцу пепероні?",
+                "- У скільки обійдеться піца пепероні?"
             ].join("\n")
         },
         { id: 8, "from-user": true, type: "text", text: "/speak", file: "" },
-        { id: 9, "from-user": false, type: "voice", size: "long", duration: 18.4, file: "/voice2.mp4" },
+        { id: 9, "from-user": false, type: "voice", size: "long", duration: 15, file: "/voice2.mp4" },
         { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "/voice3.mp4" },
         { id: 11, "from-user": false, type: "text", text: "Коли закривається метро?", file: "" }
     ];
