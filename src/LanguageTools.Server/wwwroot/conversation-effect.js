@@ -32,7 +32,6 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sideBySide = window.matchMedia("(min-width: 64rem)");
     const messageDelay = 2000;
-    const longestVoice = Math.max(...messages.filter((message) => message.type === "voice").map((message) => message.duration));
     const voiceFiles = new Map(messages.filter((message) => message.type === "voice")
         .map((message, index) => [message.id, `/voice${index + 1}.mp4`]));
     const pageStartTime = Date.now();
@@ -70,9 +69,9 @@
         bubble.classList.add("conversation-message--voice");
         if (message.size === "long") bubble.classList.add("conversation-message--voice-long");
         const barHeights = [4, 12, 18, 6, 12, 20, 10, 16, 6, 20, 14, 8, 4, 16, 18, 8, 14, 4, 20, 8, 12, 4, 8, 2];
-        const barCount = Math.max(6, Math.round(30 * message.duration / longestVoice));
-        const width = barCount * 5;
-        const waveform = Array.from({ length: barCount }, (_, index) => {
+        const width = barHeights.length * 5;
+        const waveformId = `conversation-waveform-${message.id}`;
+        const waveform = barHeights.map((_, index) => {
             const height = barHeights[(index + message.id) % barHeights.length];
             return `M${2.5 + index * 5} ${11 - height / 2}v${height}`;
         }).join("");
@@ -85,11 +84,17 @@
             </button>
             <div class="conversation-voice-details">
                 <div class="conversation-waveform" aria-hidden="true">
-                    <svg viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <svg xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="${waveformId}" width="${width}" height="100%" patternUnits="userSpaceOnUse"
+                                viewBox="0 0 ${width} 22" preserveAspectRatio="none">
+                                <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#${waveformId})" />
                     </svg>
-                    <svg class="conversation-waveform-progress" viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <svg class="conversation-waveform-progress" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100%" height="100%" fill="url(#${waveformId})" />
                     </svg>
                 </div>
                 <span class="conversation-voice-duration">${formatDuration(message.duration)}</span>
