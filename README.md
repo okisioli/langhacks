@@ -12,6 +12,16 @@ dotnet user-secrets set "OpenAI:ApiKey" "your-key"
 dotnet user-secrets set "Telegram:BotToken" "your-token"
 ```
 
+The landing-page conversation mock is defined in `src/LanguageTools.Server/wwwroot/conversation-effect.js`. Message IDs start at zero; voice messages include their recording duration in seconds, and other messages omit it. Each message has a `file` string: voice messages specify their asset URL, and other messages use an empty string. An empty voice file falls back to `/voice1.mp4`, `/voice2.mp4`, etc., in voice-message order. Waveforms remain illustrative; playback progress uses the actual file length.
+
+The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot` as mono AAC audio in MP4 containers. They were synthesized with OpenAI `gpt-4o-mini-tts` and contain AI-generated voices:
+
+| Asset | Voice | Spoken text | Duration |
+| --- | --- | --- | --- |
+| `voice1.mp4` | Female Ukrainian (`marin`) | Скільки коштує піца пепероні? | 2.6 s |
+| `voice2.mp4` | Female Ukrainian (`marin`) | All five numbered Ukrainian alternatives from message 7, in order | 18.4 s |
+| `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
+
 # Staging
 
 Set `STG_OPENAI_API_KEY` and `STG_TELEGRAM_BOT_TOKEN` in your environment, then run `docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build` from the repository root. The container listens on port 8080 and is available at `http://localhost:8081`.

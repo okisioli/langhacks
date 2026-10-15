@@ -1,15 +1,17 @@
 (() => {
     const messages = [
-        { "from-user": true, type: "text", text: "/to ua" },
-        { "from-user": false, type: "emoji", text: "👍" },
-        { "from-user": true, type: "text", text: "how much for the pepperoni pizza?" },
-        { "from-user": false, type: "text", text: "Скільки коштує піца пепероні?" },
-        { "from-user": true, type: "text", text: "/speak" },
-        { "from-user": false, type: "voice" },
-        { "from-user": true, type: "text", text: "/alt" },
+        { id: 0, "from-user": true, type: "text", text: "/to ua", file: "" },
+        { id: 1, "from-user": false, type: "emoji", text: "👍", file: "" },
+        { id: 2, "from-user": true, type: "text", text: "how much for the pepperoni pizza?", file: "" },
+        { id: 3, "from-user": false, type: "text", text: "Скільки коштує піца пепероні?", file: "" },
+        { id: 4, "from-user": true, type: "text", text: "/speak", file: "" },
+        { id: 5, "from-user": false, type: "voice", duration: 2.6, file: "/voice1.mp4" },
+        { id: 6, "from-user": true, type: "text", text: "/alt", file: "" },
         {
+            id: 7,
             "from-user": false,
             type: "text",
+            file: "",
             text: [
                 "1. Скільки коштує піца пепероні?",
                 "2. Яка ціна піци пепероні?",
@@ -18,10 +20,10 @@
                 "5. У скільки обійдеться піца пепероні?"
             ].join("\n")
         },
-        { "from-user": true, type: "text", text: "/speak" },
-        { "from-user": false, type: "voice" },
-        { "from-user": true, type: "voice" },
-        { "from-user": false, type: "text", text: "Коли закривається метро?" }
+        { id: 8, "from-user": true, type: "text", text: "/speak", file: "" },
+        { id: 9, "from-user": false, type: "voice", duration: 18.4, file: "/voice2.mp4" },
+        { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "/voice3.mp4" },
+        { id: 11, "from-user": false, type: "text", text: "Коли закривається метро?", file: "" }
     ];
 
     const stage = document.querySelector(".conversation-stage");
@@ -30,9 +32,113 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sideBySide = window.matchMedia("(min-width: 64rem)");
     const messageDelay = 2000;
+    const longestVoice = Math.max(...messages.filter((message) => message.type === "voice").map((message) => message.duration));
+    const voiceFiles = new Map(messages.filter((message) => message.type === "voice")
+        .map((message, index) => [message.id, `/voice${index + 1}.mp4`]));
+    const pageStartTime = Date.now();
+    const timestamps = [];
     let nextMessage = 0;
-    let nextVoice = 0;
+    let activeAudio;
     let timer;
+
+    function randomSeconds(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function getTimestamp(index) {
+        if (!timestamps[index]) {
+            const message = messages[index % messages.length];
+            const previous = messages[(index - 1 + messages.length) % messages.length];
+            let seconds = message.type === "voice"
+                ? (message["from-user"] ? message.duration : randomSeconds(10, 30))
+                : randomSeconds(1, 3);
+            // The user listens to a bot voice message before composing or recording a reply.
+            if (message["from-user"] && previous.type === "voice" && !previous["from-user"]) {
+                seconds += previous.duration;
+            }
+            timestamps[index] = index === 0 ? pageStartTime : timestamps[index - 1] + seconds * 1000;
+        }
+        return new Date(timestamps[index]);
+    }
+
+    function formatDuration(seconds) {
+        const wholeSeconds = Math.max(0, Math.floor(seconds));
+        return `${Math.floor(wholeSeconds / 60).toString().padStart(2, "0")}:${(wholeSeconds % 60).toString().padStart(2, "0")}`;
+    }
+
+    function createVoice(message, bubble) {
+        bubble.classList.add("conversation-message--voice");
+        bubble.style.setProperty("--voice-width", `${40 * message.duration / longestVoice}%`);
+        const barHeights = [4, 12, 18, 6, 12, 20, 10, 16, 6, 20, 14, 8, 4, 16, 18, 8, 14, 4, 20, 8, 12, 4, 8, 2];
+        const barCount = Math.max(6, Math.round(30 * message.duration / longestVoice));
+        const width = barCount * 5;
+        const waveform = Array.from({ length: barCount }, (_, index) => {
+            const height = barHeights[(index + message.id) % barHeights.length];
+            return `M${2.5 + index * 5} ${11 - height / 2}v${height}`;
+        }).join("");
+
+        bubble.innerHTML = `<button class="conversation-play" type="button" aria-label="Play voice message" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="conversation-play-icon" d="M8 5 19 12 8 19Z" fill="currentColor" />
+                    <path class="conversation-pause-icon" d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" />
+                </svg>
+            </button>
+            <div class="conversation-voice-details">
+                <div class="conversation-waveform" aria-hidden="true">
+                    <svg viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    <svg class="conversation-waveform-progress" viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <span class="conversation-voice-duration">${formatDuration(message.duration)}</span>
+            </div>`;
+
+        const audio = document.createElement("audio");
+        audio.preload = "none";
+        audio.src = message.file || voiceFiles.get(message.id);
+        bubble.append(audio);
+        const button = bubble.querySelector(".conversation-play");
+        const updatePlayback = () => {
+            const playing = !audio.paused && !audio.ended;
+            bubble.classList.toggle("is-playing", playing);
+            bubble.classList.toggle("has-playback", playing || audio.currentTime > 0);
+            button.setAttribute("aria-label", playing ? "Pause voice message" : "Play voice message");
+            button.setAttribute("aria-pressed", String(playing));
+        };
+        const updateProgress = () => {
+            const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : message.duration;
+            bubble.style.setProperty("--voice-progress", `${Math.min(100, audio.currentTime / duration * 100)}%`);
+        };
+        button.addEventListener("click", async () => {
+            if (!audio.paused) {
+                audio.pause();
+                return;
+            }
+            if (activeAudio && activeAudio !== audio) activeAudio.pause();
+            activeAudio = audio;
+            button.removeAttribute("title");
+            try {
+                if (audio.error) audio.load();
+                if (audio.ended) audio.currentTime = 0;
+                await audio.play();
+            } catch {
+                button.title = "Audio unavailable. Try again once the voice file is added.";
+                updatePlayback();
+            }
+        });
+        audio.addEventListener("play", updatePlayback);
+        audio.addEventListener("pause", updatePlayback);
+        audio.addEventListener("ended", updatePlayback);
+        audio.addEventListener("timeupdate", updateProgress);
+        audio.addEventListener("loadedmetadata", updateProgress);
+        audio.addEventListener("error", () => {
+            audio.pause();
+            button.title = "Audio unavailable. Try again once the voice file is added.";
+            updatePlayback();
+        });
+    }
 
     function getMaxMessages() {
         return sideBySide.matches ? 6 : 4;
@@ -46,28 +152,14 @@
         });
     }
 
-    function createMessage(message) {
+    function createMessage(message, timestamp) {
         const bubble = document.createElement("div");
         const sender = message["from-user"] ? "user" : "telegram";
         bubble.className = `conversation-message conversation-message--${sender}`;
+        bubble.dataset.messageId = message.id;
 
         if (message.type === "voice") {
-            const barCounts = [14, 26, 20, 30];
-            const barHeights = [4, 12, 20, 6, 12, 22, 10, 16, 6, 22, 14, 8, 4, 16, 24, 8, 14, 4, 20, 8, 12, 4, 8, 2];
-            const barCount = barCounts[nextVoice++ % barCounts.length];
-            const width = 43 + (barCount - 1) * 5;
-            const waveform = Array.from({ length: barCount }, (_, index) => {
-                const height = barHeights[index % barHeights.length];
-                return `M${39 + index * 5} ${14 - height / 2}v${height}`;
-            }).join("");
-            bubble.style.setProperty("--voice-width", `${width / 16}rem`);
-
-            // Decorative SVG: this previews a voice message without playing audio.
-            bubble.innerHTML = `<svg class="conversation-voice" viewBox="0 0 ${width} 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="14" cy="14" r="14" fill="currentColor" fill-opacity="0.2" />
-                <path d="M11 8.5 20 14l-9 5.5Z" fill="currentColor" />
-                <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-            </svg>`;
+            createVoice(message, bubble);
         } else if (message.type === "emoji") {
             bubble.classList.add("conversation-message--emoji");
             const emoji = document.createElement("span");
@@ -86,14 +178,19 @@
             }
         }
 
+        const time = document.createElement("time");
+        time.className = "conversation-timestamp";
+        time.dateTime = timestamp.toISOString();
+        time.textContent = `${timestamp.getMinutes().toString().padStart(2, "0")}:${timestamp.getSeconds().toString().padStart(2, "0")}`;
+        bubble.append(time);
         return bubble;
     }
 
     function appendNextMessage() {
-        const bubble = createMessage(messages[nextMessage]);
+        const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
         bubble.classList.add("is-entering");
         stage.append(bubble);
-        nextMessage = (nextMessage + 1) % messages.length;
+        nextMessage++;
         bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + 12}px`);
         positionMessages();
 
@@ -108,9 +205,12 @@
             .filter((message) => !message.classList.contains("is-leaving"));
 
         if (activeMessages.length >= getMaxMessages()) {
-            const oldest = activeMessages[0];
+            // Let an actively playing voice finish while new messages keep arriving.
+            const oldest = activeMessages.find((message) => !message.classList.contains("is-playing"));
+            const audio = oldest.querySelector("audio");
+            if (audio) audio.pause();
             const removeMessage = (event) => {
-                if (event.propertyName !== "opacity") return;
+                if (event.target !== oldest || event.propertyName !== "opacity") return;
                 oldest.removeEventListener("transitionend", removeMessage);
                 oldest.remove();
             };
@@ -125,13 +225,13 @@
 
     function startConversation() {
         window.clearTimeout(timer);
+        if (activeAudio) activeAudio.pause();
         stage.replaceChildren();
         nextMessage = 0;
-        nextVoice = 0;
 
         if (reducedMotion.matches) {
             for (let index = 0; index < getMaxMessages(); index++) {
-                stage.append(createMessage(messages[index % messages.length]));
+                stage.append(createMessage(messages[index % messages.length], getTimestamp(index)));
             }
             positionMessages();
             return;
