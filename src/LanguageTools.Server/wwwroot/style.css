@@ -3,8 +3,6 @@
 }
 
 :root {
-    --ukrainian-blue: #1575e2ff;
-    --ukrainian-yellow: #ffcc4d;
     --heart-float-y: 0px;
     --heart-float-rotation: 3deg;
     --heart-beat-scale: 1.04;
@@ -17,8 +15,8 @@ body {
 
 body {
     margin: 0;
-    background: #171923;
-    color: #f4f2ed;
+    background: var(--color-background);
+    color: var(--color-text);
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -36,18 +34,18 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
+    padding: var(--hero-padding);
     text-align: center;
 }
 
 .layout-toggle {
     position: absolute;
-    top: 1rem;
-    right: 1.5rem;
+    top: var(--layout-toggle-top);
+    right: var(--layout-toggle-right);
     display: none;
     align-items: center;
     gap: 0.5rem;
-    color: #c5c7d0;
+    color: var(--color-muted);
     font-size: 0.875rem;
     cursor: pointer;
 }
@@ -62,13 +60,13 @@ body {
     }
 
     .landing--horizontal {
-        max-width: 80rem;
+        max-width: var(--landing-horizontal-max-width);
         margin-inline: auto;
-        padding: 2rem;
+        padding: var(--landing-horizontal-padding);
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: 1fr;
         align-items: center;
-        gap: 2rem;
+        gap: var(--landing-horizontal-gap);
     }
 
     .landing--horizontal .hero {
@@ -92,8 +90,8 @@ h1 {
 }
 
 p {
-    margin: 1.25rem 0 2rem;
-    color: #c5c7d0;
+    margin: var(--hero-copy-margin);
+    color: var(--color-muted);
     font-size: 1.25rem;
 }
 
@@ -103,7 +101,7 @@ p {
     border: 3px solid transparent;
     border-radius: 0.65rem;
     background: var(--ukrainian-blue);
-    color: #fff;
+    color: var(--color-on-accent);
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
@@ -116,7 +114,7 @@ p {
 }
 
 .cta--secondary {
-    margin-top: 0.75rem;
+    margin-top: var(--hero-action-gap);
     border-color: var(--ukrainian-blue);
     background: transparent;
     color: var(--ukrainian-blue);

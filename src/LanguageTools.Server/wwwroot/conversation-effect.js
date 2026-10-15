@@ -33,12 +33,26 @@
         if (message.type === "voice") {
             // Decorative SVG: this previews a voice message without playing audio.
             bubble.innerHTML = `<svg class="conversation-voice" viewBox="0 0 168 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="14" cy="14" r="14" fill="white" fill-opacity="0.2" />
-                <path d="M11 8.5 20 14l-9 5.5Z" fill="white" />
-                <path d="M39 12v4m5-8v12m5-16v20m5-13v6m5-9v12m5-17v22m5-16v10m5-13v16m5-11v6m5-14v22m5-18v14m5-11v8m5-6v4m5-10v16m5-20v24m5-16v8m5-11v14m5-9v4m5-12v20m5-14v8m5-10v12m5-8v4m5-6v8m5-5v2" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" />
+                <circle cx="14" cy="14" r="14" fill="currentColor" fill-opacity="0.2" />
+                <path d="M11 8.5 20 14l-9 5.5Z" fill="currentColor" />
+                <path d="M39 12v4m5-8v12m5-16v20m5-13v6m5-9v12m5-17v22m5-16v10m5-13v16m5-11v6m5-14v22m5-18v14m5-11v8m5-6v4m5-10v16m5-20v24m5-16v8m5-11v14m5-9v4m5-12v20m5-14v8m5-10v12m5-8v4m5-6v8m5-5v2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
             </svg>`;
+        } else if (message.type === "emoji") {
+            bubble.classList.add("conversation-message--emoji");
+            const emoji = document.createElement("span");
+            emoji.className = "conversation-emoji";
+            emoji.textContent = message.text;
+            bubble.append(emoji);
         } else {
-            bubble.textContent = message.text;
+            const command = message.text.match(/^\/[a-z0-9_]+(?:@[a-z0-9_]+)?(?=\s|$)/i);
+            if (command) {
+                const commandText = document.createElement("span");
+                commandText.className = "conversation-command";
+                commandText.textContent = command[0];
+                bubble.append(commandText, document.createTextNode(message.text.slice(command[0].length)));
+            } else {
+                bubble.textContent = message.text;
+            }
         }
 
         return bubble;
