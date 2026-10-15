@@ -16,6 +16,13 @@
     mask-image: linear-gradient(to bottom, transparent, #000 12%, #000);
 }
 
+@media (min-width: 64rem) {
+    .conversation-stage {
+        height: var(--conversation-horizontal-height);
+        mask-image: none;
+    }
+}
+
 .conversation-message {
     position: absolute;
     bottom: var(--conversation-bottom-clearance);
@@ -24,10 +31,11 @@
     min-height: 3.25rem;
     padding: 0.9rem 1.1rem;
     border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
-    background: var(--ukrainian-blue);
+    background: var(--color-message-background);
     color: var(--color-on-accent);
     font-size: 1.05rem;
     line-height: 1.4;
+    white-space: pre-line;
     overflow-wrap: anywhere;
     opacity: 1;
     transform: translateY(calc(var(--message-offset, 0px) + var(--entry-offset, 0px)));
@@ -73,7 +81,7 @@
 
 .conversation-voice {
     display: block;
-    width: 10.5rem;
+    width: var(--voice-width);
     max-width: 100%;
     height: 1.75rem;
 }
