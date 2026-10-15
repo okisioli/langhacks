@@ -145,10 +145,19 @@
     }
 
     function positionMessages() {
+        const horizontal = sideBySide.matches;
+        const bubbles = Array.from(stage.children);
+        if (horizontal) bubbles.reverse();
+
         let offset = 0;
-        Array.from(stage.children).reverse().forEach((message) => {
-            message.style.setProperty("--message-offset", `${-offset}px`);
-            offset += message.offsetHeight + 12;
+        bubbles.forEach((message) => {
+            const height = message.offsetHeight + 12;
+            if (!horizontal && message.classList.contains("is-leaving")) {
+                message.style.setProperty("--message-offset", `${-height}px`);
+                return;
+            }
+            message.style.setProperty("--message-offset", `${horizontal ? -offset : offset}px`);
+            offset += height;
         });
     }
 

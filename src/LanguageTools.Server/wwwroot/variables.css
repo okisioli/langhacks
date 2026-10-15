@@ -15,15 +15,23 @@
 
     /* Section placement for both landing layouts. */
     --hero-padding: 2rem;
-    --hero-copy-margin: 1.25rem 0 2rem;
+    --hero-copy-gap: 2rem;
+    --hero-copy-margin: 1.25rem 0 var(--hero-copy-gap);
     --hero-action-gap: 0.75rem;
     --landing-horizontal-max-width: 80rem;
     --landing-horizontal-padding: 2rem;
     --landing-horizontal-gap: 2rem;
-    --conversation-padding: 1rem 1.5rem 2rem;
+    --conversation-padding: var(--hero-copy-gap) 1.5rem 2rem;
     --conversation-width: 30rem;
-    --conversation-voice-short-width: 30%;
-    --conversation-voice-long-width: 45%;
+    --conversation-voice-short-width: 45%;
+    --conversation-voice-long-width: 60%;
     --conversation-height: 100vh;
     --conversation-bottom-clearance: 4.5rem;
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --conversation-voice-short-width: 30%;
+        --conversation-voice-long-width: 45%;
+    }
 }

@@ -14,18 +14,12 @@
     width: min(100%, var(--conversation-width));
     height: var(--conversation-height);
     overflow: hidden;
-    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000);
-}
-
-@media (min-width: 64rem) {
-    .conversation-stage {
-        mask-image: none;
-    }
+    mask-image: linear-gradient(to bottom, transparent, #000 2rem, #000);
 }
 
 .conversation-message {
     position: absolute;
-    bottom: var(--conversation-bottom-clearance);
+    top: 0;
     left: 0;
     max-width: 85%;
     min-height: 3.25rem;
@@ -41,6 +35,17 @@
     transform: translateY(calc(var(--message-offset, 0px) + var(--entry-offset, 0px)));
     transition: transform var(--conversation-duration) var(--conversation-easing),
         opacity var(--conversation-duration) var(--conversation-easing);
+}
+
+@media (min-width: 64rem) {
+    .conversation-stage {
+        mask-image: none;
+    }
+
+    .conversation-message {
+        top: auto;
+        bottom: var(--conversation-bottom-clearance);
+    }
 }
 
 .conversation-message.is-entering {

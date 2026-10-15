@@ -32,18 +32,18 @@ body {
     min-height: 100vh;
     min-height: 100svh;
     display: grid;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: auto 1fr;
 }
 
 .hero {
-    min-height: 50vh;
-    min-height: 50svh;
+    min-height: 0;
     margin-bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: var(--hero-padding);
+    padding-bottom: 0;
     text-align: center;
 }
 
