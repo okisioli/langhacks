@@ -12,7 +12,7 @@
     --conversation-easing: ease-in-out;
     position: relative;
     width: min(100%, var(--conversation-width));
-    height: min(calc(var(--conversation-content-height, 0px) + var(--conversation-edge-fade)), var(--conversation-height));
+    height: var(--conversation-height);
     padding-bottom: var(--conversation-edge-fade);
     overflow: hidden;
     mask-image: linear-gradient(to bottom, transparent, #000 var(--conversation-edge-fade),
@@ -43,7 +43,6 @@
     }
 
     .conversation-stage {
-        height: var(--conversation-height);
         padding-bottom: 0;
     }
 

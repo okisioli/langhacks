@@ -159,8 +159,6 @@
             const contentHeight = Math.max(0, bubbles
                 .filter((message) => !message.classList.contains("is-leaving"))
                 .reduce((height, message) => height + message.offsetHeight + 12, 0) - 12);
-            stage.style.setProperty("--conversation-content-height", `${contentHeight}px`);
-
             // Keep the newest message above the bottom fade; older content can leave through the top.
             const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
             offset = Math.min(0, stage.clientHeight - bottomClearance - contentHeight);
