@@ -33,10 +33,8 @@
     line-height: 1.4;
     white-space: pre-line;
     overflow-wrap: anywhere;
-    opacity: 1;
     transform: translateY(calc(var(--message-offset, 0px) + var(--entry-offset, 0px)));
-    transition: transform var(--conversation-duration) var(--conversation-easing),
-        opacity var(--conversation-duration) var(--conversation-easing);
+    transition: transform var(--conversation-duration) var(--conversation-easing);
 }
 
 @media (min-width: 64rem) {
@@ -47,7 +45,6 @@
     .conversation-stage {
         height: var(--conversation-height);
         padding-bottom: 0;
-        mask-image: none;
     }
 
     .conversation-message {
@@ -58,7 +55,6 @@
 
 .conversation-message.is-entering {
     --entry-offset: var(--message-travel);
-    opacity: 0;
     transition: none;
 }
 
@@ -66,10 +62,6 @@
     right: 0;
     left: auto;
     border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
-}
-
-.conversation-message.is-leaving {
-    opacity: 0;
 }
 
 .conversation-message--emoji {
