@@ -159,8 +159,6 @@
             const contentHeight = Math.max(0, bubbles
                 .filter((message) => !message.classList.contains("is-leaving"))
                 .reduce((height, message) => height + message.offsetHeight + 12, 0) - 12);
-            stage.style.setProperty("--conversation-content-height", `${contentHeight}px`);
-
             // Keep the newest message above the bottom fade; older content can leave through the top.
             const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
             offset = Math.min(0, stage.clientHeight - bottomClearance - contentHeight);
@@ -168,8 +166,9 @@
 
         bubbles.forEach((message) => {
             const height = message.offsetHeight + 12;
-            if (!horizontal && message.classList.contains("is-leaving")) {
-                message.style.setProperty("--message-offset", `${-height}px`);
+            if (message.classList.contains("is-leaving")) {
+                const exitOffset = horizontal ? -stage.clientHeight : -height;
+                message.style.setProperty("--message-offset", `${exitOffset}px`);
                 return;
             }
             message.style.setProperty("--message-offset", `${horizontal ? -offset : offset}px`);
@@ -220,7 +219,7 @@
         bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + 12}px`);
         positionMessages();
 
-        // Commit the transparent starting state before triggering the transition.
+        // Commit the starting position before triggering the slide through the edge mask.
         void bubble.offsetHeight;
         bubble.classList.remove("is-entering");
         timer = window.setTimeout(queueMessage, messageDelay);
@@ -236,7 +235,7 @@
             const audio = oldest.querySelector("audio");
             if (audio) audio.pause();
             const removeMessage = (event) => {
-                if (event.target !== oldest || event.propertyName !== "opacity") return;
+                if (event.target !== oldest || event.propertyName !== "transform") return;
                 oldest.removeEventListener("transitionend", removeMessage);
                 oldest.remove();
             };

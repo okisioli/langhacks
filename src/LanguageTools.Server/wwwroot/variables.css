@@ -15,6 +15,8 @@
 
     /* Section placement for both landing layouts. */
     --hero-padding: 2rem;
+    /* Mobile hero's share of the stable viewport; use 80svh for 80%, for example. */
+    --mobile-hero-height: 85svh;
     --hero-copy-gap: 2rem;
     --hero-copy-margin: 1.25rem 0 var(--hero-copy-gap);
     --hero-action-gap: 0.75rem;
@@ -25,13 +27,14 @@
     --conversation-width: 30rem;
     --conversation-voice-short-width: 45%;
     --conversation-voice-long-width: 60%;
-    --conversation-height: 100vh;
+    --conversation-height: 100svh;
     --conversation-edge-fade: 2rem;
     --conversation-bottom-clearance: 4.5rem;
 }
 
 @media (min-width: 64rem) {
     :root {
+        --conversation-height: 100vh;
         --conversation-voice-short-width: 30%;
         --conversation-voice-long-width: 45%;
     }
