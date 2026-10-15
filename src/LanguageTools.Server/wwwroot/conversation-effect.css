@@ -33,8 +33,10 @@
     line-height: 1.4;
     white-space: pre-line;
     overflow-wrap: anywhere;
+    opacity: 1;
     transform: translateY(calc(var(--message-offset, 0px) + var(--entry-offset, 0px)));
-    transition: transform var(--conversation-duration) var(--conversation-easing);
+    transition: transform var(--conversation-duration) var(--conversation-easing),
+        opacity var(--conversation-duration) var(--conversation-easing);
 }
 
 @media (min-width: 64rem) {
@@ -54,6 +56,7 @@
 
 .conversation-message.is-entering {
     --entry-offset: var(--message-travel);
+    opacity: 0;
     transition: none;
 }
 
