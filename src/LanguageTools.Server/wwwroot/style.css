@@ -40,6 +40,49 @@ body {
     text-align: center;
 }
 
+.layout-toggle {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    color: #c5c7d0;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.layout-toggle input {
+    accent-color: var(--ukrainian-blue);
+}
+
+@media (min-width: 64rem) {
+    .layout-toggle {
+        display: flex;
+    }
+
+    .landing--horizontal {
+        max-width: 80rem;
+        margin-inline: auto;
+        padding: 2rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 1fr;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .landing--horizontal .hero {
+        min-height: 0;
+        padding: 0;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .landing--horizontal .conversation {
+        padding: 0;
+    }
+}
+
 h1 {
     margin: 0;
     font-size: clamp(4rem, 15vw, 8rem);
@@ -55,18 +98,33 @@ p {
 }
 
 .cta {
+    width: min(100%, 20rem);
     padding: 0.9rem 1.4rem;
+    border: 3px solid transparent;
     border-radius: 0.65rem;
     background: var(--ukrainian-blue);
     color: #fff;
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .cta:hover {
     background-color: var(--ukrainian-yellow);
+    color: var(--ukrainian-yellow);
+}
+
+.cta--secondary {
+    margin-top: 0.75rem;
+    border-color: var(--ukrainian-blue);
+    background: transparent;
+    color: var(--ukrainian-blue);
+}
+
+.cta--secondary:hover {
+    border-color: var(--ukrainian-yellow);
+    background: transparent;
     color: var(--ukrainian-yellow);
 }
 
