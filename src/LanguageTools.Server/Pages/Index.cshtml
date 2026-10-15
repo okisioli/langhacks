@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @model LanguageTools.Server.Pages.Index
 
 @{
@@ -11,16 +11,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LNDHX</title>
+    <link rel="stylesheet" href="/variables.css" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/heading-hover.css" />
     <link rel="stylesheet" href="/effect2.css" />
+    <link rel="stylesheet" href="/conversation-effect.css" />
     <script src="/effect2.js" defer></script>
+    <script src="/conversation-effect.js" defer></script>
+    <script src="/landing-layout.js" defer></script>
 </head>
 <body>
-    <main class="hero">
-        <h1><span class="heading-letter">L</span><span class="heading-letter">N</span><span class="heading-letter">G</span><span class="heading-letter">H</span><span class="heading-letter">X</span></h1>
-        <p>Made with <span class="heart" data-hover-heart="kyiv" aria-label="blue heart">💙</span><span class="heart" data-hover-heart="ukraine" aria-label="yellow heart">💛</span> in <span class="hover-word" data-hover-word="kyiv" data-hover-color="blue" data-latin="Kyiv" data-ukrainian="Київ"><span><span class="hover-letter" data-hover-color="blue" data-ukrainian="К">K</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="и">y</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="в">v</span></span></span>, <span class="hover-word" data-hover-word="ukraine" data-hover-color="yellow" data-latin="Ukraine" data-ukrainian="Україна"><span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="У">U</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="к">k</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="р">r</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">a</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="н">n</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">e</span></span></span></p>
-        <a class="cta" href="https://t.me/LangHacksBot">@@LangHacksBot on <span class="hover-word" data-hover-word="telegram" data-latin="Telegram" data-ukrainian="Телеграм"><span><span class="hover-letter" data-ukrainian="Т">T</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="л">l</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="г">g</span><span class="hover-letter" data-ukrainian="р">r</span><span class="hover-letter" data-ukrainian="а">a</span><span class="hover-letter" data-ukrainian="м">m</span></span></span></a>
+    <label class="layout-toggle">
+        <input id="layout-toggle" type="checkbox" aria-controls="landing-content" />
+        Side by side
+    </label>
+    <main id="landing-content" class="landing">
+        <div class="hero">
+            <h1><span class="heading-letter">L</span><span class="heading-letter">N</span><span class="heading-letter">G</span><span class="heading-letter">H</span><span class="heading-letter">X</span></h1>
+            <p>Made with <span class="heart" data-hover-heart="kyiv" aria-label="blue heart">💙</span><span class="heart" data-hover-heart="ukraine" aria-label="yellow heart">💛</span> in <span class="hover-word" data-hover-word="kyiv" data-hover-color="blue" data-latin="Kyiv" data-ukrainian="Київ"><span><span class="hover-letter" data-hover-color="blue" data-ukrainian="К">K</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="и">y</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="в">v</span></span></span>, <span class="hover-word" data-hover-word="ukraine" data-hover-color="yellow" data-latin="Ukraine" data-ukrainian="Україна"><span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="У">U</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="к">k</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="р">r</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">a</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="н">n</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">e</span></span></span></p>
+            <a class="cta" href="https://t.me/LangHacksBot">@@LangHacksBot on <span class="hover-word" data-hover-word="telegram" data-latin="Telegram" data-ukrainian="Телеграм"><span><span class="hover-letter" data-ukrainian="Т">T</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="л">l</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="г">g</span><span class="hover-letter" data-ukrainian="р">r</span><span class="hover-letter" data-ukrainian="а">a</span><span class="hover-letter" data-ukrainian="м">m</span></span></span></a>
+            <a class="cta cta--secondary" href="https://t.me/LangHacksBot">Translate a reel</a>
+        </div>
+        <section class="conversation" aria-label="Example Telegram conversation">
+            <div class="conversation-stage" aria-hidden="true"></div>
+            <ol class="conversation-transcript">
+                <li>You: /to en</li>
+                <li>Telegram: 👍</li>
+                <li>You: ako sa máš</li>
+                <li>Telegram: how are you</li>
+                <li>You: speak</li>
+                <li>Telegram: Voice message</li>
+            </ol>
+        </section>
     </main>
 </body>
 </html>
