@@ -150,6 +150,17 @@
         if (horizontal) bubbles.reverse();
 
         let offset = 0;
+        if (!horizontal) {
+            const contentHeight = Math.max(0, bubbles
+                .filter((message) => !message.classList.contains("is-leaving"))
+                .reduce((height, message) => height + message.offsetHeight + 12, 0) - 12);
+            stage.style.setProperty("--conversation-content-height", `${contentHeight}px`);
+
+            // Keep the newest message above the bottom fade; older content can leave through the top.
+            const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
+            offset = Math.min(0, stage.clientHeight - bottomClearance - contentHeight);
+        }
+
         bubbles.forEach((message) => {
             const height = message.offsetHeight + 12;
             if (!horizontal && message.classList.contains("is-leaving")) {
@@ -251,7 +262,7 @@
         appendNextMessage();
     }
 
-    new ResizeObserver(positionMessages).observe(stage);
+    new ResizeObserver(() => window.requestAnimationFrame(positionMessages)).observe(stage);
     reducedMotion.addEventListener("change", startConversation);
     sideBySide.addEventListener("change", startConversation);
     startConversation();

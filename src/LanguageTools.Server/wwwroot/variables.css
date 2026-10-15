@@ -26,6 +26,7 @@
     --conversation-voice-short-width: 45%;
     --conversation-voice-long-width: 60%;
     --conversation-height: 100vh;
+    --conversation-edge-fade: 2rem;
     --conversation-bottom-clearance: 4.5rem;
 }
 
