@@ -18,7 +18,6 @@
 
 @media (min-width: 64rem) {
     .conversation-stage {
-        height: var(--conversation-horizontal-height);
         mask-image: none;
     }
 }

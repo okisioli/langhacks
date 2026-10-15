@@ -38,6 +38,7 @@ body {
 .hero {
     min-height: 50vh;
     min-height: 50svh;
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: center;

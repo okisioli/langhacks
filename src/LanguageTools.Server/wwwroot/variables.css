@@ -24,7 +24,6 @@
     --conversation-width: 30rem;
     --conversation-voice-short-width: 30%;
     --conversation-voice-long-width: 45%;
-    --conversation-height: 22.5rem;
-    --conversation-horizontal-height: 40rem;
+    --conversation-height: 100vh;
     --conversation-bottom-clearance: 4.5rem;
 }

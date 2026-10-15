@@ -141,7 +141,7 @@
     }
 
     function getMaxMessages() {
-        return sideBySide.matches ? 6 : 4;
+        return sideBySide.matches ? 8 : 4;
     }
 
     function positionMessages() {
