@@ -21,7 +21,7 @@
             ].join("\n")
         },
         { id: 8, "from-user": true, type: "text", text: "/speak", file: "" },
-        { id: 9, "from-user": false, type: "voice", duration: 18.4, file: "/voice2.mp4" },
+        { id: 9, "from-user": false, type: "voice", size: "long", duration: 18.4, file: "/voice2.mp4" },
         { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "/voice3.mp4" },
         { id: 11, "from-user": false, type: "text", text: "Коли закривається метро?", file: "" }
     ];
@@ -68,7 +68,7 @@
 
     function createVoice(message, bubble) {
         bubble.classList.add("conversation-message--voice");
-        bubble.style.setProperty("--voice-width", `${40 * message.duration / longestVoice}%`);
+        if (message.size === "long") bubble.classList.add("conversation-message--voice-long");
         const barHeights = [4, 12, 18, 6, 12, 20, 10, 16, 6, 20, 14, 8, 4, 16, 18, 8, 14, 4, 20, 8, 12, 4, 8, 2];
         const barCount = Math.max(6, Math.round(30 * message.duration / longestVoice));
         const width = barCount * 5;
@@ -181,7 +181,7 @@
         const time = document.createElement("time");
         time.className = "conversation-timestamp";
         time.dateTime = timestamp.toISOString();
-        time.textContent = `${timestamp.getMinutes().toString().padStart(2, "0")}:${timestamp.getSeconds().toString().padStart(2, "0")}`;
+        time.textContent = `${timestamp.getHours().toString().padStart(2, "0")}:${timestamp.getMinutes().toString().padStart(2, "0")}`;
         bubble.append(time);
         return bubble;
     }
@@ -190,6 +190,7 @@
         const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
         bubble.classList.add("is-entering");
         stage.append(bubble);
+        document.dispatchEvent(new Event("conversation:message-added"));
         nextMessage++;
         bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + 12}px`);
         positionMessages();
@@ -232,6 +233,7 @@
         if (reducedMotion.matches) {
             for (let index = 0; index < getMaxMessages(); index++) {
                 stage.append(createMessage(messages[index % messages.length], getTimestamp(index)));
+                document.dispatchEvent(new Event("conversation:message-added"));
             }
             positionMessages();
             return;

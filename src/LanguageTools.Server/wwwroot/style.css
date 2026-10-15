@@ -2,6 +2,10 @@
     box-sizing: border-box;
 }
 
+::selection {
+    background-color: #000;
+}
+
 :root {
     --heart-float-y: 0px;
     --heart-float-rotation: 3deg;
@@ -42,6 +46,15 @@ body {
     text-align: center;
 }
 
+.hero-location,
+.cta-platform {
+    display: block;
+}
+
+.cta-platform {
+    white-space: nowrap;
+}
+
 @media (min-width: 64rem) {
     .landing {
         max-width: var(--landing-horizontal-max-width);
@@ -62,6 +75,11 @@ body {
 
     .landing .conversation {
         padding: 0;
+    }
+
+    .hero-location,
+    .cta-platform {
+        display: inline;
     }
 }
 
@@ -88,6 +106,7 @@ p {
     color: var(--color-on-accent);
     font-size: 1rem;
     font-weight: 700;
+    line-height: calc(1lh * 1.15);
     text-decoration: none;
     transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
