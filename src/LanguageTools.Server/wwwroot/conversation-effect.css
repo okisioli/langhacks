@@ -29,7 +29,7 @@
     left: 0;
     max-width: 85%;
     min-height: 3.25rem;
-    padding: 0.9rem 1.1rem;
+    padding: 0.9rem 1.1rem 1.5rem;
     border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
     background: var(--color-message-background);
     color: var(--color-on-accent);
@@ -61,7 +61,7 @@
 
 .conversation-message--emoji {
     min-height: 0;
-    padding: 0;
+    padding: 0 0 1rem;
     border-radius: 0;
     background: transparent;
     font-size: 3.15rem;
@@ -79,11 +79,107 @@
     font-weighT: bold;
 }
 
-.conversation-voice {
-    display: block;
+.conversation-timestamp {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.35rem;
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.65rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.conversation-message--emoji .conversation-timestamp {
+    right: 0;
+    bottom: 0;
+    padding: 0.2rem 0.3rem;
+    border-radius: 0.3rem;
+    background: rgb(0 0 0 / 0.45);
+}
+
+.conversation-message--voice {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     width: var(--voice-width);
-    max-width: 100%;
-    height: 1.75rem;
+    min-width: min(5.5rem, 40%);
+    max-width: 40%;
+    padding: 0.6rem 0.65rem 1.35rem;
+    white-space: normal;
+}
+
+.conversation-play {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.2);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.conversation-play:hover,
+.conversation-play:focus-visible {
+    background: rgb(255 255 255 / 0.32);
+}
+
+.conversation-play:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.conversation-play svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.conversation-pause-icon,
+.is-playing .conversation-play-icon {
+    display: none;
+}
+
+.is-playing .conversation-pause-icon {
+    display: initial;
+}
+
+.conversation-voice-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversation-waveform {
+    position: relative;
+    height: 1.1rem;
+}
+
+.conversation-waveform svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.has-playback .conversation-waveform svg:first-child {
+    opacity: 0.5;
+}
+
+.conversation-waveform-progress {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--voice-progress, 0%)) 0 0);
+}
+
+.conversation-voice-duration {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.65rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 .conversation-transcript {
