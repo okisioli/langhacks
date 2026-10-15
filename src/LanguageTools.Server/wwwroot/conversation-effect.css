@@ -1,8 +1,9 @@
 .conversation {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     min-width: 0;
+    margin-bottom: 0;
     padding: var(--conversation-padding);
 }
 
@@ -11,21 +12,16 @@
     --conversation-easing: ease-in-out;
     position: relative;
     width: min(100%, var(--conversation-width));
-    height: var(--conversation-height);
+    height: min(calc(var(--conversation-content-height, 0px) + var(--conversation-edge-fade)), var(--conversation-height));
+    padding-bottom: var(--conversation-edge-fade);
     overflow: hidden;
-    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000);
-}
-
-@media (min-width: 64rem) {
-    .conversation-stage {
-        height: var(--conversation-horizontal-height);
-        mask-image: none;
-    }
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--conversation-edge-fade),
+        #000 calc(100% - var(--conversation-edge-fade)), transparent);
 }
 
 .conversation-message {
     position: absolute;
-    bottom: var(--conversation-bottom-clearance);
+    top: 0;
     left: 0;
     max-width: 85%;
     min-height: 3.25rem;
@@ -41,6 +37,23 @@
     transform: translateY(calc(var(--message-offset, 0px) + var(--entry-offset, 0px)));
     transition: transform var(--conversation-duration) var(--conversation-easing),
         opacity var(--conversation-duration) var(--conversation-easing);
+}
+
+@media (min-width: 64rem) {
+    .conversation {
+        align-items: center;
+    }
+
+    .conversation-stage {
+        height: var(--conversation-height);
+        padding-bottom: 0;
+        mask-image: none;
+    }
+
+    .conversation-message {
+        top: auto;
+        bottom: var(--conversation-bottom-clearance);
+    }
 }
 
 .conversation-message.is-entering {
@@ -102,11 +115,13 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    width: var(--voice-width);
-    min-width: min(5.5rem, 40%);
-    max-width: 40%;
+    width: var(--conversation-voice-short-width);
     padding: 0.6rem 0.65rem 1.35rem;
     white-space: normal;
+}
+
+.conversation-message--voice-long {
+    width: var(--conversation-voice-long-width);
 }
 
 .conversation-play {

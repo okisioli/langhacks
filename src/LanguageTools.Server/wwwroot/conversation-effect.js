@@ -21,7 +21,7 @@
             ].join("\n")
         },
         { id: 8, "from-user": true, type: "text", text: "/speak", file: "" },
-        { id: 9, "from-user": false, type: "voice", duration: 18.4, file: "/voice2.mp4" },
+        { id: 9, "from-user": false, type: "voice", size: "long", duration: 18.4, file: "/voice2.mp4" },
         { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "/voice3.mp4" },
         { id: 11, "from-user": false, type: "text", text: "Коли закривається метро?", file: "" }
     ];
@@ -32,7 +32,6 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sideBySide = window.matchMedia("(min-width: 64rem)");
     const messageDelay = 2000;
-    const longestVoice = Math.max(...messages.filter((message) => message.type === "voice").map((message) => message.duration));
     const voiceFiles = new Map(messages.filter((message) => message.type === "voice")
         .map((message, index) => [message.id, `/voice${index + 1}.mp4`]));
     const pageStartTime = Date.now();
@@ -68,11 +67,11 @@
 
     function createVoice(message, bubble) {
         bubble.classList.add("conversation-message--voice");
-        bubble.style.setProperty("--voice-width", `${40 * message.duration / longestVoice}%`);
+        if (message.size === "long") bubble.classList.add("conversation-message--voice-long");
         const barHeights = [4, 12, 18, 6, 12, 20, 10, 16, 6, 20, 14, 8, 4, 16, 18, 8, 14, 4, 20, 8, 12, 4, 8, 2];
-        const barCount = Math.max(6, Math.round(30 * message.duration / longestVoice));
-        const width = barCount * 5;
-        const waveform = Array.from({ length: barCount }, (_, index) => {
+        const width = barHeights.length * 5;
+        const waveformId = `conversation-waveform-${message.id}`;
+        const waveform = barHeights.map((_, index) => {
             const height = barHeights[(index + message.id) % barHeights.length];
             return `M${2.5 + index * 5} ${11 - height / 2}v${height}`;
         }).join("");
@@ -85,11 +84,17 @@
             </button>
             <div class="conversation-voice-details">
                 <div class="conversation-waveform" aria-hidden="true">
-                    <svg viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <svg xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="${waveformId}" width="${width}" height="100%" patternUnits="userSpaceOnUse"
+                                viewBox="0 0 ${width} 22" preserveAspectRatio="none">
+                                <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#${waveformId})" />
                     </svg>
-                    <svg class="conversation-waveform-progress" viewBox="0 0 ${width} 22" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="${waveform}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <svg class="conversation-waveform-progress" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100%" height="100%" fill="url(#${waveformId})" />
                     </svg>
                 </div>
                 <span class="conversation-voice-duration">${formatDuration(message.duration)}</span>
@@ -141,14 +146,34 @@
     }
 
     function getMaxMessages() {
-        return sideBySide.matches ? 6 : 4;
+        return sideBySide.matches ? 8 : 4;
     }
 
     function positionMessages() {
+        const horizontal = sideBySide.matches;
+        const bubbles = Array.from(stage.children);
+        if (horizontal) bubbles.reverse();
+
         let offset = 0;
-        Array.from(stage.children).reverse().forEach((message) => {
-            message.style.setProperty("--message-offset", `${-offset}px`);
-            offset += message.offsetHeight + 12;
+        if (!horizontal) {
+            const contentHeight = Math.max(0, bubbles
+                .filter((message) => !message.classList.contains("is-leaving"))
+                .reduce((height, message) => height + message.offsetHeight + 12, 0) - 12);
+            stage.style.setProperty("--conversation-content-height", `${contentHeight}px`);
+
+            // Keep the newest message above the bottom fade; older content can leave through the top.
+            const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
+            offset = Math.min(0, stage.clientHeight - bottomClearance - contentHeight);
+        }
+
+        bubbles.forEach((message) => {
+            const height = message.offsetHeight + 12;
+            if (!horizontal && message.classList.contains("is-leaving")) {
+                message.style.setProperty("--message-offset", `${-height}px`);
+                return;
+            }
+            message.style.setProperty("--message-offset", `${horizontal ? -offset : offset}px`);
+            offset += height;
         });
     }
 
@@ -181,7 +206,7 @@
         const time = document.createElement("time");
         time.className = "conversation-timestamp";
         time.dateTime = timestamp.toISOString();
-        time.textContent = `${timestamp.getMinutes().toString().padStart(2, "0")}:${timestamp.getSeconds().toString().padStart(2, "0")}`;
+        time.textContent = `${timestamp.getHours().toString().padStart(2, "0")}:${timestamp.getMinutes().toString().padStart(2, "0")}`;
         bubble.append(time);
         return bubble;
     }
@@ -190,6 +215,7 @@
         const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
         bubble.classList.add("is-entering");
         stage.append(bubble);
+        document.dispatchEvent(new Event("conversation:message-added"));
         nextMessage++;
         bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + 12}px`);
         positionMessages();
@@ -232,6 +258,7 @@
         if (reducedMotion.matches) {
             for (let index = 0; index < getMaxMessages(); index++) {
                 stage.append(createMessage(messages[index % messages.length], getTimestamp(index)));
+                document.dispatchEvent(new Event("conversation:message-added"));
             }
             positionMessages();
             return;
@@ -240,7 +267,7 @@
         appendNextMessage();
     }
 
-    new ResizeObserver(positionMessages).observe(stage);
+    new ResizeObserver(() => window.requestAnimationFrame(positionMessages)).observe(stage);
     reducedMotion.addEventListener("change", startConversation);
     sideBySide.addEventListener("change", startConversation);
     startConversation();
