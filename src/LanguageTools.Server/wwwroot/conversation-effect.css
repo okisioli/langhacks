@@ -67,7 +67,8 @@
 }
 
 .conversation-command {
-    color: var(--ukrainian-yellow);
+    /*color: var(--ukrainian-yellow);*/
+    font-weighT: bold;
 }
 
 .conversation-voice {

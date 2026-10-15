@@ -110,7 +110,7 @@ p {
 
 .cta:hover {
     background-color: var(--ukrainian-yellow);
-    color: var(--ukrainian-yellow);
+    color: var(--color-background);
 }
 
 .cta--secondary {
