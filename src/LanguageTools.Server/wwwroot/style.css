@@ -143,7 +143,7 @@ p {
 }
 
 .cta {
-    width: min(100%, 20rem);
+    width: min(100%, var(--hero-cta-width));
     padding: 0.9rem 1.4rem;
     border: 3px solid transparent;
     border-radius: 0.65rem;
