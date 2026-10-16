@@ -36,7 +36,7 @@ body {
 }
 
 .hero {
-    min-height: var(--mobile-hero-height);
+    min-height: 0;
     margin-bottom: 0;
     display: flex;
     flex-direction: column;
@@ -54,6 +54,50 @@ body {
 
 .cta-platform {
     white-space: nowrap;
+}
+
+@media (max-width: 63.999rem) {
+    .landing {
+        isolation: isolate;
+        height: var(--mobile-page-height);
+        min-height: var(--mobile-page-height);
+        overflow: clip;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .hero,
+    .conversation {
+        grid-area: 1 / 1;
+    }
+
+    .hero {
+        position: relative;
+        z-index: 1;
+        align-self: start;
+        justify-content: flex-start;
+        margin-top: var(--mobile-hero-top-margin);
+        padding-top: 0;
+        pointer-events: none;
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(0px - var(--mobile-hero-top-margin)) 0 calc(0px - var(--mobile-hero-gradient-tail));
+        background: linear-gradient(to bottom,
+            var(--color-background),
+            color-mix(in srgb, var(--color-background) 96%, transparent) 45%,
+            color-mix(in srgb, var(--color-background) 80%, transparent) 65%,
+            color-mix(in srgb, var(--color-background) 40%, transparent) 82%,
+            transparent);
+        pointer-events: none;
+    }
+
+    .hero > * {
+        pointer-events: auto;
+    }
 }
 
 @media (min-width: 64rem) {

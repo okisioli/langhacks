@@ -15,8 +15,11 @@
 
     /* Section placement for both landing layouts. */
     --hero-padding: 2rem;
-    /* Mobile hero's share of the stable viewport; use 80svh for 80%, for example. */
-    --mobile-hero-height: 85svh;
+    --mobile-page-height: 150vh;
+    --mobile-hero-top-margin: 3rem;
+    --mobile-hero-gradient-tail: 18rem;
+    /* Mobile message arrival speed in pixels per second. */
+    --mobile-conversation-speed: 300;
     --hero-copy-gap: 2rem;
     --hero-copy-margin: 1.25rem 0 var(--hero-copy-gap);
     --hero-action-gap: 0.75rem;
