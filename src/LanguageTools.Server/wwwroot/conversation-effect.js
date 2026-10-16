@@ -238,9 +238,9 @@
         return bubble;
     }
 
-    function appendMobileMessage() {
+    function appendMobileMessage(animate = true) {
         const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
-        if (!reducedMotion.matches) bubble.classList.add("is-entering");
+        if (animate && !reducedMotion.matches) bubble.classList.add("is-entering");
         mobileTrack.append(bubble);
         nextMessage++;
         document.dispatchEvent(new Event("conversation:message-added"));
@@ -301,11 +301,10 @@
         stage.append(mobileTrack);
         mobileStageHeight = stage.clientHeight;
         mobileOffset = mobileStageHeight;
-        if (reducedMotion.matches) {
-            for (let index = 0; index < getMaxMessages(); index++) appendMobileMessage();
-        }
+        const initialMessageCount = reducedMotion.matches ? getMaxMessages() : 4;
+        for (let index = 0; index < initialMessageCount; index++) appendMobileMessage(false);
         positionMessages();
-        if (!reducedMotion.matches) queueMobileMessage();
+        if (!reducedMotion.matches) timer = window.setTimeout(queueMobileMessage, messageDelay);
     }
 
     function appendNextMessage() {

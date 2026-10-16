@@ -44,9 +44,11 @@
         z-index: 0;
         min-height: 0;
         padding-block: 0;
+        padding-inline: var(--hero-padding);
     }
 
     .conversation-stage {
+        width: min(100%, var(--hero-cta-width));
         height: var(--mobile-page-height);
         padding-top: var(--conversation-edge-fade);
         -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--conversation-edge-fade),

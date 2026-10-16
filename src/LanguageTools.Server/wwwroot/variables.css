@@ -15,6 +15,7 @@
 
     /* Section placement for both landing layouts. */
     --hero-padding: 2rem;
+    --hero-cta-width: 20rem;
     --mobile-page-height: 150vh;
     --mobile-hero-top-margin: 3rem;
     --mobile-hero-gradient-tail: 18rem;
