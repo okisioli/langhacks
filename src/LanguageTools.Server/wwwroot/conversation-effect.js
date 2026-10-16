@@ -32,20 +32,30 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sideBySide = window.matchMedia("(min-width: 64rem)");
     const messageDelay = 2000;
+    const maxRetainedMessages = 50;
     const voiceFiles = new Map(messages.filter((message) => message.type === "voice")
         .map((message, index) => [message.id, `/voice${index + 1}.mp4`]));
     const pageStartTime = Date.now();
-    const timestamps = [];
+    const timestamps = new Map();
     let nextMessage = 0;
     let activeAudio;
     let timer;
+    let mobileTrack;
+    let mobileOffset = 0;
+    let mobileTargetOffset = 0;
+    let mobileStageHeight = 0;
+    let mobileSpeed = 300;
+    let mobileFadeDuration = 450;
+    let mobileFadeDistance = 135;
+    let animationFrame;
+    let previousFrameTime;
 
     function randomSeconds(min, max) {
         return min + Math.floor(Math.random() * (max - min + 1));
     }
 
     function getTimestamp(index) {
-        if (!timestamps[index]) {
+        if (!timestamps.has(index)) {
             const message = messages[index % messages.length];
             const previous = messages[(index - 1 + messages.length) % messages.length];
             let seconds = message.type === "voice"
@@ -55,9 +65,10 @@
             if (message["from-user"] && previous.type === "voice" && !previous["from-user"]) {
                 seconds += previous.duration;
             }
-            timestamps[index] = index === 0 ? pageStartTime : timestamps[index - 1] + seconds * 1000;
+            timestamps.set(index, index === 0 ? pageStartTime : timestamps.get(index - 1) + seconds * 1000);
+            if (timestamps.size > maxRetainedMessages) timestamps.delete(timestamps.keys().next().value);
         }
-        return new Date(timestamps[index]);
+        return new Date(timestamps.get(index));
     }
 
     function formatDuration(seconds) {
@@ -70,7 +81,7 @@
         if (message.size === "long") bubble.classList.add("conversation-message--voice-long");
         const barHeights = [4, 12, 18, 6, 12, 20, 10, 16, 6, 20, 14, 8, 4, 16, 18, 8, 14, 4, 20, 8, 12, 4, 8, 2];
         const width = barHeights.length * 5;
-        const waveformId = `conversation-waveform-${message.id}`;
+        const waveformId = `conversation-waveform-${message.id}-${nextMessage}`;
         const waveform = barHeights.map((_, index) => {
             const height = barHeights[(index + message.id) % barHeights.length];
             return `M${2.5 + index * 5} ${11 - height / 2}v${height}`;
@@ -150,6 +161,22 @@
     }
 
     function positionMessages() {
+        if (mobileTrack) {
+            const styles = getComputedStyle(stage);
+            mobileOffset += stage.clientHeight - mobileStageHeight;
+            mobileStageHeight = stage.clientHeight;
+            mobileSpeed = parseFloat(styles.getPropertyValue("--mobile-conversation-speed")) || 300;
+            const fadeDuration = styles.getPropertyValue("--conversation-duration").trim();
+            mobileFadeDuration = parseFloat(fadeDuration) * (fadeDuration.endsWith("ms") ? 1 : 1000);
+            mobileFadeDistance = mobileSpeed * mobileFadeDuration / 1000;
+            mobileTargetOffset = mobileStageHeight - parseFloat(styles.paddingBottom) - mobileTrack.offsetHeight;
+            if (mobileTrack.children.length && (reducedMotion.matches || animationFrame === undefined)) {
+                mobileOffset = mobileTargetOffset;
+            }
+            mobileTrack.style.transform = `translateY(${mobileOffset}px)`;
+            return;
+        }
+
         const horizontal = sideBySide.matches;
         const bubbles = Array.from(stage.children);
         if (horizontal) bubbles.reverse();
@@ -159,9 +186,10 @@
             const contentHeight = Math.max(0, bubbles
                 .filter((message) => !message.classList.contains("is-leaving"))
                 .reduce((height, message) => height + message.offsetHeight + 12, 0) - 12);
-            // Keep the newest message above the bottom fade; older content can leave through the top.
-            const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
-            offset = Math.min(0, stage.clientHeight - bottomClearance - contentHeight);
+            const stageStyle = getComputedStyle(stage);
+            // Anchor the newest message above the bottom fade while older messages slide behind the hero.
+            const bottomClearance = parseFloat(stageStyle.paddingBottom);
+            offset = stage.clientHeight - bottomClearance - contentHeight;
         }
 
         bubbles.forEach((message) => {
@@ -210,13 +238,84 @@
         return bubble;
     }
 
+    function appendMobileMessage() {
+        const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
+        if (!reducedMotion.matches) bubble.classList.add("is-entering");
+        mobileTrack.append(bubble);
+        nextMessage++;
+        document.dispatchEvent(new Event("conversation:message-added"));
+        return bubble;
+    }
+
+    function purgeMobileMessages() {
+        let oldest = mobileTrack.firstElementChild;
+        while (oldest && oldest.offsetTop + oldest.offsetHeight + mobileOffset <= 0) {
+            if (oldest.classList.contains("is-playing") && mobileTrack.children.length < maxRetainedMessages) break;
+            // Compensate for the removed row so every remaining bubble keeps its position.
+            const removedHeight = oldest.nextElementSibling?.offsetTop ?? oldest.offsetHeight + 12;
+            oldest.querySelector("audio")?.pause();
+            oldest.remove();
+            mobileOffset += removedHeight;
+            mobileTargetOffset += removedHeight;
+            oldest = mobileTrack.firstElementChild;
+        }
+        mobileTrack.style.transform = `translateY(${mobileOffset}px)`;
+    }
+
+    function animateMobileArrival(frameTime) {
+        const elapsed = previousFrameTime === undefined ? 0 : Math.min(frameTime - previousFrameTime, 50);
+        previousFrameTime = frameTime;
+        mobileOffset = Math.max(mobileTargetOffset, mobileOffset - mobileSpeed * elapsed / 1000);
+
+        for (const bubble of mobileTrack.children) {
+            const top = bubble.offsetTop + mobileOffset;
+            const bottom = top + bubble.offsetHeight;
+            if (top < stage.clientHeight) bubble.classList.remove("is-entering");
+            const leaving = bubble.offsetTop + bubble.offsetHeight + mobileTargetOffset <= 0;
+            bubble.classList.toggle("is-leaving", leaving && bottom <= mobileFadeDistance);
+        }
+        mobileTrack.style.transform = `translateY(${mobileOffset}px)`;
+        if (mobileOffset > mobileTargetOffset) {
+            animationFrame = window.requestAnimationFrame(animateMobileArrival);
+            return;
+        }
+
+        animationFrame = undefined;
+        purgeMobileMessages();
+        timer = window.setTimeout(queueMobileMessage, messageDelay);
+    }
+
+    function queueMobileMessage() {
+        const bubble = appendMobileMessage();
+        const bottomClearance = parseFloat(getComputedStyle(stage).paddingBottom);
+        mobileTargetOffset = mobileStageHeight - bottomClearance - mobileTrack.offsetHeight;
+        const slideDuration = (mobileOffset - mobileTargetOffset) / mobileSpeed * 1000;
+        bubble.style.setProperty("--conversation-duration", `${Math.min(mobileFadeDuration, slideDuration)}ms`);
+        previousFrameTime = undefined;
+        animationFrame = window.requestAnimationFrame(animateMobileArrival);
+    }
+
+    function startMobileConversation() {
+        mobileTrack = document.createElement("div");
+        mobileTrack.className = "conversation-track";
+        stage.append(mobileTrack);
+        mobileStageHeight = stage.clientHeight;
+        mobileOffset = mobileStageHeight;
+        if (reducedMotion.matches) {
+            for (let index = 0; index < getMaxMessages(); index++) appendMobileMessage();
+        }
+        positionMessages();
+        if (!reducedMotion.matches) queueMobileMessage();
+    }
+
     function appendNextMessage() {
         const bubble = createMessage(messages[nextMessage % messages.length], getTimestamp(nextMessage));
         bubble.classList.add("is-entering");
         stage.append(bubble);
         document.dispatchEvent(new Event("conversation:message-added"));
         nextMessage++;
-        bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + 12}px`);
+        const entryClearance = sideBySide.matches ? 12 : parseFloat(getComputedStyle(stage).paddingBottom);
+        bubble.style.setProperty("--message-travel", `${bubble.offsetHeight + entryClearance}px`);
         positionMessages();
 
         // Commit the starting position before triggering the slide through the edge mask.
@@ -250,9 +349,18 @@
 
     function startConversation() {
         window.clearTimeout(timer);
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = undefined;
+        previousFrameTime = undefined;
+        mobileTrack = undefined;
         if (activeAudio) activeAudio.pause();
         stage.replaceChildren();
         nextMessage = 0;
+
+        if (!sideBySide.matches) {
+            startMobileConversation();
+            return;
+        }
 
         if (reducedMotion.matches) {
             for (let index = 0; index < getMaxMessages(); index++) {
