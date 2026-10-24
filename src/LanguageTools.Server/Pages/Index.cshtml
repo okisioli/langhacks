@@ -16,8 +16,10 @@
     <link rel="stylesheet" href="/heading-hover.css" />
     <link rel="stylesheet" href="/effect2.css" />
     <link rel="stylesheet" href="/conversation-effect.css" />
+    <link rel="stylesheet" href="/reel-overlay.css" />
     <script src="/effect2.js" defer></script>
     <script src="/conversation-effect.js" defer></script>
+    <script src="/reel-overlay.js" defer></script>
 </head>
 <body>
     <main id="landing-content" class="landing">
@@ -25,7 +27,7 @@
             <h1><span class="heading-letter">L</span><span class="heading-letter">N</span><span class="heading-letter">G</span><span class="heading-letter">H</span><span class="heading-letter">X</span></h1>
             <p>Made with <span class="heart" data-hover-heart="kyiv" aria-label="blue heart">💙</span><span class="heart" data-hover-heart="ukraine" aria-label="yellow heart">💛</span> <span class="hero-location">in <span class="hover-word" data-hover-word="kyiv" data-hover-color="blue" data-latin="Kyiv" data-ukrainian="Київ"><span><span class="hover-letter" data-hover-color="blue" data-ukrainian="К">K</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="и">y</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="в">v</span></span></span>, <span class="hover-word" data-hover-word="ukraine" data-hover-color="yellow" data-latin="Ukraine" data-ukrainian="Україна"><span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="У">U</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="к">k</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="р">r</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">a</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="н">n</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">e</span></span></span></span></p>
             <a class="cta" href="https://t.me/LangHacksBot">@@LangHacksBot <span class="cta-platform">on <span class="hover-word" data-hover-word="telegram" data-latin="Telegram" data-ukrainian="Телеграм"><span><span class="hover-letter" data-ukrainian="Т">T</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="л">l</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="г">g</span><span class="hover-letter" data-ukrainian="р">r</span><span class="hover-letter" data-ukrainian="а">a</span><span class="hover-letter" data-ukrainian="м">m</span></span></span></span></a>
-            <a class="cta cta--secondary" href="https://t.me/LangHacksBot">Translate a reel</a>
+            <button class="cta cta--secondary" id="translate-reel" type="button" aria-haspopup="dialog">Translate a reel</button>
         </div>
         <section class="conversation" aria-label="Example Telegram conversation">
             <div class="conversation-stage" role="group" aria-label="Animated conversation with voice playback"></div>
@@ -53,5 +55,40 @@
             </ol>
         </section>
     </main>
+    <dialog class="reel-overlay" id="reel-overlay" aria-labelledby="reel-title">
+        <header class="reel-header">
+            <h2 id="reel-title">Translate a reel</h2>
+            <button class="reel-close" type="button" aria-label="Close reel translator">&#215;</button>
+        </header>
+        <div class="reel-body">
+            <form id="reel-form" method="post" action="/?handler=Translate">
+                @Html.AntiForgeryToken()
+                <p class="reel-intro">A reel worth understanding. Paste its link and choose your subtitle language.</p>
+                <label for="reel-url">Reel URL</label>
+                <input id="reel-url" name="url" type="url" placeholder="https://www.instagram.com/reel/…" required maxlength="4096" autocomplete="url" autofocus />
+                <div class="reel-language">
+                    <label for="reel-language">Subtitle language</label>
+                    <div class="reel-language-input">
+                        <span id="reel-language-flag" aria-hidden="true"></span>
+                        <input id="reel-language" name="language" type="text" value="English" required maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="reel-languages" aria-describedby="reel-language-help" />
+                        <button type="button" id="reel-language-toggle" aria-label="Show subtitle languages" tabindex="-1">&#9662;</button>
+                    </div>
+                    <ul id="reel-languages" role="listbox" aria-label="Subtitle languages" hidden></ul>
+                </div>
+                <p id="reel-language-help" class="reel-help">Search the list or type another language. Translation quality varies by language.</p>
+                <button class="cta reel-submit" type="submit">Translate</button>
+            </form>
+            <div id="reel-progress" class="reel-progress" role="status" hidden>
+                <progress aria-label="Translating reel"></progress>
+                <p>Translating your reel…</p>
+                <span>Downloading, transcribing, and preparing subtitles. This may take a few minutes. Keep this page open.</span>
+            </div>
+            <p id="reel-error" class="reel-error" role="alert" hidden></p>
+            <section id="reel-result" class="reel-result" aria-label="Translated reel" hidden>
+                <iframe id="reel-player" title="Reel with translated subtitles" allow="fullscreen" allowfullscreen></iframe>
+                <button class="cta cta--secondary" id="reel-another" type="button">Translate another reel</button>
+            </section>
+        </div>
+    </dialog>
 </body>
 </html>

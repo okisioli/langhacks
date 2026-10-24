@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using LanguageTools.Core;
 using LanguageTools.Core.Services;
@@ -21,9 +20,9 @@ public class ReelDownloadService
             Directory.CreateDirectory(outputDirectory);
     }
     
-    public async Task<string> DownloadVideo(string url)
+    public async Task<string?> DownloadVideo(string url)
     {
-        string filename = DateTime.Now.Ticks.ToString();
+        string filename = Guid.NewGuid().ToString("N");
         
         Console.WriteLine($"Downloading video from {url} as '{filename}'...");
 
@@ -34,9 +33,11 @@ public class ReelDownloadService
 
         try
         {
-            string args = $"-o \"{filename}.%(ext)s\" {url}";            
-            await ProcessHelper.Run("yt-dlp", args,
-                workingDirectory, OnOutput, OnError);
+            // Keep the URL as one literal argument; never interpret its contents as options.
+            await ProcessHelper.Run("yt-dlp", string.Empty,
+                workingDirectory, OnOutput, OnError,
+                argumentList: ["--no-playlist", "--recode-video", "mp4",
+                    "-o", $"{filename}.%(ext)s", "--", url]);
         }
         catch (Exception)
         {
@@ -53,7 +54,8 @@ public class ReelDownloadService
 
         Console.WriteLine("Download finished.");
 
-        return Directory.EnumerateFiles(workingDirectory, $"{filename}.*").First();
+        string videoPath = Path.Combine(workingDirectory, $"{filename}.mp4");
+        return File.Exists(videoPath) ? videoPath : null;
     }
 
     public async Task<string> SaveSubtitles(string fileName, string language, string subtitlesContent)

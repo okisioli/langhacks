@@ -28,6 +28,12 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
+# Reel translation
+
+The landing page's **Translate a reel** button opens a dialog. Paste a public reel URL, choose a subtitle language (English by default), and click **Translate**. The searchable picker includes ISO 639-1 language names, local SVG flags for common choices, and accepts other language names. These are suggestions rather than a guaranteed model-support list; translation quality varies by language.
+
+The web form and Telegram URL handler share `ReelSubmissionService`: yt-dlp downloads a single video in MP4 format, Whisper transcribes it with timestamps, the existing translation service translates its subtitles, and FFmpeg converts them to WebVTT. The existing `/api/telegram/view` player appears inside the dialog. Download/processing failures show a retryable error; dedicated reel-only validation remains separate. The web endpoint uses Razor antiforgery protection and accepts up to two simultaneous translations. Processing continues if the dialog is closed; keep the page open to receive its result. No new packages or external flag requests are required.
+
 # Staging
 
 Use the same Compose setup and variable names as local hosting, with deployment-specific credentials and the deployed public HTTPS URL in the server's `.env` file. The container listens on port 8080, mapped to host port 9001. Without Compose, Docker can inject the same file using `--env-file ./src/LanguageTools.Server/.env` with `docker run`.

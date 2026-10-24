@@ -77,6 +77,7 @@ builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
 builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFolderPath()));
+builder.Services.AddSingleton<ReelSubmissionService>();
 
 builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
 builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey));
