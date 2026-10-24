@@ -129,11 +129,10 @@ public class ChatService
     
     private async Task TranslateText(string sourceText)
     {
-        chatStateManager.SetLastMessage(chatId, sourceText);
-
         string translation = await translateService.Translate(sourceText,
             chatStateManager.GetTargetLanguage(chatId));
         
+        chatStateManager.SetLastMessage(chatId, sourceText);
         chatStateManager.SetLastTranslation(chatId, translation);
         
         await botClient.SendMessage(chatId, translation);
@@ -146,11 +145,9 @@ public class ChatService
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await speechService.TranscribeFile(tempFilePath);
-        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
-        
         DeleteFile(tempFilePath);
         
-        await SendReply(translation);
+        await TranslateText(transcript);
     }
     
     private async Task ProcessVideoNote(VideoNote videoNote)
@@ -161,12 +158,10 @@ public class ChatService
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
         string transcript = await speechService.TranscribeFile(tempAudioPath);
-        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
-        
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
         
-        await SendReply(translation);
+        await TranslateText(transcript);
     }
 
     private async Task ProcessReelUrl(Uri uri)
@@ -216,16 +211,29 @@ public class ChatService
     {
         await botClient.SendMessage(chatId, reply);
     }
+
+    private async Task<string> EnsureTranslationAsync()
+    {
+        string translation = chatStateManager.GetLastTranslation(chatId);
+        if (string.IsNullOrEmpty(translation))
+        {
+            translation = await translateService.Translate(chatStateManager.GetLastMessage(chatId),
+                chatStateManager.GetTargetLanguage(chatId));
+            chatStateManager.SetLastTranslation(chatId, translation);
+        }
+
+        return translation;
+    }
     
     private async Task HandleSlashCommand(string command)
     {
         if (!command.StartsWith('/'))
             return;
         
-        string[] split = command[1..].Split(' ');
+        string[] split = command[1..].Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string lastMessage = chatStateManager.GetLastMessage(chatId);
 
-        switch (split[0])
+        switch (split.Length == 0 ? string.Empty : split[0].ToLowerInvariant())
         {
             case "to" when split.Length == 2:
                 chatStateManager.SetTargetLanguage(chatId, split[1]);
@@ -233,20 +241,28 @@ public class ChatService
                 break;
             
             case "alt" when !string.IsNullOrEmpty(lastMessage):
-                string alternative = await translateService.Reformulate(chatStateManager.GetLastTranslation(chatId));
-                chatStateManager.SetLastTranslation(chatId, alternative);
+                string alternative = await translateService.Reformulate(await EnsureTranslationAsync(),
+                    chatStateManager.GetTargetLanguage(chatId));
+                chatStateManager.SetLastReply(chatId, alternative);
                 await botClient.SendMessage(chatId, alternative);
                 break;
             
             case "speak" when !string.IsNullOrEmpty(lastMessage):
-                string translation = chatStateManager.GetLastTranslation(chatId);
-                var voiceMessage = await speechService.GenerateSpeech(translation);
-                var stream = new MemoryStream(voiceMessage.ToArray());
+            {
+                await EnsureTranslationAsync();
+                var voiceMessage = await speechService.GenerateSpeech(chatStateManager.GetLastReply(chatId));
+                using var stream = new MemoryStream(voiceMessage.ToArray());
                 var inputFile = new InputFileStream(stream, fileName: "voice.ogg");
                 await botClient.SendVoice(chatId, inputFile);
                 break;
+            }
             
             case "reel": // TODO accept just pure URLs without the /reel command
+                break;
+
+            case "alt":
+            case "speak":
+                await botClient.SendMessage(chatId, "Send a text or voice message to translate first.");
                 break;
             
             default:

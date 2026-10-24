@@ -43,8 +43,10 @@ public class TranslateService(IChatService chatService)
         return await chatService.Complete(systemPrompt, text);
     }
 
-    public async Task<string> Reformulate(string text)
+    public async Task<string> Reformulate(string text, string targetLanguage)
     {
-        return await chatService.Complete(SystemPromptReformulate, text);
+        return await chatService.Complete(
+            SystemPromptReformulate + Environment.NewLine
+                + $"Write all alternatives in the following language: {targetLanguage}.", text);
     }
 }

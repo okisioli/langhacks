@@ -28,6 +28,10 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
+# Telegram commands
+
+`/to Ukrainian` sets the target language (language names may contain spaces). Text, voice messages, and video notes become the original input for subsequent commands. `/alt` generates alternatives from that input's translation, and repeating `/alt` generates new variants from the same translation. `/speak` reads the latest translation or all of the latest alternatives. Changing `/to` keeps the original input but clears the previous translation and alternatives: the next `/speak` or `/alt` silently translates the original input into the new language first. Before any input has been translated, these commands ask for a text or voice message. Conversation state is held in memory and resets when the server restarts. While a request is being processed, additional requests receive a “Please wait” response and must be retried after it finishes.
+
 # Telegram working message
 
 Each accepted Telegram request gets a quiet reply showing `Please wait [▯▯▯▯▯]`. The same message is edited to fill the five blocks and empty them again while processing continues. This is an activity animation, not a completion percentage. The message is deleted after the response is sent or processing fails. Additional requests while busy still receive the existing “Please wait” response and must be retried once the original operation finishes.
