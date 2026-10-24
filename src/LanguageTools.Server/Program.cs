@@ -83,6 +83,7 @@ builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOpt
 builder.Services.AddSingleton<ISpeechService>(_ => new SpeechServiceOpenAI(openAiOptions.ApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
 
 builder.Services.AddSingleton<ChatServiceFactory>();
+builder.Services.AddSingleton<TelegramWorkingMessageService>();
 builder.Services.AddSingleton<MediaDownloadService>();
 
 builder.Services.AddSingleton<HttpClient>();

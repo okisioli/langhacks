@@ -28,6 +28,12 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
+# Telegram working message
+
+Each accepted Telegram request gets a quiet reply showing `Please wait [▯▯▯▯▯]`. The same message is edited to fill the five blocks and empty them again while processing continues. This is an activity animation, not a completion percentage. The message is deleted after the response is sent or processing fails. Additional requests while busy still receive the existing “Please wait” response and must be retried once the original operation finishes.
+
+The effect is isolated in `src/LanguageTools.Server/Services/Telegram/TelegramWorkingMessageService.cs`. Edit its label, block characters, bar width, frame formatter, and intervals to change the look and feel. Frames advance every 1.5 seconds in private chats and every 4 seconds in groups. Rate-limited edits honor Telegram's retry delay; other editing errors leave a static message until cleanup. Status-display failures do not prevent processing, and deletion failures are logged (so a message can remain if Telegram rejects cleanup).
+
 # Staging
 
 Use the same Compose setup and variable names as local hosting, with deployment-specific credentials and the deployed public HTTPS URL in the server's `.env` file. The container listens on port 8080, mapped to host port 9001. Without Compose, Docker can inject the same file using `--env-file ./src/LanguageTools.Server/.env` with `docker run`.

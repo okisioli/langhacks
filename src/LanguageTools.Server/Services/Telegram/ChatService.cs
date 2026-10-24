@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
@@ -30,9 +31,8 @@ public class ChatService
     private readonly ChatStateManager chatStateManager;
     
     private readonly ITelegramBotClient botClient;
-
-    private int? progressMessageId;
-    private int? pleaseWaitMessageId;
+    private readonly TelegramWorkingMessageService workingMessageService;
+    private int isProcessing;
 
     public ChatService(long chatId,
         AudioExtractService audioExtractService,
@@ -42,7 +42,8 @@ public class ChatService
         ISpeechService speechService,
         ReelDownloadService reelDownloadService,
         ITelegramBotClient botClient,
-        TelegramOptions telegramOptions)
+        TelegramOptions telegramOptions,
+        TelegramWorkingMessageService workingMessageService)
     {
         this.chatId = chatId;
         this.audioExtractService = audioExtractService;
@@ -52,6 +53,7 @@ public class ChatService
         this.reelDownloadService = reelDownloadService;
         this.reelTranslateService = reelTranslateService;
         this.botClient = botClient;
+        this.workingMessageService = workingMessageService;
         publicBaseUrl = telegramOptions.PublicBaseUrl.TrimEnd('/');
 
         chatStateManager = new ChatStateManager();
@@ -64,42 +66,65 @@ public class ChatService
 
         var msg = update.Message;
 
-        if (chatStateManager.IsBusy)
+        if (Interlocked.CompareExchange(ref isProcessing, 1, 0) != 0)
         {
             await botClient.SendMessage(chatId, "⏰ Please wait..");
             return;
         }
 
-        chatStateManager.IsBusy = true;
+        // Acknowledge the webhook promptly while retaining ownership of this chat's operation.
+        _ = ProcessMessageAsync(msg);
+    }
 
+    private async Task ProcessMessageAsync(Message msg)
+    {
+        try
+        {
+            await workingMessageService.RunAsync(msg, () => HandleMessageAsync(msg));
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"Error processing Telegram message in chat {chatId}: {exception}");
+            try
+            {
+                await botClient.SendMessage(chatId, "🚫 Could not process your message. Please try again.");
+            }
+            catch (Exception notificationException)
+            {
+                Console.Error.WriteLine($"Could not send error notification: {notificationException}");
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref isProcessing, 0);
+        }
+    }
+
+    private async Task HandleMessageAsync(Message msg)
+    {
         Console.WriteLine($"From: {msg.From?.Username}");
         Console.WriteLine($"Text: {msg.Text}");
-
-        string? reply = null;
         
         await botClient.SendChatAction(chatId, ChatAction.Typing);
         
         switch (msg.Type)
         {
             case MessageType.Voice:
-                _ = ProcessVoiceMessage(msg.Voice!);
+                await ProcessVoiceMessage(msg.Voice!);
                 break;
             case MessageType.VideoNote:
-                _ = ProcessVideoNote(msg.VideoNote!);
+                await ProcessVideoNote(msg.VideoNote!);
                 break;
             case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
-                _ = HandleSlashCommand(msg.Text);
-                chatStateManager.IsBusy = false;
+                await HandleSlashCommand(msg.Text);
                 break;
             case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
-                _ = ProcessReelUrl(uri);
+                await ProcessReelUrl(uri);
                 break;
             case MessageType.Text when msg.Text is not null:
-                _ = TranslateText(msg.Text);
+                await TranslateText(msg.Text);
                 break;
         }
-
-        chatStateManager.IsBusy = false;
     }
     
     private async Task TranslateText(string sourceText)
@@ -190,7 +215,6 @@ public class ChatService
     private async Task SendReply(string reply)
     {
         await botClient.SendMessage(chatId, reply);
-        chatStateManager.IsBusy = false;
     }
     
     private async Task HandleSlashCommand(string command)
