@@ -7,8 +7,7 @@ public class ChatStateManager
     private readonly Dictionary<long, string> targetLanguage = new();
     private readonly Dictionary<long, string> lastMessage = new();
     private readonly Dictionary<long, string> lastTranslation = new();
-    
-    public bool IsBusy { get; set; }
+    private readonly Dictionary<long, string> lastReply = new();
     
     public string GetTargetLanguage(long chatId)
     {
@@ -17,7 +16,13 @@ public class ChatStateManager
 
     public void SetTargetLanguage(long chatId, string language)
     {
+        if (string.Equals(GetTargetLanguage(chatId), language, System.StringComparison.OrdinalIgnoreCase))
+            return;
+
         targetLanguage[chatId] = language;
+        // Keep the original input so follow-up commands can translate it into the new language.
+        lastTranslation.Remove(chatId);
+        lastReply.Remove(chatId);
     }
     
     public string GetLastMessage(long chatId)
@@ -28,6 +33,8 @@ public class ChatStateManager
     public void SetLastMessage(long chatId, string message)
     {
         lastMessage[chatId] = message;
+        lastTranslation.Remove(chatId);
+        lastReply.Remove(chatId);
     }
     
     public string GetLastTranslation(long chatId)
@@ -38,5 +45,16 @@ public class ChatStateManager
     public void SetLastTranslation(long chatId, string message)
     {
         lastTranslation[chatId] = message;
+        lastReply[chatId] = message;
+    }
+
+    public string GetLastReply(long chatId)
+    {
+        return lastReply.GetValueOrDefault(chatId) ?? string.Empty;
+    }
+
+    public void SetLastReply(long chatId, string message)
+    {
+        lastReply[chatId] = message;
     }
 }

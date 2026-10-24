@@ -28,6 +28,10 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
+# Telegram commands
+
+`/to Ukrainian` sets the target language (language names may contain spaces). Text, voice messages, and video notes become the original input for subsequent commands. `/alt` generates alternatives from that input's translation, and repeating `/alt` generates new variants from the same translation. `/speak` reads the latest translation or all of the latest alternatives. Changing `/to` keeps the original input but clears the previous translation and alternatives: the next `/speak` or `/alt` silently translates the original input into the new language first. Before any input has been translated, these commands ask for a text or voice message. Conversation state is held in memory and resets when the server restarts. While a request is being processed, additional requests receive a “Please wait” response and must be retried after it finishes.
+
 # Staging
 
 Use the same Compose setup and variable names as local hosting, with deployment-specific credentials and the deployed public HTTPS URL in the server's `.env` file. The container listens on port 8080, mapped to host port 9001. Without Compose, Docker can inject the same file using `--env-file ./src/LanguageTools.Server/.env` with `docker run`.
