@@ -62,6 +62,13 @@ TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
     options => !string.IsNullOrWhiteSpace(options.BotToken),
     $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
 
+if (!Uri.TryCreate(telegramOptions.PublicBaseUrl, UriKind.Absolute, out Uri? publicBaseUri)
+    || (publicBaseUri.Scheme != Uri.UriSchemeHttp && publicBaseUri.Scheme != Uri.UriSchemeHttps))
+{
+    throw new InvalidOperationException(
+        $"Configuration value '{TelegramOptions.SectionName}:PublicBaseUrl' must be an absolute HTTP or HTTPS URL.");
+}
+
 // Custom services
 
 builder.Services.AddSingleton(openAiOptions);

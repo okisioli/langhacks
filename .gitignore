@@ -16,7 +16,7 @@ publish/
 
 # Secrets
 .env
+.env.dev
 
 # Solution files (migrated to .slnx format)
 *.sln
-
