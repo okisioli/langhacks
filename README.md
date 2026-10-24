@@ -36,6 +36,8 @@ The web form and Telegram URL handler share `ReelSubmissionService`: yt-dlp down
 
 # Telegram commands
 
+`/reel https://example.com/video` downloads a public video and returns a player link with translated subtitles. Pasting a URL by itself only prompts you to use `/reel`; it does not download or translate the video. Missing or invalid `/reel` URLs receive usage instructions. Reel URLs must use HTTP or HTTPS.
+
 `/to Ukrainian` sets the target language (language names may contain spaces). Text, voice messages, and video notes become the original input for subsequent commands. `/alt` generates alternatives from that input's translation, and repeating `/alt` generates new variants from the same translation. `/speak` reads the latest translation or all of the latest alternatives. Changing `/to` keeps the original input but clears the previous translation and alternatives: the next `/speak` or `/alt` silently translates the original input into the new language first. Before any input has been translated, these commands ask for a text or voice message. Conversation state is held in memory and resets when the server restarts. While a request is being processed, additional requests receive a “Please wait” response and must be retried after it finishes.
 
 # Telegram working message

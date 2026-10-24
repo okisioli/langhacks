@@ -114,8 +114,8 @@ public class ChatService
             case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
                 await HandleSlashCommand(msg.Text);
                 break;
-            case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
-                await ProcessReelUrl(uri);
+            case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out _):
+                await botClient.SendMessage(chatId, "To translate a reel, use /reel followed by its URL: /reel https://example.com/video");
                 break;
             case MessageType.Text when msg.Text is not null:
                 await TranslateText(msg.Text);
@@ -225,7 +225,17 @@ public class ChatService
                 break;
             }
             
-            case "reel": // TODO accept just pure URLs without the /reel command
+            case "reel":
+                if (split.Length == 2
+                    && Uri.TryCreate(split[1], UriKind.Absolute, out Uri? reelUri)
+                    && (reelUri.Scheme == Uri.UriSchemeHttp || reelUri.Scheme == Uri.UriSchemeHttps))
+                {
+                    await ProcessReelUrl(reelUri);
+                }
+                else
+                {
+                    await botClient.SendMessage(chatId, "Use /reel followed by a valid HTTP or HTTPS URL: /reel https://example.com/video");
+                }
                 break;
 
             case "alt":
