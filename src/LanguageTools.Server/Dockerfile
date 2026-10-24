@@ -19,7 +19,16 @@ LABEL org.opencontainers.image.description="LanguageTools Server"
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
-RUN mkdir -p /app/logs
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends ca-certificates ffmpeg python3 wget \
+    && wget --quiet \
+        --output-document=/usr/local/bin/yt-dlp \
+        https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+    && chmod 0755 /usr/local/bin/yt-dlp \
+    && yt-dlp --version \
+    && ffmpeg -version \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/logs
 
 COPY --from=build /app/publish .
 
