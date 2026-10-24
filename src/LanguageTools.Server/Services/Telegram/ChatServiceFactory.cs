@@ -35,6 +35,7 @@ public class ChatServiceFactory
             serviceProvider.GetRequiredService<ISpeechService>(),
             serviceProvider.GetRequiredService<ReelDownloadService>(),
             serviceProvider.GetRequiredService<ITelegramBotClient>(),
-            serviceProvider.GetRequiredService<TelegramOptions>());
+            serviceProvider.GetRequiredService<TelegramOptions>(),
+            serviceProvider.GetRequiredService<TelegramWorkingMessageService>());
     }
 }
