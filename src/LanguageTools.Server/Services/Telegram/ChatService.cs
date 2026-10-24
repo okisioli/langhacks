@@ -1,10 +1,9 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
-using LanguageTools.Reels.Services;
 using LanguageTools.Server.Configuration;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -18,11 +17,10 @@ public class ChatService
     private readonly long chatId;
     private readonly AudioExtractService audioExtractService;
     private readonly MediaDownloadService mediaDownloadService;
-    private readonly ReelDownloadService reelDownloadService;
+    private readonly ReelSubmissionService reelSubmissionService;
     
     // Translation
     private readonly TranslateService translateService;
-    private readonly ReelTranslateService reelTranslateService;
     private readonly string publicBaseUrl;
     
     // AI dependencies
@@ -38,9 +36,8 @@ public class ChatService
         AudioExtractService audioExtractService,
         MediaDownloadService mediaDownloadService,
         TranslateService translateService,
-        ReelTranslateService reelTranslateService,
         ISpeechService speechService,
-        ReelDownloadService reelDownloadService,
+        ReelSubmissionService reelSubmissionService,
         ITelegramBotClient botClient,
         TelegramOptions telegramOptions,
         TelegramWorkingMessageService workingMessageService)
@@ -50,8 +47,7 @@ public class ChatService
         this.mediaDownloadService = mediaDownloadService;
         this.translateService = translateService;
         this.speechService = speechService;
-        this.reelDownloadService = reelDownloadService;
-        this.reelTranslateService = reelTranslateService;
+        this.reelSubmissionService = reelSubmissionService;
         this.botClient = botClient;
         this.workingMessageService = workingMessageService;
         publicBaseUrl = telegramOptions.PublicBaseUrl.TrimEnd('/');
@@ -166,45 +162,17 @@ public class ChatService
 
     private async Task ProcessReelUrl(Uri uri)
     {
-        // TODO handle arbitrary URL that is not supported by yt-dlp
-        
-        string? videoFile = await reelDownloadService.DownloadVideo(uri.AbsoluteUri);;
-        
-        // TODO most of this method's code is duplicated in Telegram and CLI apps - unify
-
-        if (videoFile == null)
+        try
         {
-            await SendReply("🚫 Error downloading video file.");
-            return;    
+            string playerUrl = await reelSubmissionService.TranslateAsync(
+                uri.AbsoluteUri, chatStateManager.GetTargetLanguage(chatId));
+            await SendReply(publicBaseUrl + playerUrl);
         }
-        
-        speechService.Timestamps = true;
-        string targetLanguage = chatStateManager.GetTargetLanguage(chatId);
-
-        string audioFile = await audioExtractService.ExtractAudio(videoFile);
-        string transcript = await speechService.TranscribeFile(audioFile);
-        string translation = await reelTranslateService.TranslateReel(transcript, targetLanguage);
-
-        string targetPath = Path.Combine(Constants.GetFullPublicFolderPath(),
-            Path.GetFileName(videoFile));
-        
-        File.Move(videoFile, targetPath);
-        File.Delete(audioFile);
-        
-        string subtitlesPath = await reelDownloadService.SaveSubtitles(Path.GetFileName(videoFile), targetLanguage, translation);
-
-        if (!await audioExtractService.ConvertSubtitles(subtitlesPath))
+        catch (Exception exception)
         {
-            await SendReply("🚫 Error creating or converting subtitles.");
-            return;
+            Console.Error.WriteLine($"Error processing reel: {exception}");
+            await SendReply("🚫 Could not process this reel. Check that the link is public and downloadable, then try again.");
         }
-        
-        // TODO handle caching (Linear DEF-37)
-
-        string response = $"{publicBaseUrl}/api/telegram/view?lang={targetLanguage}" +
-            $"&v={Path.GetFileNameWithoutExtension(videoFile)}";
-        
-        await SendReply(response);
     }
 
     private async Task SendReply(string reply)

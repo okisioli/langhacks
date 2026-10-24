@@ -5,7 +5,11 @@
 @{
     Layout = null;
 
-    string subsLanguage = Request.Query["lang"];
+    string subsLanguage = Request.Query["lang"].ToString();
+    string trackLanguage = subsLanguage == "translated" ? "und" : subsLanguage;
+    string subsLabel = Request.Query["label"].ToString();
+    if (string.IsNullOrWhiteSpace(subsLabel))
+        subsLabel = subsLanguage;
     string videoFileName = Request.Query["v"] + ".mp4";
     string subsFileName = Request.Query["v"] + "." + subsLanguage + ".vtt";
 }
@@ -14,7 +18,8 @@
 
 <html>
 <head>
-    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Translated reel</title>
     <style>
         body {
             background-color: #1a1a1a;
@@ -39,9 +44,9 @@
 </head>
 <body>
 <div class="video-container">
-    <video controls>
+    <video controls playsinline>
         <source src="@Constants.PUBLIC_FOLDER_URL/@videoFileName" type="video/mp4">
-        <track src="@Constants.PUBLIC_FOLDER_URL/@subsFileName" kind="subtitles" srclang="@subsLanguage" label="@subsLanguage" default>
+        <track src="@Constants.PUBLIC_FOLDER_URL/@subsFileName" kind="subtitles" srclang="@trackLanguage" label="@subsLabel" default>
         Your browser does not support the video tag.
     </video>
 </div>

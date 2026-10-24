@@ -23,14 +23,15 @@ public static class ProcessHelper
         string arguments,
         string? workingDirectory = null,
         Action<string>? onOutput = null,
-        Action<string>? onError = null)
+        Action<string>? onError = null,
+        string[]? argumentList = null)
     {
         using var process = new Process
         {
             StartInfo = new ProcessStartInfo
             {
                 FileName = fileName,
-                Arguments = arguments,
+                Arguments = argumentList == null ? arguments : string.Empty,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -38,6 +39,12 @@ public static class ProcessHelper
                 WorkingDirectory = workingDirectory ?? Directory.GetCurrentDirectory()
             }
         };
+
+        if (argumentList != null)
+        {
+            foreach (string argument in argumentList)
+                process.StartInfo.ArgumentList.Add(argument);
+        }
 
         var errorOutput = new StringBuilder();
 

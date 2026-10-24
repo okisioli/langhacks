@@ -28,6 +28,12 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 | `voice2.mp4` | Female Ukrainian (`marin`) | All five Ukrainian alternatives from message 7, in order, without spoken list numbers | 15 s |
 | `voice3.mp4` | Male English (`cedar`) | When does the metro close? | 2.15 s |
 
+# Reel translation
+
+The landing page's **Translate a reel** button opens a dialog. Paste a public reel URL, choose a subtitle language (English by default), and click **Translate**. The searchable picker includes ISO 639-1 language names, local SVG flags for common choices, and accepts other language names. These are suggestions rather than a guaranteed model-support list; translation quality varies by language.
+
+The web form and Telegram URL handler share `ReelSubmissionService`: yt-dlp downloads a single video in MP4 format, Whisper transcribes it with timestamps, the existing translation service translates its subtitles, and FFmpeg converts them to WebVTT. The existing `/api/telegram/view` player appears inside the dialog. Download/processing failures show a retryable error; dedicated reel-only validation remains separate. The web endpoint uses Razor antiforgery protection and accepts up to two simultaneous translations. Processing continues if the dialog is closed; keep the page open to receive its result. No new packages or external flag requests are required.
+
 # Telegram commands
 
 `/to Ukrainian` sets the target language (language names may contain spaces). Text, voice messages, and video notes become the original input for subsequent commands. `/alt` generates alternatives from that input's translation, and repeating `/alt` generates new variants from the same translation. `/speak` reads the latest translation or all of the latest alternatives. Changing `/to` keeps the original input but clears the previous translation and alternatives: the next `/speak` or `/alt` silently translates the original input into the new language first. Before any input has been translated, these commands ask for a text or voice message. Conversation state is held in memory and resets when the server restarts. While a request is being processed, additional requests receive a “Please wait” response and must be retried after it finishes.

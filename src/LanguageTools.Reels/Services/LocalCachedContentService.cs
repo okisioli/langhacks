@@ -50,7 +50,8 @@ public class LocalCachedContentService : ICachedContentService
         
         if (!File.Exists(cachedVideoPath))
         {
-            string downloadedVideoPath = await reelDownloadService.DownloadVideo(mediaId.Url);
+            string downloadedVideoPath = await reelDownloadService.DownloadVideo(mediaId.Url)
+                ?? throw new InvalidOperationException("The video could not be downloaded.");
 
             if (File.Exists(cachedAudioPath))
             {
