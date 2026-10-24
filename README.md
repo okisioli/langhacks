@@ -1,16 +1,16 @@
 # Development
 
-Set these user-secrets before running the server:
-
-- OpenAI:ApiKey
-- Telegram:BotToken
-
-Use the following commands from the `.\src\LanguageTools.Server\` folder
+For local hosting through Docker Compose, copy the server's environment template from the repository root:
 
 ```powershell
-dotnet user-secrets set "OpenAI:ApiKey" "your-key"
-dotnet user-secrets set "Telegram:BotToken" "your-token"
+Copy-Item .\src\LanguageTools.Server\.env.example .\src\LanguageTools.Server\.env
 ```
+
+Fill in `OpenAI__ApiKey`, `Telegram__BotToken`, and `Telegram__PublicBaseUrl` in that `.env` file. Set the public URL to your externally reachable HTTPS address, such as your Cloudflare tunnel domain. The file is ignored by Git and excluded from Docker builds; Compose injects its values at runtime.
+
+Then run `docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build`. The server is available locally at `http://localhost:9001`; point the tunnel at that address.
+
+For direct IDE or `dotnet run` launches, supply the same three environment variables through the launch environment. ASP.NET reads environment variables automatically, but does not load `.env` files itself. Direct local runs also require FFmpeg and yt-dlp on PATH.
 
 The landing-page conversation mock is defined in `src/LanguageTools.Server/wwwroot/conversation-effect.js`. Message IDs start at zero; voice messages include their recording duration in seconds, and other messages omit it. Each message has a `file` string: voice messages specify their asset URL, and other messages use an empty string. An empty voice file falls back to `/voice1.mp4`, `/voice2.mp4`, etc., in voice-message order. Waveforms remain illustrative; playback progress uses the actual file length.
 
@@ -30,7 +30,7 @@ The three sample voice assets are checked into `src/LanguageTools.Server/wwwroot
 
 # Staging
 
-Set `STG_OPENAI_API_KEY` and `STG_TELEGRAM_BOT_TOKEN` in your environment, then run `docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build` from the repository root. The container listens on port 8080 and is available at `http://localhost:8081`.
+Use the same Compose setup and variable names as local hosting, with deployment-specific credentials and the deployed public HTTPS URL in the server's `.env` file. The container listens on port 8080, mapped to host port 9001. Without Compose, Docker can inject the same file using `--env-file ./src/LanguageTools.Server/.env` with `docker run`.
 
 To point a Telegram bot at the server, run [`scripts/set-telegram-webhook.ps1`](scripts/set-telegram-webhook.ps1) in PowerShell. It prompts for the public domain and bot token, then registers `https://<domain>/api/telegram/webhook` with Telegram.
 
