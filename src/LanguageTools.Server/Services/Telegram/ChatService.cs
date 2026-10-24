@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
@@ -28,9 +29,8 @@ public class ChatService
     private readonly ChatStateManager chatStateManager;
     
     private readonly ITelegramBotClient botClient;
-
-    private int? progressMessageId;
-    private int? pleaseWaitMessageId;
+    private readonly TelegramWorkingMessageService workingMessageService;
+    private int isProcessing;
 
     public ChatService(long chatId,
         AudioExtractService audioExtractService,
@@ -39,7 +39,8 @@ public class ChatService
         ISpeechService speechService,
         ReelSubmissionService reelSubmissionService,
         ITelegramBotClient botClient,
-        TelegramOptions telegramOptions)
+        TelegramOptions telegramOptions,
+        TelegramWorkingMessageService workingMessageService)
     {
         this.chatId = chatId;
         this.audioExtractService = audioExtractService;
@@ -48,6 +49,7 @@ public class ChatService
         this.speechService = speechService;
         this.reelSubmissionService = reelSubmissionService;
         this.botClient = botClient;
+        this.workingMessageService = workingMessageService;
         publicBaseUrl = telegramOptions.PublicBaseUrl.TrimEnd('/');
 
         chatStateManager = new ChatStateManager();
@@ -60,51 +62,73 @@ public class ChatService
 
         var msg = update.Message;
 
-        if (chatStateManager.IsBusy)
+        if (Interlocked.CompareExchange(ref isProcessing, 1, 0) != 0)
         {
             await botClient.SendMessage(chatId, "⏰ Please wait..");
             return;
         }
 
-        chatStateManager.IsBusy = true;
+        // Acknowledge the webhook promptly while retaining ownership of this chat's operation.
+        _ = ProcessMessageAsync(msg);
+    }
 
+    private async Task ProcessMessageAsync(Message msg)
+    {
+        try
+        {
+            await workingMessageService.RunAsync(msg, () => HandleMessageAsync(msg));
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"Error processing Telegram message in chat {chatId}: {exception}");
+            try
+            {
+                await botClient.SendMessage(chatId, "🚫 Could not process your message. Please try again.");
+            }
+            catch (Exception notificationException)
+            {
+                Console.Error.WriteLine($"Could not send error notification: {notificationException}");
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref isProcessing, 0);
+        }
+    }
+
+    private async Task HandleMessageAsync(Message msg)
+    {
         Console.WriteLine($"From: {msg.From?.Username}");
         Console.WriteLine($"Text: {msg.Text}");
-
-        string? reply = null;
         
         await botClient.SendChatAction(chatId, ChatAction.Typing);
         
         switch (msg.Type)
         {
             case MessageType.Voice:
-                _ = ProcessVoiceMessage(msg.Voice!);
+                await ProcessVoiceMessage(msg.Voice!);
                 break;
             case MessageType.VideoNote:
-                _ = ProcessVideoNote(msg.VideoNote!);
+                await ProcessVideoNote(msg.VideoNote!);
                 break;
             case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
-                _ = HandleSlashCommand(msg.Text);
-                chatStateManager.IsBusy = false;
+                await HandleSlashCommand(msg.Text);
                 break;
             case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out Uri? uri):
-                _ = ProcessReelUrl(uri);
+                await ProcessReelUrl(uri);
                 break;
             case MessageType.Text when msg.Text is not null:
-                _ = TranslateText(msg.Text);
+                await TranslateText(msg.Text);
                 break;
         }
-
-        chatStateManager.IsBusy = false;
     }
     
     private async Task TranslateText(string sourceText)
     {
-        chatStateManager.SetLastMessage(chatId, sourceText);
-
         string translation = await translateService.Translate(sourceText,
             chatStateManager.GetTargetLanguage(chatId));
         
+        chatStateManager.SetLastMessage(chatId, sourceText);
         chatStateManager.SetLastTranslation(chatId, translation);
         
         await botClient.SendMessage(chatId, translation);
@@ -117,11 +141,9 @@ public class ChatService
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await speechService.TranscribeFile(tempFilePath);
-        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
-        
         DeleteFile(tempFilePath);
         
-        await SendReply(translation);
+        await TranslateText(transcript);
     }
     
     private async Task ProcessVideoNote(VideoNote videoNote)
@@ -132,12 +154,10 @@ public class ChatService
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);
         
         string transcript = await speechService.TranscribeFile(tempAudioPath);
-        string translation = await translateService.Translate(transcript, chatStateManager.GetTargetLanguage(chatId));
-        
         DeleteFile(tempFilePath);
         DeleteFile(tempAudioPath);
         
-        await SendReply(translation);
+        await TranslateText(transcript);
     }
 
     private async Task ProcessReelUrl(Uri uri)
@@ -158,7 +178,19 @@ public class ChatService
     private async Task SendReply(string reply)
     {
         await botClient.SendMessage(chatId, reply);
-        chatStateManager.IsBusy = false;
+    }
+
+    private async Task<string> EnsureTranslationAsync()
+    {
+        string translation = chatStateManager.GetLastTranslation(chatId);
+        if (string.IsNullOrEmpty(translation))
+        {
+            translation = await translateService.Translate(chatStateManager.GetLastMessage(chatId),
+                chatStateManager.GetTargetLanguage(chatId));
+            chatStateManager.SetLastTranslation(chatId, translation);
+        }
+
+        return translation;
     }
     
     private async Task HandleSlashCommand(string command)
@@ -166,10 +198,10 @@ public class ChatService
         if (!command.StartsWith('/'))
             return;
         
-        string[] split = command[1..].Split(' ');
+        string[] split = command[1..].Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string lastMessage = chatStateManager.GetLastMessage(chatId);
 
-        switch (split[0])
+        switch (split.Length == 0 ? string.Empty : split[0].ToLowerInvariant())
         {
             case "to" when split.Length == 2:
                 chatStateManager.SetTargetLanguage(chatId, split[1]);
@@ -177,20 +209,28 @@ public class ChatService
                 break;
             
             case "alt" when !string.IsNullOrEmpty(lastMessage):
-                string alternative = await translateService.Reformulate(chatStateManager.GetLastTranslation(chatId));
-                chatStateManager.SetLastTranslation(chatId, alternative);
+                string alternative = await translateService.Reformulate(await EnsureTranslationAsync(),
+                    chatStateManager.GetTargetLanguage(chatId));
+                chatStateManager.SetLastReply(chatId, alternative);
                 await botClient.SendMessage(chatId, alternative);
                 break;
             
             case "speak" when !string.IsNullOrEmpty(lastMessage):
-                string translation = chatStateManager.GetLastTranslation(chatId);
-                var voiceMessage = await speechService.GenerateSpeech(translation);
-                var stream = new MemoryStream(voiceMessage.ToArray());
+            {
+                await EnsureTranslationAsync();
+                var voiceMessage = await speechService.GenerateSpeech(chatStateManager.GetLastReply(chatId));
+                using var stream = new MemoryStream(voiceMessage.ToArray());
                 var inputFile = new InputFileStream(stream, fileName: "voice.ogg");
                 await botClient.SendVoice(chatId, inputFile);
                 break;
+            }
             
             case "reel": // TODO accept just pure URLs without the /reel command
+                break;
+
+            case "alt":
+            case "speak":
+                await botClient.SendMessage(chatId, "Send a text or voice message to translate first.");
                 break;
             
             default:

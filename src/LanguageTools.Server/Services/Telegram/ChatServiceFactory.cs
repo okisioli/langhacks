@@ -21,21 +21,19 @@ public class ChatServiceFactory
 
     public ChatService GetChatService(long chatId)
     {
-        if (!chatServices.ContainsKey(chatId))
-            CreateChatService(chatId);
-        
-        return chatServices[chatId];
+        return chatServices.GetOrAdd(chatId, CreateChatService);
     }
     
-    private void CreateChatService(long chatId)
+    private ChatService CreateChatService(long chatId)
     {
-        chatServices[chatId] = new ChatService(chatId,
+        return new ChatService(chatId,
             serviceProvider.GetRequiredService<AudioExtractService>(),
             serviceProvider.GetRequiredService<MediaDownloadService>(),
             serviceProvider.GetRequiredService<TranslateService>(),
             serviceProvider.GetRequiredService<ISpeechService>(),
             serviceProvider.GetRequiredService<ReelSubmissionService>(),
             serviceProvider.GetRequiredService<ITelegramBotClient>(),
-            serviceProvider.GetRequiredService<TelegramOptions>());
+            serviceProvider.GetRequiredService<TelegramOptions>(),
+            serviceProvider.GetRequiredService<TelegramWorkingMessageService>());
     }
 }
