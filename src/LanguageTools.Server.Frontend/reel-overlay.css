@@ -24,16 +24,19 @@ body:has(.reel-overlay[open]) { overflow: hidden; }
 .reel-overlay label { display: block; margin-bottom: .65rem; font-weight: 700; }
 .reel-overlay input { width: 100%; min-width: 0; padding: .9rem 1rem; border: 1px solid #ffffff40; border-radius: .65rem; background: #ffffff08; color: var(--color-text); font: inherit; }
 .reel-overlay input::placeholder { color: var(--color-muted); }
+.reel-overlay input::selection { background: var(--ukrainian-yellow); color: var(--color-background); }
 .reel-overlay :focus-visible { outline: 3px solid var(--ukrainian-yellow); outline-offset: 3px; }
 .reel-language { position: relative; margin-top: 1.5rem; }
 .reel-language-input { display: flex; align-items: center; border: 1px solid #ffffff40; border-radius: .65rem; background: #ffffff08; }
+.reel-language-input:focus-within { outline: 3px solid var(--ukrainian-yellow); outline-offset: 3px; }
+.reel-language-input :focus-visible { outline: none; }
 .reel-language-input input { border: 0; background: transparent; padding-left: .6rem; }
 #reel-language-flag { display: flex; flex-shrink: 0; margin-left: 1rem; }
 .reel-flag { display: inline-block; width: 1.5rem; height: 1rem; border-radius: 2px; vertical-align: middle; flex-shrink: 0; }
 #reel-language-toggle { align-self: stretch; border: 0; padding: 0 1rem; color: var(--color-muted); background: transparent; }
 #reel-languages { position: absolute; z-index: 2; inset: 100% 0 auto; max-height: min(18rem, 35dvh); overflow-y: auto; margin: .4rem 0 0; padding: .4rem; list-style: none; border: 1px solid #ffffff40; border-radius: .65rem; background: var(--color-background); box-shadow: 0 .75rem 2rem #0006; }
 #reel-languages li { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: .4rem; cursor: pointer; }
-#reel-languages li[aria-selected="true"], #reel-languages li:hover { background: var(--ukrainian-blue); color: var(--color-on-accent); }
+#reel-languages li[aria-selected="true"], #reel-languages li:hover { background: var(--ukrainian-yellow); color: var(--color-background); }
 #reel-languages .reel-language-empty { color: var(--color-muted); cursor: default; background: transparent; }
 .reel-help { margin: .75rem 0 1.5rem; font-size: .9rem; line-height: 1.5; }
 .reel-submit { cursor: pointer; }
