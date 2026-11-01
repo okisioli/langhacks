@@ -5,7 +5,7 @@
         { id: 2, "from-user": true, type: "text", text: "how much for the pepperoni pizza?", file: "" },
         { id: 3, "from-user": false, type: "text", text: "Скільки коштує піца пепероні?", file: "" },
         { id: 4, "from-user": true, type: "text", text: "/speak", file: "" },
-        { id: 5, "from-user": false, type: "voice", duration: 2.6, file: "/voice1.mp4" },
+        { id: 5, "from-user": false, type: "voice", duration: 2.6, file: "./voice1.mp4" },
         { id: 6, "from-user": true, type: "text", text: "/alt", file: "" },
         {
             id: 7,
@@ -21,8 +21,8 @@
             ].join("\n")
         },
         { id: 8, "from-user": true, type: "text", text: "/speak", file: "" },
-        { id: 9, "from-user": false, type: "voice", size: "long", duration: 15, file: "/voice2.mp4" },
-        { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "/voice3.mp4" },
+        { id: 9, "from-user": false, type: "voice", size: "long", duration: 15, file: "./voice2.mp4" },
+        { id: 10, "from-user": true, type: "voice", duration: 2.15, file: "./voice3.mp4" },
         { id: 11, "from-user": false, type: "text", text: "Коли закривається метро?", file: "" }
     ];
 
@@ -34,7 +34,7 @@
     const messageDelay = 2000;
     const maxRetainedMessages = 50;
     const voiceFiles = new Map(messages.filter((message) => message.type === "voice")
-        .map((message, index) => [message.id, `/voice${index + 1}.mp4`]));
+        .map((message, index) => [message.id, `./voice${index + 1}.mp4`]));
     const pageStartTime = Date.now();
     const timestamps = new Map();
     let nextMessage = 0;

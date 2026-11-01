@@ -1,32 +1,26 @@
-@page "/"
-@model LanguageTools.Server.Pages.Index
-
-@{
-    Layout = null;
-}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LNDHX</title>
-    <link rel="stylesheet" href="/variables.css" />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/heading-hover.css" />
-    <link rel="stylesheet" href="/effect2.css" />
-    <link rel="stylesheet" href="/conversation-effect.css" />
-    <link rel="stylesheet" href="/reel-overlay.css" />
-    <script src="/effect2.js" defer></script>
-    <script src="/conversation-effect.js" defer></script>
-    <script src="/reel-overlay.js" defer></script>
+    <link rel="stylesheet" href="./variables.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./heading-hover.css" />
+    <link rel="stylesheet" href="./effect2.css" />
+    <link rel="stylesheet" href="./conversation-effect.css" />
+    <link rel="stylesheet" href="./reel-overlay.css" />
+    <script src="./effect2.js" defer></script>
+    <script src="./conversation-effect.js" defer></script>
+    <script src="./config.js" defer></script>
+    <script src="./reel-overlay.js" defer></script>
 </head>
 <body>
     <main id="landing-content" class="landing">
         <div class="hero">
             <h1><span class="heading-letter">L</span><span class="heading-letter">N</span><span class="heading-letter">G</span><span class="heading-letter">H</span><span class="heading-letter">X</span></h1>
             <p>Made with <span class="heart" data-hover-heart="kyiv" aria-label="blue heart">💙</span><span class="heart" data-hover-heart="ukraine" aria-label="yellow heart">💛</span> <span class="hero-location">in <span class="hover-word" data-hover-word="kyiv" data-hover-color="blue" data-latin="Kyiv" data-ukrainian="Київ"><span><span class="hover-letter" data-hover-color="blue" data-ukrainian="К">K</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="и">y</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="blue" data-ukrainian="в">v</span></span></span>, <span class="hover-word" data-hover-word="ukraine" data-hover-color="yellow" data-latin="Ukraine" data-ukrainian="Україна"><span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="У">U</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="к">k</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="р">r</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">a</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="ї">i</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="н">n</span><span class="hover-letter" data-hover-color="yellow" data-ukrainian="а">e</span></span></span></span></p>
-            <a class="cta" href="https://t.me/LangHacksBot">@@LangHacksBot <span class="cta-platform">on <span class="hover-word" data-hover-word="telegram" data-latin="Telegram" data-ukrainian="Телеграм"><span><span class="hover-letter" data-ukrainian="Т">T</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="л">l</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="г">g</span><span class="hover-letter" data-ukrainian="р">r</span><span class="hover-letter" data-ukrainian="а">a</span><span class="hover-letter" data-ukrainian="м">m</span></span></span></span></a>
+            <a class="cta" href="https://t.me/LangHacksBot">@LangHacksBot <span class="cta-platform">on <span class="hover-word" data-hover-word="telegram" data-latin="Telegram" data-ukrainian="Телеграм"><span><span class="hover-letter" data-ukrainian="Т">T</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="л">l</span><span class="hover-letter" data-ukrainian="е">e</span><span class="hover-letter" data-ukrainian="г">g</span><span class="hover-letter" data-ukrainian="р">r</span><span class="hover-letter" data-ukrainian="а">a</span><span class="hover-letter" data-ukrainian="м">m</span></span></span></span></a>
             <button class="cta cta--secondary" id="translate-reel" type="button" aria-haspopup="dialog">Translate a reel</button>
         </div>
         <section class="conversation" aria-label="Example Telegram conversation">
@@ -61,8 +55,7 @@
             <button class="reel-close" type="button" aria-label="Close reel translator">&#215;</button>
         </header>
         <div class="reel-body">
-            <form id="reel-form" method="post" action="/?handler=Translate">
-                @Html.AntiForgeryToken()
+            <form id="reel-form" method="post">
                 <p class="reel-intro">A reel worth understanding. Paste its link and choose your subtitle language.</p>
                 <label for="reel-url">Reel URL</label>
                 <input id="reel-url" name="url" type="url" placeholder="https://www.instagram.com/reel/…" required maxlength="4096" autocomplete="url" autofocus />

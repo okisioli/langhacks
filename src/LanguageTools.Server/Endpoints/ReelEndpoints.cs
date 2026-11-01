@@ -2,20 +2,22 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using LanguageTools.Server.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Http;
+using LanguageTools.Server.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace LanguageTools.Server.Pages;
+namespace LanguageTools.Server.Endpoints;
 
-public class Index(ReelSubmissionService reels, ILogger<Index> logger) : PageModel
+public static class ReelEndpoints
 {
-    public void OnGet()
-    {
-    }
+    public sealed record TranslateRequest(string? Url, string? Language);
 
-    public async Task<IActionResult> OnPostTranslateAsync(string? url, string? language)
+    public static async Task<IResult> TranslateAsync(
+        TranslateRequest request, ReelSubmissionService reels, FrontendOptions frontend,
+        ILogger<ReelSubmissionService> logger)
     {
+        string? url = request.Url;
+        string? language = request.Language;
         if (url == null || url.Length > 4096
             || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
@@ -32,8 +34,9 @@ public class Index(ReelSubmissionService reels, ILogger<Index> logger) : PageMod
 
         try
         {
-            string playerUrl = await reels.TranslateAsync(url, language);
-            return new JsonResult(new { playerUrl });
+            ReelTranslation translation = await reels.TranslateAsync(url, language);
+            return Results.Ok(new { playerUrl = translation.GetPlayerUrl(frontend.PublicBaseUrl),
+                translation.VideoUrl, translation.SubtitleUrl, translation.Language });
         }
         catch (Exception exception)
         {
@@ -46,6 +49,6 @@ public class Index(ReelSubmissionService reels, ILogger<Index> logger) : PageMod
         }
     }
 
-    private static JsonResult Error(string error, int statusCode) =>
-        new(new { error }) { StatusCode = statusCode };
+    private static IResult Error(string error, int statusCode) =>
+        Results.Json(new { error }, statusCode: statusCode);
 }

@@ -175,16 +175,16 @@
         progress.hidden = false;
         dialog.setAttribute('aria-busy', 'true');
         try {
-            const response = await fetch(form.action, {
+            const response = await fetch(new URL('api/reels/translate', window.languageToolsConfig.apiBaseUrl.replace(/\/?$/, '/')), {
                 method: 'POST',
-                body: new FormData(form),
-                headers: { Accept: 'application/json' }
+                body: JSON.stringify({ url: urlInput.value, language: languageInput.value }),
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' }
             });
             const data = response.headers.get('content-type')?.includes('application/json')
                 ? await response.json() : null;
             if (!response.ok || !data?.playerUrl) {
                 throw new Error(data?.error || (response.status === 400
-                    ? 'Your session may have expired. Refresh the page and try again.'
+                    ? 'Enter a public reel URL and a valid language name.'
                     : 'The server could not complete this request. Please try again.'));
             }
             player.dataset.url = data.playerUrl;

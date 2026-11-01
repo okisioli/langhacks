@@ -1,6 +1,10 @@
-@LanguageTools.Server_HostAddress = http://localhost:5262
+@server = http://localhost:9001
 
-GET {{LanguageTools.Server_HostAddress}}/weatherforecast/
+POST {{server}}/api/reels/translate
+Content-Type: application/json
 Accept: application/json
 
-###
+{
+  "url": "https://www.instagram.com/reel/replace-me/",
+  "language": "English"
+}
