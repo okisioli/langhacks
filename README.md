@@ -1,5 +1,10 @@
 # LanguageTools Server
 
+The instructions below use these two URL placeholders. Substitute their current values wherever referenced:
+
+- `FRONTEND_URL` = `https://langhacks.okisioli.chatgpt.site`
+- `BACKEND_URL` = `https://apps-lnghx.okisioli.xyz`
+
 ## Local development
 
 From the repository root, copy the environment template:
@@ -12,7 +17,7 @@ Set these values in `src/LanguageTools.Server/.env`:
 
 - `OpenAI__ApiKey` — OpenAI API key
 - `Telegram__BotToken` — Telegram bot token
-- `Frontend__PublicBaseUrl=https://langhacks.okisioli.chatgpt.site` — frontend address, used for Telegram player links and CORS (replaces `Telegram__PublicBaseUrl`)
+- `Frontend__PublicBaseUrl` — set to `FRONTEND_URL` — frontend address, used for Telegram player links and CORS (replaces `Telegram__PublicBaseUrl`)
 
 Start the server with Docker Compose:
 
@@ -26,8 +31,8 @@ For IDE or `dotnet run` launches, supply the same variables through the process 
 
 ## Deployment
 
-- **Frontend:** `https://langhacks.okisioli.chatgpt.site`. Set this as `Frontend__PublicBaseUrl` in the server's `.env`.
-- **Backend:** `https://apps-lnghx.okisioli.xyz`. Set `apiBaseUrl: 'https://apps-lnghx.okisioli.xyz'` in `src/LanguageTools.Server.Frontend/config.js` inside `window.languageToolsConfig`.
+- Set `Frontend__PublicBaseUrl` in the server's `.env` to `FRONTEND_URL`.
+- Set `window.languageToolsConfig.apiBaseUrl` in `src/LanguageTools.Server.Frontend/config.js` to `BACKEND_URL`.
 
 Keep the Cloudflare tunnel forwarding to `http://localhost:9001`. After changing server settings, recreate the container:
 
@@ -43,4 +48,4 @@ Register the Telegram webhook:
 ./scripts/set-telegram-webhook.ps1
 ```
 
-When prompted for the public domain, use `apps-lnghx.okisioli.xyz`; the script registers `https://apps-lnghx.okisioli.xyz/api/telegram/webhook`.
+When prompted for the public domain, use the hostname from `BACKEND_URL`; the script registers `<BACKEND_URL>/api/telegram/webhook`.
