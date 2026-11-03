@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using LanguageTools.Server.Endpoints;
 using System.Net.Http;
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
@@ -11,6 +13,7 @@ using LanguageTools.Server.Configuration;
 using LanguageTools.Server.Services;
 using LanguageTools.Server.Services.Telegram;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -36,19 +39,8 @@ var logger = LogManager.Setup()
 builder.Logging.ClearProviders();
 builder.Logging.AddNLog();
 
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddRazorPages()
-        .AddRazorRuntimeCompilation();
-}
-else
-{
-    builder.Services.AddRazorPages();
-}
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddRazorPages();
 
 OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
     builder.Configuration,
@@ -62,17 +54,25 @@ TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
     options => !string.IsNullOrWhiteSpace(options.BotToken),
     $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
 
-if (!Uri.TryCreate(telegramOptions.PublicBaseUrl, UriKind.Absolute, out Uri? publicBaseUri)
-    || (publicBaseUri.Scheme != Uri.UriSchemeHttp && publicBaseUri.Scheme != Uri.UriSchemeHttps))
-{
-    throw new InvalidOperationException(
-        $"Configuration value '{TelegramOptions.SectionName}:PublicBaseUrl' must be an absolute HTTP or HTTPS URL.");
-}
+FrontendOptions frontendOptions = GetRequiredOptions<FrontendOptions>(
+    builder.Configuration, FrontendOptions.SectionName,
+    options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
+        && string.IsNullOrEmpty(uri.UserInfo),
+    "Frontend:PublicBaseUrl must be an absolute HTTP or HTTPS frontend base URL without query or fragment.");
+
+string frontendOrigin = new Uri(frontendOptions.PublicBaseUrl).GetLeftPart(UriPartial.Authority);
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(new[] { frontendOrigin }.Concat(frontendOptions.AdditionalOrigins).ToArray())
+    .WithMethods("GET", "HEAD", "POST")
+    .WithHeaders("Content-Type", "Accept")));
 
 // Custom services
 
 builder.Services.AddSingleton(openAiOptions);
 builder.Services.AddSingleton(telegramOptions);
+builder.Services.AddSingleton(frontendOptions);
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
@@ -103,24 +103,25 @@ string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants
 Directory.CreateDirectory(fullPublicFolderPath);
 Directory.CreateDirectory(fullTempFolderPath);
 
+// CORS must run before static media so cross-origin video and subtitle requests receive headers.
+app.UseRouting();
+app.UseCors();
+
+var mediaContentTypes = new FileExtensionContentTypeProvider();
+mediaContentTypes.Mappings[".vtt"] = "text/vtt";
+
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(fullPublicFolderPath),
     RequestPath = Constants.PUBLIC_FOLDER_URL,
-    ServeUnknownFileTypes = true,
-    DefaultContentType = "application/octet-stream"
+    ContentTypeProvider = mediaContentTypes
 });
-app.UseStaticFiles(); // Keep this existing line to serve from wwwroot as well
-app.UseRouting();
-app.UseAuthorization();
 app.UseHttpsRedirection();
 
 var chatFactory = app.Services.GetRequiredService<ChatServiceFactory>();
 
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
-//app.MapGet("/api/telegram/view", () => Results.Content("<h1>Hello World</h1>", "text/html"));
-
-app.MapRazorPages();
+app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
 
 logger.Log(LogLevel.Info, "Server starting...");
 app.Run();

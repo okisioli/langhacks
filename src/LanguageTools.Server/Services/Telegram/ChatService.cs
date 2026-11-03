@@ -39,7 +39,7 @@ public class ChatService
         ISpeechService speechService,
         ReelSubmissionService reelSubmissionService,
         ITelegramBotClient botClient,
-        TelegramOptions telegramOptions,
+        FrontendOptions frontendOptions,
         TelegramWorkingMessageService workingMessageService)
     {
         this.chatId = chatId;
@@ -50,7 +50,7 @@ public class ChatService
         this.reelSubmissionService = reelSubmissionService;
         this.botClient = botClient;
         this.workingMessageService = workingMessageService;
-        publicBaseUrl = telegramOptions.PublicBaseUrl.TrimEnd('/');
+        publicBaseUrl = frontendOptions.PublicBaseUrl.TrimEnd('/');
 
         chatStateManager = new ChatStateManager();
     }
@@ -164,9 +164,9 @@ public class ChatService
     {
         try
         {
-            string playerUrl = await reelSubmissionService.TranslateAsync(
+            ReelTranslation translation = await reelSubmissionService.TranslateAsync(
                 uri.AbsoluteUri, chatStateManager.GetTargetLanguage(chatId));
-            await SendReply(publicBaseUrl + playerUrl);
+            await SendReply(translation.GetPlayerUrl(publicBaseUrl));
         }
         catch (Exception exception)
         {

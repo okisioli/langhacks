@@ -21,7 +21,7 @@ public sealed class ReelSubmissionService(
 
     public void EndWebRequest() => webSlots.Release();
 
-    public async Task<string> TranslateAsync(string url, string language)
+    public async Task<ReelTranslation> TranslateAsync(string url, string language)
     {
         string? videoFile = null;
         string? audioFile = null;
@@ -52,8 +52,7 @@ public sealed class ReelSubmissionService(
             videoFile = null;
             convertedSubtitlesFile = null;
 
-            return "/api/telegram/view?v=" + Uri.EscapeDataString(Path.GetFileNameWithoutExtension(outputFile))
-                + "&lang=translated&label=" + Uri.EscapeDataString(language);
+            return new ReelTranslation(Path.GetFileNameWithoutExtension(outputFile), language);
         }
         finally
         {
