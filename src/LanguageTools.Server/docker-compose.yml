@@ -10,4 +10,4 @@ services:
       - "9001:8080"
     env_file:
       - .env
-    restart: unless-stopped
+    restart: "no"
