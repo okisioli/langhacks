@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Threading.Tasks;
+using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services.Interfaces;
 using OpenAI.Audio;
 
@@ -15,11 +16,20 @@ public class SpeechServiceOpenAI : ISpeechService
     public bool Timestamps { get; set; }
 
     public SpeechServiceOpenAI(string apiKey, string? systemPrompt = null)
+        : this(apiKey, OpenAiOptions.DefaultTranscriptionModel, OpenAiOptions.DefaultTextToSpeechModel, systemPrompt)
+    {
+    }
+
+    public SpeechServiceOpenAI(
+        string apiKey,
+        string transcriptionModel,
+        string textToSpeechModel,
+        string? systemPrompt = null)
     {
         this.systemPrompt = systemPrompt ?? string.Empty;
         
-        speechToTextClient = new(model: "whisper-1", apiKey);
-        textToSpeechClient = new(model: "tts-1", apiKey);
+        speechToTextClient = new(transcriptionModel, apiKey);
+        textToSpeechClient = new(textToSpeechModel, apiKey);
     }
 
     public async Task<string> TranscribeFile(string audioFilePath)

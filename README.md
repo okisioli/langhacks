@@ -29,6 +29,8 @@ The server is available at **http://localhost:9001**. If using a tunnel, forward
 
 For IDE or `dotnet run` launches, supply the same variables through the process environment (`.env` files are not loaded automatically by ASP.NET). Direct local runs also require **FFmpeg** and **yt-dlp** on `PATH`.
 
+The server's `appsettings.json` defines the OpenAI models. To override them for a deployment, set `OpenAI__ChatModel`, `OpenAI__TranscriptionModel`, or `OpenAI__TextToSpeechModel` in the environment. The transcription model must support plain-text and SRT output for the Telegram and reel workflows.
+
 ## Deployment
 
 - Set `Frontend__PublicBaseUrl` in the server's `.env` to `FRONTEND_URL`.

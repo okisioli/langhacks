@@ -35,7 +35,11 @@ public sealed class ReelSubmissionService(
             audioFile = await audioExtractService.ExtractAudio(videoFile);
 
             // Timestamp options belong to this operation, not the bot's shared speech client.
-            var speechService = new SpeechServiceOpenAI(options.ApiKey, Constants.PROMPT_REEL_TRANSCRIPT)
+            var speechService = new SpeechServiceOpenAI(
+                options.ApiKey,
+                options.TranscriptionModel,
+                options.TextToSpeechModel,
+                Constants.PROMPT_REEL_TRANSCRIPT)
             {
                 Timestamps = true
             };

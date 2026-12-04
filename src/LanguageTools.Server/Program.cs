@@ -80,8 +80,12 @@ builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFol
 builder.Services.AddSingleton<ReelSubmissionService>();
 
 builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
-builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey));
-builder.Services.AddSingleton<ISpeechService>(_ => new SpeechServiceOpenAI(openAiOptions.ApiKey, Constants.PROMPT_REEL_TRANSCRIPT));
+builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey, openAiOptions.ChatModel));
+builder.Services.AddSingleton<ISpeechService>(_ => new SpeechServiceOpenAI(
+    openAiOptions.ApiKey,
+    openAiOptions.TranscriptionModel,
+    openAiOptions.TextToSpeechModel,
+    Constants.PROMPT_REEL_TRANSCRIPT));
 
 builder.Services.AddSingleton<ChatServiceFactory>();
 builder.Services.AddSingleton<TelegramWorkingMessageService>();
