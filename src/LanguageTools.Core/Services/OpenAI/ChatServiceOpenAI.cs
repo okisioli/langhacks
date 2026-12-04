@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services.Interfaces;
 using OpenAI.Chat;
 
@@ -9,7 +10,7 @@ namespace LanguageTools.Core.Services.OpenAI;
 
 public class ChatServiceOpenAI : IChatService
 {
-    public const string DefaultModel = "gpt-4.1-mini";
+    public const string DefaultModel = OpenAiOptions.DefaultChatModel;
 
     private readonly ChatClient client;
     private readonly string model;
