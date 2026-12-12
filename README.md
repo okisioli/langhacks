@@ -1,9 +1,6 @@
 # LanguageTools Server
 
-The instructions below use these two URL placeholders. Substitute their current values wherever referenced:
-
-- `FRONTEND_URL` = `https://langhacks.okisioli.chatgpt.site`
-- `BACKEND_URL` = `https://apps-lnghx.okisioli.xyz`
+ASP.NET Core serves the Welcome page at `/`, the reel translation API, the Telegram webhook, and the Razor video player at `/view/{id}`. The Welcome page and its assets live in `src/LanguageTools.Server/wwwroot`.
 
 ## Local development
 
@@ -13,36 +10,23 @@ From the repository root, copy the environment template:
 Copy-Item .\src\LanguageTools.Server\.env.example .\src\LanguageTools.Server\.env
 ```
 
-Set these values in `src/LanguageTools.Server/.env`:
+Set `OpenAI__ApiKey` and `Telegram__BotToken` in the server's `.env`. Leave `Server__PublicBaseUrl` as `http://localhost:9001` for local playback.
 
-- `OpenAI__ApiKey` — OpenAI API key
-- `Telegram__BotToken` — Telegram bot token
-- `Frontend__PublicBaseUrl` — set to `FRONTEND_URL` — frontend address, used for Telegram player links and CORS (replaces `Telegram__PublicBaseUrl`)
-
-Start the server with Docker Compose:
+Start the server with Docker Compose and open [Welcome](http://localhost:9001):
 
 ```powershell
 docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build
 ```
 
-The server is available at **http://localhost:9001**. If using a tunnel, forward it to that address. The container listens on port `8080`, mapped to host port `9001`.
-
-For IDE or `dotnet run` launches, supply the same variables through the process environment (`.env` files are not loaded automatically by ASP.NET). Direct local runs also require **FFmpeg** and **yt-dlp** on `PATH`.
-
-The server's `appsettings.json` defines the OpenAI models. To override them for a deployment, set `OpenAI__ChatModel`, `OpenAI__TranscriptionModel`, or `OpenAI__TextToSpeechModel` in the environment. The transcription model must support plain-text and SRT output for the Telegram and reel workflows.
+The container listens on port `8080`, mapped to host port `9001`. For IDE or `dotnet run` launches, supply the same settings through the process environment and match `Server__PublicBaseUrl` to the server's listening URL. Direct local runs require **FFmpeg** and **yt-dlp** on `PATH`.
 
 ## Deployment
 
-- Set `Frontend__PublicBaseUrl` in the server's `.env` to `FRONTEND_URL`.
-- Set `window.languageToolsConfig.apiBaseUrl` in `src/LanguageTools.Server.Frontend/config.js` to `BACKEND_URL`.
-
-Keep the Cloudflare tunnel forwarding to `http://localhost:9001`. After changing server settings, recreate the container:
+Keep the Cloudflare tunnel forwarding to `http://localhost:9001` and set `Server__PublicBaseUrl` in the server's `.env` to the public tunnel URL. Use that URL to open the Welcome page and share Telegram playback links. Recreate the container after changing the settings or site assets:
 
 ```powershell
 docker compose -f ./src/LanguageTools.Server/docker-compose.yml up -d --build
 ```
-
-The frontend folder contains plain HTML, CSS, JavaScript, and media; no build is required. Redeploy it through ChatGPT Sites after frontend changes. A GitHub push alone does not update the hosted Site. No localhost frontend configuration is needed when using these URLs.
 
 Register the Telegram webhook:
 
@@ -50,4 +34,4 @@ Register the Telegram webhook:
 ./scripts/set-telegram-webhook.ps1
 ```
 
-When prompted for the public domain, use the hostname from `BACKEND_URL`; the script registers `<BACKEND_URL>/api/telegram/webhook`.
+When prompted, enter the public tunnel hostname. The script registers the `/api/telegram/webhook` path.

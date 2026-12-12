@@ -1,3 +1,8 @@
+@page "/view/{id:guid}"
+@model LanguageTools.Server.Pages.ViewModel
+@{
+    Layout = null;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,12 +15,14 @@
         video { max-width: 100%; max-height: 100vh; width: auto; height: auto; }
         #player-error { padding: 1rem; }
     </style>
-    <script src="./config.js" defer></script>
-    <script src="./player.js" defer></script>
+    <script src="@Url.Content("~/player.js")" defer></script>
 </head>
 <body>
     <div class="video-container">
-        <video id="reel-video" controls playsinline crossorigin="anonymous" hidden>
+        <video id="reel-video" controls playsinline>
+            <source src="@Url.Content("~" + Model.Reel.VideoUrl)" type="video/mp4" />
+            <track src="@Url.Content("~" + Model.Reel.SubtitleUrl)" kind="subtitles" srclang="und"
+                   label="@Model.Reel.Language" default />
             Your browser does not support the video tag.
         </video>
         <p id="player-error" role="alert" hidden></p>

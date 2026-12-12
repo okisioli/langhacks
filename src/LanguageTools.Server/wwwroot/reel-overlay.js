@@ -175,7 +175,7 @@
         progress.hidden = false;
         dialog.setAttribute('aria-busy', 'true');
         try {
-            const response = await fetch(new URL('api/reels/translate', window.languageToolsConfig.apiBaseUrl.replace(/\/?$/, '/')), {
+            const response = await fetch('/api/reels/translate', {
                 method: 'POST',
                 body: JSON.stringify({ url: urlInput.value, language: languageInput.value }),
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json' }

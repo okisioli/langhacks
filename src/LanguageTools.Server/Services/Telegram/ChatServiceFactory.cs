@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
@@ -33,7 +33,7 @@ public class ChatServiceFactory
             serviceProvider.GetRequiredService<ISpeechService>(),
             serviceProvider.GetRequiredService<ReelSubmissionService>(),
             serviceProvider.GetRequiredService<ITelegramBotClient>(),
-            serviceProvider.GetRequiredService<FrontendOptions>(),
+            serviceProvider.GetRequiredService<ServerOptions>(),
             serviceProvider.GetRequiredService<TelegramWorkingMessageService>());
     }
 }
