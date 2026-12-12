@@ -13,7 +13,7 @@ public static class ReelEndpoints
     public sealed record TranslateRequest(string? Url, string? Language);
 
     public static async Task<IResult> TranslateAsync(
-        TranslateRequest request, ReelSubmissionService reels, FrontendOptions frontend,
+        TranslateRequest request, ReelSubmissionService reels, ServerOptions server,
         ILogger<ReelSubmissionService> logger)
     {
         string? url = request.Url;
@@ -35,7 +35,7 @@ public static class ReelEndpoints
         try
         {
             ReelTranslation translation = await reels.TranslateAsync(url, language);
-            return Results.Ok(new { playerUrl = translation.GetPlayerUrl(frontend.PublicBaseUrl),
+            return Results.Ok(new { playerUrl = translation.GetPlayerUrl(server.PublicBaseUrl),
                 translation.VideoUrl, translation.SubtitleUrl, translation.Language });
         }
         catch (Exception exception)

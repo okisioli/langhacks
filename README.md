@@ -17,7 +17,8 @@ Set these values in `src/LanguageTools.Server/.env`:
 
 - `OpenAI__ApiKey` — OpenAI API key
 - `Telegram__BotToken` — Telegram bot token
-- `Frontend__PublicBaseUrl` — set to `FRONTEND_URL` — frontend address, used for Telegram player links and CORS (replaces `Telegram__PublicBaseUrl`)
+- `Frontend__PublicBaseUrl` — set to `FRONTEND_URL` — welcome site address, used for CORS.
+- `Server__PublicBaseUrl` — use `http://localhost:9001` for local playback or `BACKEND_URL` for public Telegram and web player links.
 
 Start the server with Docker Compose:
 
@@ -34,7 +35,8 @@ The server's `appsettings.json` defines the OpenAI models. To override them for 
 ## Deployment
 
 - Set `Frontend__PublicBaseUrl` in the server's `.env` to `FRONTEND_URL`.
-- Set `window.languageToolsConfig.apiBaseUrl` in `src/LanguageTools.Server.Frontend/config.js` to `BACKEND_URL`.
+- Set `Server__PublicBaseUrl` in the same file to `BACKEND_URL`.
+- Set `window.languageToolsConfig.apiBaseUrl` in `src/LanguageTools.Welcome/config.js` to `BACKEND_URL`.
 
 Keep the Cloudflare tunnel forwarding to `http://localhost:9001`. After changing server settings, recreate the container:
 
@@ -42,7 +44,7 @@ Keep the Cloudflare tunnel forwarding to `http://localhost:9001`. After changing
 docker compose -f ./src/LanguageTools.Server/docker-compose.yml up -d --build
 ```
 
-The frontend folder contains plain HTML, CSS, JavaScript, and media; no build is required. Redeploy it through ChatGPT Sites after frontend changes. A GitHub push alone does not update the hosted Site. No localhost frontend configuration is needed when using these URLs.
+`LanguageTools.Welcome` contains plain HTML, CSS, JavaScript, and media and requires no build. ASP.NET Core serves the video player and its assets. Redeploy it through ChatGPT Sites after frontend changes. A GitHub push alone does not update the hosted Site. No localhost frontend configuration is needed when using these URLs.
 
 Register the Telegram webhook:
 

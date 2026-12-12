@@ -39,7 +39,7 @@ public class ChatService
         ISpeechService speechService,
         ReelSubmissionService reelSubmissionService,
         ITelegramBotClient botClient,
-        FrontendOptions frontendOptions,
+        ServerOptions serverOptions,
         TelegramWorkingMessageService workingMessageService)
     {
         this.chatId = chatId;
@@ -50,7 +50,7 @@ public class ChatService
         this.reelSubmissionService = reelSubmissionService;
         this.botClient = botClient;
         this.workingMessageService = workingMessageService;
-        publicBaseUrl = frontendOptions.PublicBaseUrl.TrimEnd('/');
+        publicBaseUrl = serverOptions.PublicBaseUrl;
 
         chatStateManager = new ChatStateManager();
     }

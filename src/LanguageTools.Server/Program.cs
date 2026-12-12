@@ -62,6 +62,14 @@ FrontendOptions frontendOptions = GetRequiredOptions<FrontendOptions>(
         && string.IsNullOrEmpty(uri.UserInfo),
     "Frontend:PublicBaseUrl must be an absolute HTTP or HTTPS frontend base URL without query or fragment.");
 
+ServerOptions serverOptions = GetRequiredOptions<ServerOptions>(
+    builder.Configuration, ServerOptions.SectionName,
+    options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
+        && string.IsNullOrEmpty(uri.UserInfo),
+    "Server:PublicBaseUrl must be an absolute HTTP or HTTPS server base URL without query or fragment.");
+
 string frontendOrigin = new Uri(frontendOptions.PublicBaseUrl).GetLeftPart(UriPartial.Authority);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(new[] { frontendOrigin }.Concat(frontendOptions.AdditionalOrigins).ToArray())
@@ -72,7 +80,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 builder.Services.AddSingleton(openAiOptions);
 builder.Services.AddSingleton(telegramOptions);
-builder.Services.AddSingleton(frontendOptions);
+builder.Services.AddSingleton(serverOptions);
 builder.Services.AddSingleton<AudioExtractService>();
 builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
@@ -114,6 +122,7 @@ app.UseCors();
 var mediaContentTypes = new FileExtensionContentTypeProvider();
 mediaContentTypes.Mappings[".vtt"] = "text/vtt";
 
+app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(fullPublicFolderPath),

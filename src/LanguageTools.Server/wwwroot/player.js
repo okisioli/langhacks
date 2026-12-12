@@ -12,13 +12,12 @@
         return;
     }
     try {
-        const baseUrl = window.languageToolsConfig.apiBaseUrl.replace(/\/?$/, '/');
         const source = document.createElement('source');
-        source.src = new URL(`public/${id}.mp4`, baseUrl).href;
+        source.src = `./public/${id}.mp4`;
         source.type = 'video/mp4';
         source.addEventListener('error', () => showError('The video could not be loaded. It may no longer be available.'));
         const track = document.createElement('track');
-        track.src = new URL(`public/${id}.translated.vtt`, baseUrl).href;
+        track.src = `./public/${id}.translated.vtt`;
         track.kind = 'subtitles';
         track.srclang = 'und';
         track.label = query.get('label') || 'Translated';
@@ -28,6 +27,6 @@
         video.hidden = false;
         video.load();
     } catch {
-        showError('The player backend URL is not configured correctly.');
+        showError('The player could not be initialized.');
     }
 })();
