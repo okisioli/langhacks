@@ -41,6 +41,7 @@ builder.Logging.AddNLog();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddRazorPages();
 
 OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
     builder.Configuration,
@@ -133,6 +134,7 @@ app.UseHttpsRedirection();
 
 var chatFactory = app.Services.GetRequiredService<ChatServiceFactory>();
 
+app.MapRazorPages();
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
 

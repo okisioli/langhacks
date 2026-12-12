@@ -44,7 +44,7 @@ Keep the Cloudflare tunnel forwarding to `http://localhost:9001`. After changing
 docker compose -f ./src/LanguageTools.Server/docker-compose.yml up -d --build
 ```
 
-`LanguageTools.Welcome` contains plain HTML, CSS, JavaScript, and media and requires no build. ASP.NET Core serves the video player and its assets. Redeploy it through ChatGPT Sites after frontend changes. A GitHub push alone does not update the hosted Site. No localhost frontend configuration is needed when using these URLs.
+`LanguageTools.Welcome` contains plain HTML, CSS, JavaScript, and media and requires no build. ASP.NET Core serves the video player at `/view/{id}` and hosts its assets. Redeploy it through ChatGPT Sites after frontend changes. A GitHub push alone does not update the hosted Site. No localhost frontend configuration is needed when using these URLs.
 
 Register the Telegram webhook:
 

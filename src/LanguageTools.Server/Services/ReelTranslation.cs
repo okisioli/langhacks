@@ -8,6 +8,6 @@ public sealed record ReelTranslation(string Id, string Language)
     public string SubtitleUrl => $"/public/{Id}.translated.vtt";
 
     public string GetPlayerUrl(string serverBaseUrl) =>
-        serverBaseUrl.TrimEnd('/') + "/view.html?v=" + Uri.EscapeDataString(Id)
-        + "&label=" + Uri.EscapeDataString(Language);
+        serverBaseUrl.TrimEnd('/') + "/view/" + Uri.EscapeDataString(Id)
+        + "?label=" + Uri.EscapeDataString(Language);
 }
