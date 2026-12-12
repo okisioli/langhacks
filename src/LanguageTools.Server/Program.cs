@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using LanguageTools.Server.Endpoints;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -55,14 +54,6 @@ TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
     options => !string.IsNullOrWhiteSpace(options.BotToken),
     $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
 
-FrontendOptions frontendOptions = GetRequiredOptions<FrontendOptions>(
-    builder.Configuration, FrontendOptions.SectionName,
-    options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-        && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
-        && string.IsNullOrEmpty(uri.UserInfo),
-    "Frontend:PublicBaseUrl must be an absolute HTTP or HTTPS frontend base URL without query or fragment.");
-
 ServerOptions serverOptions = GetRequiredOptions<ServerOptions>(
     builder.Configuration, ServerOptions.SectionName,
     options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
@@ -70,12 +61,6 @@ ServerOptions serverOptions = GetRequiredOptions<ServerOptions>(
         && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
         && string.IsNullOrEmpty(uri.UserInfo),
     "Server:PublicBaseUrl must be an absolute HTTP or HTTPS server base URL without query or fragment.");
-
-string frontendOrigin = new Uri(frontendOptions.PublicBaseUrl).GetLeftPart(UriPartial.Authority);
-builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
-    .WithOrigins(new[] { frontendOrigin }.Concat(frontendOptions.AdditionalOrigins).ToArray())
-    .WithMethods("GET", "HEAD", "POST")
-    .WithHeaders("Content-Type", "Accept")));
 
 // Custom services
 
@@ -116,13 +101,10 @@ string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants
 Directory.CreateDirectory(fullPublicFolderPath);
 Directory.CreateDirectory(fullTempFolderPath);
 
-// CORS must run before static media so cross-origin video and subtitle requests receive headers.
-app.UseRouting();
-app.UseCors();
-
 var mediaContentTypes = new FileExtensionContentTypeProvider();
 mediaContentTypes.Mappings[".vtt"] = "text/vtt";
 
+app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
