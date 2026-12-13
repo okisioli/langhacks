@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;

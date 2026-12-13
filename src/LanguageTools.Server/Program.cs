@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using LanguageTools.Server.Endpoints;
 using System.Net.Http;
