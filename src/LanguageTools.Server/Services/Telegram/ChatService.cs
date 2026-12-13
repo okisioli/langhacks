@@ -78,6 +78,8 @@ public class ChatService
         {
             if (GetReelUri(msg.Text) is { } reelUri)
                 await ProcessReelUrl(msg, reelUri);
+            else if (msg.Text is { } command && command.StartsWith('/'))
+                await HandleSlashCommand(msg, command);
             else
                 await workingMessageService.RunAsync(msg, () => HandleMessageAsync(msg));
         }
@@ -113,9 +115,6 @@ public class ChatService
                 break;
             case MessageType.VideoNote:
                 await ProcessVideoNote(msg.VideoNote!);
-                break;
-            case MessageType.Text when msg.Text?.StartsWith('/') ?? false:
-                await HandleSlashCommand(msg.Text);
                 break;
             case MessageType.Text when Uri.TryCreate(msg.Text, UriKind.Absolute, out _):
                 await botClient.SendMessage(chatId, "To translate a reel, use /reel followed by its URL: /reel https://example.com/video");
@@ -207,14 +206,15 @@ public class ChatService
         return translation;
     }
     
-    private async Task HandleSlashCommand(string command)
+    private async Task HandleSlashCommand(Message msg, string command)
     {
-        if (!command.StartsWith('/'))
-            return;
-        
+        Console.WriteLine($"From: {msg.From?.Username}");
+        Console.WriteLine($"Text: {msg.Text}");
+
         string[] split = SplitCommand(command);
         string lastMessage = chatStateManager.GetLastMessage(chatId);
 
+        // Commands opt into the working message where they start long-running work.
         switch (split.Length == 0 ? string.Empty : split[0].ToLowerInvariant())
         {
             case "to" when split.Length == 2:
@@ -223,21 +223,25 @@ public class ChatService
                 break;
             
             case "alt" when !string.IsNullOrEmpty(lastMessage):
-                string alternative = await translateService.Reformulate(await EnsureTranslationAsync(),
-                    chatStateManager.GetTargetLanguage(chatId));
-                chatStateManager.SetLastReply(chatId, alternative);
-                await botClient.SendMessage(chatId, alternative);
+                await workingMessageService.RunAsync(msg, async () =>
+                {
+                    string alternative = await translateService.Reformulate(await EnsureTranslationAsync(),
+                        chatStateManager.GetTargetLanguage(chatId));
+                    chatStateManager.SetLastReply(chatId, alternative);
+                    await botClient.SendMessage(chatId, alternative);
+                });
                 break;
             
             case "speak" when !string.IsNullOrEmpty(lastMessage):
-            {
-                await EnsureTranslationAsync();
-                var voiceMessage = await speechService.GenerateSpeech(chatStateManager.GetLastReply(chatId));
-                using var stream = new MemoryStream(voiceMessage.ToArray());
-                var inputFile = new InputFileStream(stream, fileName: "voice.ogg");
-                await botClient.SendVoice(chatId, inputFile);
+                await workingMessageService.RunAsync(msg, async () =>
+                {
+                    await EnsureTranslationAsync();
+                    var voiceMessage = await speechService.GenerateSpeech(chatStateManager.GetLastReply(chatId));
+                    using var stream = new MemoryStream(voiceMessage.ToArray());
+                    var inputFile = new InputFileStream(stream, fileName: "voice.ogg");
+                    await botClient.SendVoice(chatId, inputFile);
+                });
                 break;
-            }
             
             case "reel":
                 await botClient.SendMessage(chatId, "Use /reel followed by a valid HTTP or HTTPS URL: /reel https://example.com/video");
