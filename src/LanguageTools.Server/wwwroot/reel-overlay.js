@@ -7,9 +7,11 @@
     const languageFlag = document.getElementById('reel-language-flag');
     const languageList = document.getElementById('reel-languages');
     const progress = document.getElementById('reel-progress');
+    const progressMessage = document.getElementById('reel-progress-message');
     const error = document.getElementById('reel-error');
     const result = document.getElementById('reel-result');
     const player = document.getElementById('reel-player');
+    const pendingJobKey = 'langhacks.reel-status-url';
     let busy = false;
     let activeIndex = -1;
     let filteredLanguages = [];
@@ -164,29 +166,66 @@
         urlInput.focus();
     });
 
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-        if (busy || !form.reportValidity()) return;
+    function savePendingJob(statusUrl) {
+        try {
+            if (statusUrl) sessionStorage.setItem(pendingJobKey, statusUrl);
+            else sessionStorage.removeItem(pendingJobKey);
+        } catch {
+            // Progress still works if browser storage is disabled.
+        }
+    }
+
+    async function readResponse(response) {
+        const data = response.headers.get('content-type')?.includes('application/json')
+            ? await response.json() : null;
+        if (!response.ok || !data) {
+            throw new Error(data?.error || 'The server could not complete this request. Please try again.');
+        }
+        return data;
+    }
+
+    async function waitForResult(statusUrl) {
+        while (true) {
+            let response;
+            try {
+                response = await fetch(statusUrl, { headers: { Accept: 'application/json' } });
+            } catch (exception) {
+                if (!(exception instanceof TypeError)) throw exception;
+            }
+
+            if (!response || response.status >= 500) {
+                progressMessage.textContent = 'Reconnecting to reel processing…';
+            } else {
+                const status = await readResponse(response);
+                if (status.error) throw new Error(status.error);
+                if (status.result?.playerUrl) return status.result;
+                if (status.message && progressMessage.textContent !== status.message)
+                    progressMessage.textContent = status.message;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+
+    async function trackJob(statusUrl) {
         busy = true;
         closeLanguages();
         error.hidden = true;
         result.hidden = true;
         form.hidden = true;
         progress.hidden = false;
-        dialog.setAttribute('aria-busy', 'true');
+        progressMessage.textContent = statusUrl ? 'Checking reel progress' : 'Submitting reel';
         try {
-            const response = await fetch('/api/reels/translate', {
-                method: 'POST',
-                body: JSON.stringify({ url: urlInput.value, language: languageInput.value }),
-                headers: { Accept: 'application/json', 'Content-Type': 'application/json' }
-            });
-            const data = response.headers.get('content-type')?.includes('application/json')
-                ? await response.json() : null;
-            if (!response.ok || !data?.playerUrl) {
-                throw new Error(data?.error || (response.status === 400
-                    ? 'Enter a public reel URL and a valid language name.'
-                    : 'The server could not complete this request. Please try again.'));
+            if (!statusUrl) {
+                const response = await fetch('/api/reels/jobs', {
+                    method: 'POST',
+                    body: JSON.stringify({ url: urlInput.value, language: languageInput.value }),
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/json' }
+                });
+                ({ statusUrl } = await readResponse(response));
+                savePendingJob(statusUrl);
             }
+            const data = await waitForResult(statusUrl);
             player.dataset.url = data.playerUrl;
             if (dialog.open) player.src = data.playerUrl;
             result.hidden = false;
@@ -199,10 +238,26 @@
             error.hidden = false;
             if (dialog.open) urlInput.focus();
         } finally {
+            savePendingJob(null);
             busy = false;
             progress.hidden = true;
-            dialog.removeAttribute('aria-busy');
         }
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!busy && form.reportValidity()) void trackJob();
     });
+
     updateFlag();
+    let pendingStatusUrl;
+    try {
+        pendingStatusUrl = sessionStorage.getItem(pendingJobKey);
+    } catch {
+        // A stored job is optional.
+    }
+    if (pendingStatusUrl) {
+        dialog.showModal();
+        void trackJob(pendingStatusUrl);
+    }
 })();

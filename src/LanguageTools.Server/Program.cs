@@ -42,6 +42,7 @@ builder.Logging.AddNLog();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRazorPages();
+builder.Services.AddMemoryCache();
 builder.Services.AddLanguagePrompts();
 
 OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
@@ -74,6 +75,8 @@ builder.Services.AddSingleton<TranslateService>();
 builder.Services.AddSingleton<ReelTranslateService>();;
 builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFolderPath()));
 builder.Services.AddSingleton<ReelSubmissionService>();
+builder.Services.AddSingleton<WebReelJobService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<WebReelJobService>());
 
 builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
 builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey, openAiOptions.ChatModel));
@@ -121,6 +124,8 @@ var chatFactory = app.Services.GetRequiredService<ChatServiceFactory>();
 app.MapRazorPages();
 app.MapPost("/api/telegram/webhook", OnUpdateReceived);
 app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
+app.MapPost("/api/reels/jobs", ReelEndpoints.Start);
+app.MapGet("/api/reels/jobs/{id:guid}", ReelEndpoints.Status);
 
 logger.Log(LogLevel.Info, "Server starting...");
 app.Run();

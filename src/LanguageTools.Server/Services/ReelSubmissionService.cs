@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
+using Microsoft.Extensions.Logging;
 using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Server.Services;
@@ -15,15 +15,27 @@ public sealed class ReelSubmissionService(
     AudioExtractService audioExtractService,
     ReelTranslateService translateService,
     ReelDownloadService downloadService,
-    IPromptProvider prompts)
+    IPromptProvider prompts,
+    ILogger<ReelSubmissionService> logger)
 {
-    private readonly SemaphoreSlim webSlots = new(2);
+    private const string FailureMessage =
+        "We couldn't process this reel. Check that the link is public and downloadable, then try again.";
 
-    public bool TryBeginWebRequest() => webSlots.Wait(0);
+    public async Task RunAsync(ReelJob job, string url, string language)
+    {
+        try
+        {
+            ReelTranslation result = await TranslateAsync(job, url, language);
+            job.Update(new(ReelJobStage.Completed, Result: result));
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Reel job {JobId} failed during {Stage}.", job.Id, job.Snapshot.Stage);
+            job.Update(new(ReelJobStage.Failed, Error: FailureMessage));
+        }
+    }
 
-    public void EndWebRequest() => webSlots.Release();
-
-    public async Task<ReelTranslation> TranslateAsync(string url, string language)
+    private async Task<ReelTranslation> TranslateAsync(ReelJob job, string url, string language)
     {
         string? videoFile = null;
         string? audioFile = null;
@@ -32,10 +44,13 @@ public sealed class ReelSubmissionService(
 
         try
         {
+            job.Update(new(ReelJobStage.Downloading));
             videoFile = await downloadService.DownloadVideo(url)
                 ?? throw new InvalidOperationException("The video could not be downloaded.");
+            job.Update(new(ReelJobStage.ExtractingAudio));
             audioFile = await audioExtractService.ExtractAudio(videoFile);
 
+            job.Update(new(ReelJobStage.Transcribing));
             // Timestamp options belong to this operation, not the bot's shared speech client.
             var speechService = new SpeechServiceOpenAI(
                 options.ApiKey,
@@ -46,6 +61,7 @@ public sealed class ReelSubmissionService(
                 Timestamps = true
             };
             string transcript = await speechService.TranscribeFile(audioFile);
+            job.Update(new(ReelJobStage.Translating));
             string translation = await translateService.TranslateReel(transcript, language);
 
             // User-entered language names must never become filesystem paths.
