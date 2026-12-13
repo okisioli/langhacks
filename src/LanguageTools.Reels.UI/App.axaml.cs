@@ -10,6 +10,7 @@ using LanguageTools.Reels.UI.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Reels.UI;
 
@@ -30,7 +31,9 @@ public sealed partial class App : Application
 
             services = new ServiceCollection()
                 .AddLogging(logging => logging.AddConsole())
-                .AddSingleton(new ReelProcessingService(outputPath, options.ApiKey))
+                .AddLanguagePrompts()
+                .AddSingleton(serviceProvider => new ReelProcessingService(
+                    outputPath, options.ApiKey, serviceProvider.GetRequiredService<IPromptProvider>()))
                 .AddSingleton<DownloadsViewModel>()
                 .AddSingleton(serviceProvider => new MainWindow
                 {

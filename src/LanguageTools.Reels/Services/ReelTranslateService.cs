@@ -1,20 +1,14 @@
 ﻿using System.Threading.Tasks;
+using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Reels.Services;
 
-public class ReelTranslateService(TranslateService translateService)
+public class ReelTranslateService(TranslateService translateService, IPromptProvider prompts)
 {
-    private const string AdditionalContext =
-        """
-        The input is SRT subtitles for a short-form social-media video.
-        Multiple speakers may interact, use slang, or switch languages; use nearby
-        cues as context. Preserve cue numbers, timestamps, and cue boundaries exactly.
-        Translate only spoken text and preserve proper names.
-        """;
-
     public async Task<string> TranslateReel(string transcription, string targetLanguage)
     {
-        return await translateService.Translate(transcription, targetLanguage, AdditionalContext);
+        return await translateService.Translate(transcription, targetLanguage, prompts.Get(LanguagePrompts.ReelTranslation));
     }
 }

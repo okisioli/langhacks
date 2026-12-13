@@ -1,43 +1,24 @@
 ﻿using System;
 using System.Threading.Tasks;
+using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services.Interfaces;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Core.Services;
 
-public class TranslateService(IChatService chatService)
+public class TranslateService(IChatService chatService, IPromptProvider prompts)
 {
-    private const string SystemPromptDetectLanguage =
-        """
-        Identify the predominant spoken language in the provided text.
-        Ignore subtitle numbers, timestamps, and formatting.
-        Respond with only its two-letter ISO 639-1 language code.
-        """;
-    
-    private const string SystemPromptReformulate =
-        """
-        Given this sentence or piece of text, please provide any alternative way
-        of expressing the same thing, using different words. The goal is for the user
-        to learn a language, and there's always multiple ways of saying the same thing.
-        """ ;
-    
-    private static string SystemPromptTranslate(string targetLanguage) =>
-        $"""
-         Please always respond by translating the provided message into the following language: {targetLanguage}.
-         Please never 'reply' or 'answer', only repeat what you receive in the target language.
-         The source of the message might be direct text input, a voice message transcription,
-         or even a reel / clip being forwarded among users.
-         """;
-
     public async Task<string> DetectLanguage(string text)
     {
-        return await chatService.Complete(SystemPromptDetectLanguage, text);
+        return await chatService.Complete(prompts.Get(LanguagePrompts.DetectLanguage), text);
     }
     
     public async Task<string> Translate(string text, string targetLanguage, string? additionalContext = null)
     {
-        string systemPrompt = SystemPromptTranslate(targetLanguage)
-            + Environment.NewLine + Constants.PromptProfanityOverride
-            + Environment.NewLine + additionalContext ?? string.Empty;
+        string systemPrompt = prompts.Get(LanguagePrompts.Translate)
+            .Replace("{targetLanguage}", targetLanguage, StringComparison.Ordinal)
+            + Environment.NewLine + prompts.Get(LanguagePrompts.ProfanityOverride)
+            + Environment.NewLine + additionalContext;
         
         Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
         return await chatService.Complete(systemPrompt, text);
@@ -45,8 +26,8 @@ public class TranslateService(IChatService chatService)
 
     public async Task<string> Reformulate(string text, string targetLanguage)
     {
-        return await chatService.Complete(
-            SystemPromptReformulate + Environment.NewLine
-                + $"Write all alternatives in the following language: {targetLanguage}.", text);
+        string systemPrompt = prompts.Get(LanguagePrompts.Reformulate)
+            .Replace("{targetLanguage}", targetLanguage, StringComparison.Ordinal);
+        return await chatService.Complete(systemPrompt, text);
     }
 }

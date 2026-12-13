@@ -6,6 +6,7 @@ using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Server.Services;
 
@@ -13,7 +14,8 @@ public sealed class ReelSubmissionService(
     OpenAiOptions options,
     AudioExtractService audioExtractService,
     ReelTranslateService translateService,
-    ReelDownloadService downloadService)
+    ReelDownloadService downloadService,
+    IPromptProvider prompts)
 {
     private readonly SemaphoreSlim webSlots = new(2);
 
@@ -39,7 +41,7 @@ public sealed class ReelSubmissionService(
                 options.ApiKey,
                 options.TranscriptionModel,
                 options.TextToSpeechModel,
-                Constants.PROMPT_REEL_TRANSCRIPT)
+                prompts.Get(LanguagePrompts.ReelTranscription))
             {
                 Timestamps = true
             };
