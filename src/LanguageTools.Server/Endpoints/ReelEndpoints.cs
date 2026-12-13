@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using LanguageTools.Server.Services;
 using Microsoft.AspNetCore.Http;
 using LanguageTools.Server.Configuration;
-using Microsoft.Extensions.Logging;
 
 namespace LanguageTools.Server.Endpoints;
 
@@ -13,9 +13,47 @@ public static class ReelEndpoints
     public sealed record TranslateRequest(string? Url, string? Language);
 
     public static async Task<IResult> TranslateAsync(
-        TranslateRequest request, ReelSubmissionService reels, ServerOptions server,
-        ILogger<ReelSubmissionService> logger)
+        TranslateRequest request, WebReelJobService jobs, ServerOptions server, CancellationToken cancellationToken)
     {
+        IResult? rejection = Submit(request, jobs, out ReelJob? job);
+        if (rejection is not null)
+            return rejection;
+
+        ReelJobSnapshot finished = await job!.Completion.WaitAsync(cancellationToken);
+        return finished.Result is { } result
+            ? Results.Ok(ToWebResult(result, server))
+            : Error(finished.Error!, 422);
+    }
+
+    public static IResult Start(TranslateRequest request, WebReelJobService jobs)
+    {
+        IResult? rejection = Submit(request, jobs, out ReelJob? job);
+        if (rejection is not null)
+            return rejection;
+
+        string statusUrl = $"/api/reels/jobs/{job!.Id}";
+        return Results.Accepted(statusUrl, new { statusUrl });
+    }
+
+    public static IResult Status(Guid id, WebReelJobService jobs, ServerOptions server, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        ReelJobSnapshot? snapshot = jobs.Find(id);
+        if (snapshot is null)
+            return Error("This reel job is no longer available. Submit it again to retry.", 404);
+
+        return Results.Ok(new
+        {
+            stage = snapshot.Stage.ToString(),
+            message = snapshot.ProgressMessage,
+            result = snapshot.Result is { } result ? ToWebResult(result, server) : null,
+            error = snapshot.Error
+        });
+    }
+
+    private static IResult? Submit(TranslateRequest request, WebReelJobService jobs, out ReelJob? job)
+    {
+        job = null;
         string? url = request.Url;
         string? language = request.Language;
         if (url == null || url.Length > 4096
@@ -29,26 +67,18 @@ public static class ReelEndpoints
                 character => char.IsLetter(character) || character is ' ' or '-' or '(' or ')'))
             return Error("Enter a language name, such as English or Ukrainian.", 400);
 
-        if (!reels.TryBeginWebRequest())
+        if (!jobs.TrySubmit(url, language, out job))
             return Error("We're processing other reels right now. Please try again shortly.", 429);
 
-        try
-        {
-            ReelTranslation translation = await reels.TranslateAsync(url, language);
-            return Results.Ok(new { playerUrl = translation.GetPlayerUrl(server.PublicBaseUrl),
-                translation.VideoUrl, translation.SubtitleUrl, translation.Language });
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "Web reel translation failed.");
-            return Error("We couldn't process this reel. Check that the link is public and downloadable, then try again.", 422);
-        }
-        finally
-        {
-            reels.EndWebRequest();
-        }
+        return null;
     }
+
+    private static WebResult ToWebResult(ReelTranslation translation, ServerOptions server) =>
+        new(translation.GetPlayerUrl(server.PublicBaseUrl), translation.VideoUrl,
+            translation.SubtitleUrl, translation.Language);
 
     private static IResult Error(string error, int statusCode) =>
         Results.Json(new { error }, statusCode: statusCode);
+
+    private sealed record WebResult(string PlayerUrl, string VideoUrl, string SubtitleUrl, string Language);
 }

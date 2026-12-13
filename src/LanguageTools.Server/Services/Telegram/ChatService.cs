@@ -76,7 +76,10 @@ public class ChatService
     {
         try
         {
-            await workingMessageService.RunAsync(msg, () => HandleMessageAsync(msg));
+            if (GetReelUri(msg.Text) is { } reelUri)
+                await ProcessReelUrl(msg, reelUri);
+            else
+                await workingMessageService.RunAsync(msg, () => HandleMessageAsync(msg));
         }
         catch (Exception exception)
         {
@@ -160,25 +163,36 @@ public class ChatService
         await TranslateText(transcript);
     }
 
-    private async Task ProcessReelUrl(Uri uri)
+    private async Task ProcessReelUrl(Message request, Uri uri)
     {
-        try
-        {
-            ReelTranslation translation = await reelSubmissionService.TranslateAsync(
-                uri.AbsoluteUri, chatStateManager.GetTargetLanguage(chatId));
-            await SendReply(translation.GetPlayerUrl(publicBaseUrl));
-        }
-        catch (Exception exception)
-        {
-            Console.Error.WriteLine($"Error processing reel: {exception}");
-            await SendReply("🚫 Could not process this reel. Check that the link is public and downloadable, then try again.");
-        }
+        var job = new ReelJob();
+        await workingMessageService.RunAsync(request,
+            () => reelSubmissionService.RunAsync(job, uri.AbsoluteUri, chatStateManager.GetTargetLanguage(chatId)),
+            () => job.Snapshot.ProgressMessage);
+
+        ReelJobSnapshot finished = await job.Completion;
+        string reply = finished.Result is { } translation
+            ? translation.GetPlayerUrl(publicBaseUrl)
+            : $"🚫 {finished.Error}";
+        await botClient.SendMessage(chatId, reply,
+            replyParameters: new ReplyParameters { MessageId = request.Id, AllowSendingWithoutReply = true });
     }
 
-    private async Task SendReply(string reply)
+    private static Uri? GetReelUri(string? text)
     {
-        await botClient.SendMessage(chatId, reply);
+        if (text is null || !text.StartsWith('/'))
+            return null;
+
+        string[] command = SplitCommand(text);
+        return command.Length == 2 && command[0].Equals("reel", StringComparison.OrdinalIgnoreCase)
+            && Uri.TryCreate(command[1], UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            ? uri
+            : null;
     }
+
+    private static string[] SplitCommand(string command) =>
+        command[1..].Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private async Task<string> EnsureTranslationAsync()
     {
@@ -198,7 +212,7 @@ public class ChatService
         if (!command.StartsWith('/'))
             return;
         
-        string[] split = command[1..].Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string[] split = SplitCommand(command);
         string lastMessage = chatStateManager.GetLastMessage(chatId);
 
         switch (split.Length == 0 ? string.Empty : split[0].ToLowerInvariant())
@@ -226,16 +240,7 @@ public class ChatService
             }
             
             case "reel":
-                if (split.Length == 2
-                    && Uri.TryCreate(split[1], UriKind.Absolute, out Uri? reelUri)
-                    && (reelUri.Scheme == Uri.UriSchemeHttp || reelUri.Scheme == Uri.UriSchemeHttps))
-                {
-                    await ProcessReelUrl(reelUri);
-                }
-                else
-                {
-                    await botClient.SendMessage(chatId, "Use /reel followed by a valid HTTP or HTTPS URL: /reel https://example.com/video");
-                }
+                await botClient.SendMessage(chatId, "Use /reel followed by a valid HTTP or HTTPS URL: /reel https://example.com/video");
                 break;
 
             case "alt":

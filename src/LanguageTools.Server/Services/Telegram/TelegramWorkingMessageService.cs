@@ -27,12 +27,13 @@ public sealed class TelegramWorkingMessageService(
         return $"{Label} [{new string(FilledBlock, filled)}{new string(EmptyBlock, BarWidth - filled)}]";
     }
 
-    public async Task RunAsync(Message request, Func<Task> operation)
+    public async Task RunAsync(Message request, Func<Task> operation, Func<string?>? progressMessage = null)
     {
         Message? workingMessage = null;
+        string initialText = progressMessage?.Invoke() ?? FormatFrame(0);
         try
         {
-            workingMessage = await botClient.SendMessage(request.Chat.Id, FormatFrame(0),
+            workingMessage = await botClient.SendMessage(request.Chat.Id, initialText,
                 replyParameters: new ReplyParameters
                 {
                     MessageId = request.Id,
@@ -50,7 +51,7 @@ public sealed class TelegramWorkingMessageService(
         Task animation = workingMessage is null
             ? Task.CompletedTask
             : AnimateAsync(workingMessage, request.Chat.Type == ChatType.Private
-                ? PrivateFrameInterval : GroupFrameInterval, animationCancellation.Token);
+                ? PrivateFrameInterval : GroupFrameInterval, initialText, progressMessage, animationCancellation.Token);
 
         try
         {
@@ -66,7 +67,8 @@ public sealed class TelegramWorkingMessageService(
         }
     }
 
-    private async Task AnimateAsync(Message message, TimeSpan interval, CancellationToken cancellationToken)
+    private async Task AnimateAsync(Message message, TimeSpan interval, string lastText,
+        Func<string?>? progressMessage, CancellationToken cancellationToken)
     {
         int frame = 1;
         try
@@ -74,10 +76,15 @@ public sealed class TelegramWorkingMessageService(
             while (true)
             {
                 await Task.Delay(interval, cancellationToken);
+                string? text = progressMessage is null ? FormatFrame(frame) : progressMessage();
+                if (text is null || text == lastText)
+                    continue;
+
                 try
                 {
-                    await botClient.EditMessageText(message.Chat.Id, message.Id, FormatFrame(frame),
+                    await botClient.EditMessageText(message.Chat.Id, message.Id, text,
                         cancellationToken: cancellationToken);
+                    lastText = text;
                     frame = (frame + 1) % (BarWidth * 2);
                 }
                 catch (ApiRequestException exception) when (exception.ErrorCode == 429
