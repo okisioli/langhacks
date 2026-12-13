@@ -6,6 +6,7 @@
     <ItemGroup>
         <PackageReference Include="Cyrillic.Convert" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <PackageReference Include="Okisioli.Teacups.Prompts" />
         <PackageReference Include="OpenAI" />
     </ItemGroup>
 </Project>

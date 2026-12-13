@@ -5,5 +5,9 @@
 
     <ItemGroup>
       <ProjectReference Include="..\LanguageTools.Core\LanguageTools.Core.csproj" />
+      <None Include="../LanguageTools.Server/Prompts/*.md"
+            Link="Prompts/%(Filename)%(Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+            CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

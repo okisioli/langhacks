@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using LanguageTools.Server.Endpoints;
 using System.Net.Http;
@@ -23,6 +23,7 @@ using Microsoft.Extensions.Logging;
 using NLog;
 using NLog.Extensions.Logging;
 using NLog.Web;
+using Okisioli.Teacups.Prompts;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Constants = LanguageTools.Server.Constants;
@@ -41,6 +42,7 @@ builder.Logging.AddNLog();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRazorPages();
+builder.Services.AddLanguagePrompts();
 
 OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
     builder.Configuration,
@@ -75,11 +77,11 @@ builder.Services.AddSingleton<ReelSubmissionService>();
 
 builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
 builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey, openAiOptions.ChatModel));
-builder.Services.AddSingleton<ISpeechService>(_ => new SpeechServiceOpenAI(
+builder.Services.AddSingleton<ISpeechService>(services => new SpeechServiceOpenAI(
     openAiOptions.ApiKey,
     openAiOptions.TranscriptionModel,
     openAiOptions.TextToSpeechModel,
-    Constants.PROMPT_REEL_TRANSCRIPT));
+    services.GetRequiredService<IPromptProvider>().Get(LanguagePrompts.ReelTranscription)));
 
 builder.Services.AddSingleton<ChatServiceFactory>();
 builder.Services.AddSingleton<TelegramWorkingMessageService>();

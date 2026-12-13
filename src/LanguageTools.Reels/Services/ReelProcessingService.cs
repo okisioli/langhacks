@@ -1,11 +1,12 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.OpenAI;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Reels.Services;
 
-public sealed class ReelProcessingService(string outputPath, string apiKey)
+public sealed class ReelProcessingService(string outputPath, string apiKey, IPromptProvider prompts)
 {
     private const string PrimarySubtitlesSuffix = "00";
 
@@ -31,10 +32,10 @@ public sealed class ReelProcessingService(string outputPath, string apiKey)
         string transcript = await transcriber.TranscribeFile(audioFile);
 
         var languageDetectionService = new TranslateService(
-            new ChatServiceOpenAI(apiKey, "gpt-4.1-nano"));
+            new ChatServiceOpenAI(apiKey, "gpt-4.1-nano"), prompts);
         var translationService = new TranslateService(
-            new ChatServiceOpenAI(apiKey, "gpt-4.1-mini"));
-        var reelTranslator = new ReelTranslateService(translationService);
+            new ChatServiceOpenAI(apiKey, "gpt-4.1-mini"), prompts);
+        var reelTranslator = new ReelTranslateService(translationService, prompts);
 
         operation.ReportState(ReelProcessingState.Translating);
         await Task.WhenAll(
