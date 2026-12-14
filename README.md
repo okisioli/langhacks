@@ -20,7 +20,13 @@ docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build
 
 The container listens on port `8080`, mapped to host port `9001`. For IDE or `dotnet run` launches, supply the same settings through the process environment and match `Server__PublicBaseUrl` to the server's listening URL. Direct local runs require **FFmpeg** and **yt-dlp** on `PATH`.
 
-The server writes logs under `logs/` in its build output, or `/app/logs/` in Docker. Start with `app.log` for application events and errors from any logger. Use `app.debug.log` for application and `System.*` traces, and `server.log` for ASP.NET Core diagnostics.
+## Logging
+
+- **Location** - `logs/` relative to the server binaries (`/app/logs/` in Docker)
+- **Log files**
+  - `app.log` - Application events at `Info` and above, plus errors and fatal events from any logger
+  - `app.debug.log` - Application and `System.*` events at `Trace` and above
+  - `server.log` - ASP.NET Core events at `Info` and above
 
 ## Deployment
 
