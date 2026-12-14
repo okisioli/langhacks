@@ -20,6 +20,8 @@ docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build
 
 The container listens on port `8080`, mapped to host port `9001`. For IDE or `dotnet run` launches, supply the same settings through the process environment and match `Server__PublicBaseUrl` to the server's listening URL. Direct local runs require **FFmpeg** and **yt-dlp** on `PATH`.
 
+The server writes logs under `logs/` in its build output, or `/app/logs/` in Docker. Start with `app.log` for application events and errors from any logger. Use `app.debug.log` for application and `System.*` traces, and `server.log` for ASP.NET Core diagnostics.
+
 ## Deployment
 
 Keep the Cloudflare tunnel forwarding to `http://localhost:9001` and set `Server__PublicBaseUrl` in the server's `.env` to the public tunnel URL. Use that URL to open the Welcome page and share Telegram playback links. Recreate the container after changing the settings or site assets:
