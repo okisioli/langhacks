@@ -22,7 +22,7 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" />
     <PackageVersion Include="NLog" Version="6.0.4" />
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.0.4" />
-    <PackageVersion Include="Okisioli.Teacups.Prompts" Version="0.1.0" />
+    <PackageVersion Include="Okisioli.Teacups.Prompts" Version="0.2.0" />
     <PackageVersion Include="OpenAI" Version="2.2.0" />
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.6.2"/>
     <PackageVersion Include="Telegram.Bot" Version="22.6.0" />
