@@ -4,6 +4,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="Prompts/*.md"
+                        LogicalName="Prompts/%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Cyrillic.Convert" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Okisioli.Teacups.Prompts" />
