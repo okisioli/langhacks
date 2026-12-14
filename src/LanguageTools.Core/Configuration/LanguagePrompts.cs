@@ -19,6 +19,7 @@ public static class LanguagePrompts
             .WithPrompt($"Prompts/{Reformulate}.md")
             .WithPrompt($"Prompts/{Translate}.md")
             .WithPrompt($"Prompts/{ReelTranscription}.md")
-            .WithPrompt($"Prompts/{ReelTranslation}.md"));
+            .WithPrompt($"Prompts/{ReelTranslation}.md"),
+            assembly: typeof(LanguagePrompts).Assembly);
     }
 }
