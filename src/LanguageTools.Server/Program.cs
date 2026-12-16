@@ -1,6 +1,7 @@
 using LanguageTools.Server.Configuration;
 using LanguageTools.Server.Endpoints;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NLog;
@@ -9,9 +10,7 @@ using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var logger = LogManager.Setup()
-    .LoadConfigurationFromAppSettings()
-    .GetCurrentClassLogger();
+LogManager.Setup().LoadConfigurationFromAppSettings();
 builder.Logging.ClearProviders();
 builder.Logging.AddNLog();
 
@@ -34,5 +33,6 @@ app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
 app.MapPost("/api/reels/jobs", ReelEndpoints.Start);
 app.MapGet("/api/reels/jobs/{id:guid}", ReelEndpoints.Status);
 
-logger.Info("Server starting...");
+var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("LanguageTools.Server");
+logger.LogInformation("Server starting in {EnvironmentName}.", app.Environment.EnvironmentName);
 app.Run();
