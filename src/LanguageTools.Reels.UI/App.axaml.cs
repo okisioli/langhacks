@@ -5,12 +5,11 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LanguageTools.Core.Configuration;
-using LanguageTools.Reels.Services;
+using LanguageTools.Reels.Configuration;
 using LanguageTools.Reels.UI.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Reels.UI;
 
@@ -31,9 +30,8 @@ public sealed partial class App : Application
 
             services = new ServiceCollection()
                 .AddLogging(logging => logging.AddConsole())
-                .AddLanguagePrompts()
-                .AddSingleton(serviceProvider => new ReelProcessingService(
-                    outputPath, options.ApiKey, serviceProvider.GetRequiredService<IPromptProvider>()))
+                .AddLanguageToolsCore(options)
+                .AddReelProcessing(outputPath)
                 .AddSingleton<DownloadsViewModel>()
                 .AddSingleton(serviceProvider => new MainWindow
                 {

@@ -1,8 +1,7 @@
 ﻿using System;
-using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using LanguageTools.Core.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace LanguageTools.Core.Services;
 
@@ -22,8 +21,10 @@ namespace LanguageTools.Core.Services;
 /// <returns>
 /// Full path to the extracted audio file.
 /// </returns>
-public class AudioExtractService
+public class AudioExtractService(ILoggerFactory loggerFactory)
 {
+    private readonly ILogger logger = loggerFactory.CreateLogger<AudioExtractService>();
+
     public async Task<string> ExtractAudio(string fileName, string? outputFileName = null)
     {
         if (string.IsNullOrEmpty(fileName))
@@ -41,7 +42,6 @@ public class AudioExtractService
             : $"{Path.GetFileNameWithoutExtension(fileName)}_audio.mp4";
             
         string outputPath = Path.Combine(directory, finalOutputFileName);
-        Debug.WriteLine($"Extracting audio to: {outputPath}");
         
         // FFmpeg could ask about overwriting, which would block
         if (File.Exists(outputPath))
@@ -52,7 +52,7 @@ public class AudioExtractService
         // -acodec copy: copy audio codec without reencoding
         string arguments = $"-i \"{fileName}\" -vn -acodec copy \"{outputPath}\"";
         
-        Debug.WriteLine("Extracting audio...");
+        logger.LogDebug("Extracting audio to {OutputPath}.", outputPath);
         await ProcessHelper.Run("ffmpeg", arguments, directory);
 
         if (!File.Exists(outputPath))
@@ -63,7 +63,7 @@ public class AudioExtractService
 
     public async Task<bool> ConvertSubtitles(string fullSubtitlePath)
     {
-        string workingDir = Path.GetDirectoryName(fullSubtitlePath);
+        string? workingDir = Path.GetDirectoryName(fullSubtitlePath);
         string subtitlesName = Path.GetFileNameWithoutExtension(fullSubtitlePath);
         
         try
@@ -72,7 +72,7 @@ public class AudioExtractService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error converting subtitles: {ex}");
+            logger.LogError(ex, "Error converting subtitles.");
             return false;
         }
 

@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
+using LanguageTools.Reels.Configuration;
 using LanguageTools.Reels.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Okisioli.Teacups.Prompts;
+using Microsoft.Extensions.Logging;
 
 namespace LanguageTools.Reels;
 
@@ -18,13 +19,17 @@ class Program
         OpenAiOptions openAiOptions = GetRequiredOpenAiOptions(args);
 
         using var host = new HostBuilder()
-            .ConfigureServices(services => services.AddLanguagePrompts())
+            .ConfigureLogging(logging => logging.AddConsole())
+            .ConfigureServices(services => services
+                .AddLanguageToolsCore(openAiOptions)
+                .AddReelProcessing(OutputPath))
             .Build();
 
         Console.WriteLine("Enter the reel's URL:");
-        string url = Console.ReadLine();
-        var processingService = new ReelProcessingService(
-            OutputPath, openAiOptions.ApiKey, host.Services.GetRequiredService<IPromptProvider>());
+        if (Console.ReadLine() is not { } url)
+            return;
+
+        var processingService = host.Services.GetRequiredService<ReelProcessingService>();
         string videoFile = await processingService.ProcessAsync(url);
         Console.WriteLine($"Video saved to '{videoFile}'.");
     }

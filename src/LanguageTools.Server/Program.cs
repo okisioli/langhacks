@@ -1,96 +1,21 @@
-using System;
-using System.IO;
-using LanguageTools.Server.Endpoints;
-using System.Net.Http;
-using System.Threading.Tasks;
-using LanguageTools.Core.Configuration;
-using LanguageTools.Core.Services;
-using LanguageTools.Core.Services.Interfaces;
-using LanguageTools.Core.Services.OpenAI;
-using LanguageTools.Reels.Services;
 using LanguageTools.Server.Configuration;
-using LanguageTools.Server.Services;
-using LanguageTools.Server.Services.Telegram;
+using LanguageTools.Server.Endpoints;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NLog;
 using NLog.Extensions.Logging;
 using NLog.Web;
-using Okisioli.Teacups.Prompts;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Constants = LanguageTools.Server.Constants;
-using CoreConstants = LanguageTools.Core.Constants;
-using LogLevel = NLog.LogLevel;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var logger = LogManager.Setup()
     .LoadConfigurationFromAppSettings()
     .GetCurrentClassLogger();
-
 builder.Logging.ClearProviders();
 builder.Logging.AddNLog();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddRazorPages();
-builder.Services.AddMemoryCache();
-builder.Services.AddLanguagePrompts();
-
-OpenAiOptions openAiOptions = GetRequiredOptions<OpenAiOptions>(
-    builder.Configuration,
-    OpenAiOptions.SectionName,
-    options => !string.IsNullOrWhiteSpace(options.ApiKey),
-    $"Missing required configuration value '{OpenAiOptions.SectionName}:ApiKey'.");
-
-TelegramOptions telegramOptions = GetRequiredOptions<TelegramOptions>(
-    builder.Configuration,
-    TelegramOptions.SectionName,
-    options => !string.IsNullOrWhiteSpace(options.BotToken),
-    $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
-
-ServerOptions serverOptions = GetRequiredOptions<ServerOptions>(
-    builder.Configuration, ServerOptions.SectionName,
-    options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-        && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
-        && string.IsNullOrEmpty(uri.UserInfo),
-    "Server:PublicBaseUrl must be an absolute HTTP or HTTPS server base URL without query or fragment.");
-
-// Custom services
-
-builder.Services.AddSingleton(openAiOptions);
-builder.Services.AddSingleton(telegramOptions);
-builder.Services.AddSingleton(serverOptions);
-builder.Services.AddSingleton<AudioExtractService>();
-builder.Services.AddSingleton<TranslateService>();
-builder.Services.AddSingleton<ReelTranslateService>();;
-builder.Services.AddSingleton(new ReelDownloadService(Constants.GetFullPublicFolderPath()));
-builder.Services.AddSingleton<ReelSubmissionService>();
-builder.Services.AddSingleton<WebReelJobService>();
-builder.Services.AddHostedService(services => services.GetRequiredService<WebReelJobService>());
-
-builder.Services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
-builder.Services.AddSingleton<IChatService>(_ => new ChatServiceOpenAI(openAiOptions.ApiKey, openAiOptions.ChatModel));
-builder.Services.AddSingleton<ISpeechService>(services => new SpeechServiceOpenAI(
-    openAiOptions.ApiKey,
-    openAiOptions.TranscriptionModel,
-    openAiOptions.TextToSpeechModel,
-    services.GetRequiredService<IPromptProvider>().Get(LanguagePrompts.ReelTranscription)));
-
-builder.Services.AddSingleton<ChatServiceFactory>();
-builder.Services.AddSingleton<TelegramWorkingMessageService>();
-builder.Services.AddSingleton<MediaDownloadService>();
-
-builder.Services.AddSingleton<HttpClient>();
+builder.Services.AddLanguageToolsServer(builder.Configuration);
 
 var app = builder.Build();
 
@@ -100,67 +25,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-string fullPublicFolderPath = Path.Combine(AppContext.BaseDirectory, Constants.PUBLIC_FOLDER_PATH);
-string fullTempFolderPath = Path.Combine(AppContext.BaseDirectory, CoreConstants.TempFolderPath);
-
-Directory.CreateDirectory(fullPublicFolderPath);
-Directory.CreateDirectory(fullTempFolderPath);
-
-var mediaContentTypes = new FileExtensionContentTypeProvider();
-mediaContentTypes.Mappings[".vtt"] = "text/vtt";
-
-app.UseDefaultFiles();
-app.UseStaticFiles();
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(fullPublicFolderPath),
-    RequestPath = Constants.PUBLIC_FOLDER_URL,
-    ContentTypeProvider = mediaContentTypes
-});
+app.UseLanguageToolsStaticFiles();
 app.UseHttpsRedirection();
 
-var chatFactory = app.Services.GetRequiredService<ChatServiceFactory>();
-
 app.MapRazorPages();
-app.MapPost("/api/telegram/webhook", OnUpdateReceived);
+app.MapTelegramWebhook();
 app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
 app.MapPost("/api/reels/jobs", ReelEndpoints.Start);
 app.MapGet("/api/reels/jobs/{id:guid}", ReelEndpoints.Status);
 
-logger.Log(LogLevel.Info, "Server starting...");
+logger.Info("Server starting...");
 app.Run();
-
-async Task<IResult> OnUpdateReceived([FromBody] Update update)
-{
-    Console.WriteLine($"Update type: {update.Type}");
-
-    if (update?.Message?.Chat.Id is { } chatId)
-    {
-        var chatService = chatFactory.GetChatService(chatId);
-        await chatService.ProcessUpdate(update);
-        // TODO add error handling
-    }
-    else
-    {
-        logger.Log(LogLevel.Warn, "Unexpected or invalid update received from Telegram; ignoring.");
-        // TODO use different response code?
-    }
-    
-    
-    return Results.Ok();
-}
-
-static TOptions GetRequiredOptions<TOptions>(
-    IConfiguration configuration,
-    string sectionName,
-    Func<TOptions, bool> isValid,
-    string errorMessage)
-    where TOptions : new()
-{
-    TOptions options = configuration.GetSection(sectionName).Get<TOptions>() ?? new TOptions();
-
-    if (!isValid(options))
-        throw new InvalidOperationException(errorMessage);
-
-    return options;
-}
