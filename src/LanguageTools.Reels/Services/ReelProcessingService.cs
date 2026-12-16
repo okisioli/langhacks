@@ -2,8 +2,6 @@ using System;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
-using LanguageTools.Reels.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LanguageTools.Reels.Services;
 
@@ -11,7 +9,7 @@ public sealed class ReelProcessingService(
     AudioExtractService audioExtractService,
     ReelDownloadService downloadService,
     ISpeechService speechService,
-    [FromKeyedServices(ReelServiceCollectionExtensions.LanguageDetection)] TranslateService languageDetectionService,
+    TranslateService languageDetectionService,
     ReelTranslateService reelTranslateService,
     LatinRewriteService latinRewriteService)
 {

@@ -1,55 +1,36 @@
 using System;
-using System.Net.Http;
 using LanguageTools.Core.Configuration;
-using LanguageTools.Reels.Configuration;
-using LanguageTools.Server.Services;
-using LanguageTools.Server.Services.Telegram;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Telegram.Bot;
 
 namespace LanguageTools.Server.Configuration;
 
-internal static class ServerServiceCollectionExtensions
+internal static class ServerConfiguration
 {
-    public static void AddLanguageToolsServer(this IServiceCollection services, IConfiguration configuration)
+    internal static OpenAiOptions ReadOpenAiOptions(IConfiguration configuration)
     {
-        var openAiOptions = GetRequiredOptions<OpenAiOptions>(
+        return GetRequiredOptions<OpenAiOptions>(
             configuration, OpenAiOptions.SectionName,
             options => !string.IsNullOrWhiteSpace(options.ApiKey),
             $"Missing required configuration value '{OpenAiOptions.SectionName}:ApiKey'.");
+    }
 
-        var telegramOptions = GetRequiredOptions<TelegramOptions>(
+    internal static TelegramOptions ReadTelegramOptions(IConfiguration configuration)
+    {
+        return GetRequiredOptions<TelegramOptions>(
             configuration, TelegramOptions.SectionName,
             options => !string.IsNullOrWhiteSpace(options.BotToken),
             $"Missing required configuration value '{TelegramOptions.SectionName}:BotToken'.");
+    }
 
-        var serverOptions = GetRequiredOptions<ServerOptions>(
+    internal static ServerOptions ReadServerOptions(IConfiguration configuration)
+    {
+        return GetRequiredOptions<ServerOptions>(
             configuration, ServerOptions.SectionName,
             options => Uri.TryCreate(options.PublicBaseUrl, UriKind.Absolute, out Uri? uri)
                 && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
                 && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
                 && string.IsNullOrEmpty(uri.UserInfo),
             "Server:PublicBaseUrl must be an absolute HTTP or HTTPS server base URL without query or fragment.");
-
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
-        services.AddRazorPages();
-        services.AddMemoryCache();
-        services.AddLanguageToolsCore(openAiOptions);
-        services.AddReelTranslation(Constants.GetFullPublicFolderPath());
-
-        services.AddSingleton(telegramOptions);
-        services.AddSingleton(serverOptions);
-        services.AddSingleton<HttpClient>();
-        services.AddSingleton<ReelSubmissionService>();
-        services.AddSingleton<WebReelJobService>();
-        services.AddHostedService(provider => provider.GetRequiredService<WebReelJobService>());
-
-        services.AddSingleton<ITelegramBotClient>(_ => new TelegramBotClient(telegramOptions.BotToken));
-        services.AddSingleton<ChatServiceFactory>();
-        services.AddSingleton<TelegramWorkingMessageService>();
-        services.AddSingleton<MediaDownloadService>();
     }
 
     private static TOptions GetRequiredOptions<TOptions>(

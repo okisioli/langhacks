@@ -5,11 +5,15 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LanguageTools.Core.Configuration;
-using LanguageTools.Reels.Configuration;
+using LanguageTools.Core.Services;
+using LanguageTools.Core.Services.Interfaces;
+using LanguageTools.Core.Services.OpenAI;
+using LanguageTools.Reels.Services;
 using LanguageTools.Reels.UI.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Reels.UI;
 
@@ -30,8 +34,36 @@ public sealed partial class App : Application
 
             services = new ServiceCollection()
                 .AddLogging(logging => logging.AddConsole())
-                .AddLanguageToolsCore(options)
-                .AddReelProcessing(outputPath)
+                .AddSingleton(options)
+                .AddPrompts(LanguagePrompts.Configure, typeof(LanguagePrompts).Assembly)
+                .AddSingleton<IChatService, ChatServiceOpenAI>()
+                .AddSingleton<ISpeechService, SpeechServiceOpenAI>()
+                .AddSingleton<AudioExtractService>()
+                .AddSingleton<TranslateService>()
+                .AddSingleton<LatinRewriteService>()
+                .AddSingleton<ReelTranslateService>()
+                .AddSingleton(provider => new ReelDownloadService(
+                    outputPath, provider.GetRequiredService<ILoggerFactory>()))
+                .AddSingleton(provider =>
+                {
+                    var detectionOptions = new OpenAiOptions
+                    {
+                        ApiKey = options.ApiKey,
+                        ChatModel = "gpt-4.1-nano"
+                    };
+                    var loggerFactory = provider.GetRequiredService<ILoggerFactory>();
+                    var prompts = provider.GetRequiredService<IPromptProvider>();
+                    var languageDetector = new TranslateService(
+                        new ChatServiceOpenAI(detectionOptions, loggerFactory), prompts, loggerFactory);
+
+                    return new ReelProcessingService(
+                        provider.GetRequiredService<AudioExtractService>(),
+                        provider.GetRequiredService<ReelDownloadService>(),
+                        provider.GetRequiredService<ISpeechService>(),
+                        languageDetector,
+                        provider.GetRequiredService<ReelTranslateService>(),
+                        provider.GetRequiredService<LatinRewriteService>());
+                })
                 .AddSingleton<DownloadsViewModel>()
                 .AddSingleton(serviceProvider => new MainWindow
                 {
