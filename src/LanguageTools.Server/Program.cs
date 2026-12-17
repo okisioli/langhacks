@@ -20,9 +20,7 @@ using Telegram.Bot;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var logger = LogManager.Setup()
-    .LoadConfigurationFromAppSettings()
-    .GetCurrentClassLogger();
+LogManager.Setup().LoadConfigurationFromAppSettings();
 builder.Logging.ClearProviders();
 builder.Logging.AddNLog();
 
@@ -75,5 +73,6 @@ app.MapPost("/api/reels/translate", ReelEndpoints.TranslateAsync);
 app.MapPost("/api/reels/jobs", ReelEndpoints.Start);
 app.MapGet("/api/reels/jobs/{id:guid}", ReelEndpoints.Status);
 
-logger.Info("Server starting...");
+var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("LanguageTools.Server");
+logger.LogInformation("Server starting in {EnvironmentName}.", app.Environment.EnvironmentName);
 app.Run();

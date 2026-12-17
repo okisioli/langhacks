@@ -13,13 +13,17 @@ public sealed class ReelSubmissionService(
     ReelTranslateService translateService,
     ReelDownloadService downloadService,
     ISpeechService speechService,
-    ILogger<ReelSubmissionService> logger)
+    ILoggerFactory loggerFactory)
 {
     private const string FailureMessage =
         "We couldn't process this reel. Check that the link is public and downloadable, then try again.";
 
+    private readonly ILogger<ReelSubmissionService> logger = loggerFactory.CreateLogger<ReelSubmissionService>();
+
     public async Task RunAsync(ReelJob job, string url, string language)
     {
+        logger.LogInformation("Reel processing started for job {JobId}.", job.Id);
+
         try
         {
             ReelTranslation result = await TranslateAsync(job, url, language);

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Server.Configuration;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -30,6 +31,7 @@ public class ChatService
     
     private readonly ITelegramBotClient botClient;
     private readonly TelegramWorkingMessageService workingMessageService;
+    private readonly ILogger<ChatService> logger;
     private int isProcessing;
 
     public ChatService(long chatId,
@@ -40,7 +42,8 @@ public class ChatService
         ReelSubmissionService reelSubmissionService,
         ITelegramBotClient botClient,
         ServerOptions serverOptions,
-        TelegramWorkingMessageService workingMessageService)
+        TelegramWorkingMessageService workingMessageService,
+        ILoggerFactory loggerFactory)
     {
         this.chatId = chatId;
         this.audioExtractService = audioExtractService;
@@ -50,6 +53,7 @@ public class ChatService
         this.reelSubmissionService = reelSubmissionService;
         this.botClient = botClient;
         this.workingMessageService = workingMessageService;
+        logger = loggerFactory.CreateLogger<ChatService>();
         publicBaseUrl = serverOptions.PublicBaseUrl;
 
         chatStateManager = new ChatStateManager();
@@ -138,7 +142,8 @@ public class ChatService
 
     private async Task ProcessVoiceMessage(Voice voice)
     {
-        
+        logger.LogInformation("Voice message translation started for {DurationSeconds} seconds of audio.", voice.Duration);
+
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
         string transcript = await speechService.TranscribeFile(tempFilePath);
