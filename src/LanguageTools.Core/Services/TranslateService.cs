@@ -2,12 +2,15 @@
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Core.Services;
 
-public class TranslateService(IChatService chatService, IPromptProvider prompts)
+public class TranslateService(IChatService chatService, IPromptProvider prompts, ILoggerFactory loggerFactory)
 {
+    private readonly ILogger logger = loggerFactory.CreateLogger<TranslateService>();
+
     public async Task<string> DetectLanguage(string text)
     {
         return await chatService.Complete(prompts.Get(LanguagePrompts.DetectLanguage), text);
@@ -20,7 +23,7 @@ public class TranslateService(IChatService chatService, IPromptProvider prompts)
             + Environment.NewLine + prompts.Get(LanguagePrompts.ProfanityOverride)
             + Environment.NewLine + additionalContext;
         
-        Console.WriteLine($"About to translate into '{targetLanguage}'; input text:");
+        logger.LogInformation("Translating into {TargetLanguage}.", targetLanguage);
         return await chatService.Complete(systemPrompt, text);
     }
 

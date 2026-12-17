@@ -138,7 +138,6 @@ public class ChatService
 
     private async Task ProcessVoiceMessage(Voice voice)
     {
-        speechService.Timestamps = false;
         
         string tempFilePath = await mediaDownloadService.DownloadAudio(voice);
 
@@ -150,7 +149,6 @@ public class ChatService
     
     private async Task ProcessVideoNote(VideoNote videoNote)
     {
-        speechService.Timestamps = false;
         
         string tempFilePath = await mediaDownloadService.DownloadVideo(videoNote);
         string tempAudioPath = await audioExtractService.ExtractAudio(tempFilePath);

@@ -5,9 +5,7 @@ namespace LanguageTools.Core.Services.Interfaces;
 
 public interface ISpeechService
 {
-    bool Timestamps { get; set; }
-    
-    Task<string> TranscribeFile(string audioFilePath);
+    Task<string> TranscribeFile(string audioFilePath, bool timestamps = false);
     
     Task<BinaryData> GenerateSpeech(string text);
 }

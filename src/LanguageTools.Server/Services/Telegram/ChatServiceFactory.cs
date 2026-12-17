@@ -3,21 +3,21 @@ using System.Collections.Concurrent;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Server.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
-using Telegram.Bot.Types;
 
 namespace LanguageTools.Server.Services.Telegram;
 
-public class ChatServiceFactory
+public class ChatServiceFactory(
+    AudioExtractService audioExtractService,
+    MediaDownloadService mediaDownloadService,
+    TranslateService translateService,
+    ISpeechService speechService,
+    ReelSubmissionService reelSubmissionService,
+    ITelegramBotClient botClient,
+    ServerOptions serverOptions,
+    TelegramWorkingMessageService workingMessageService)
 {
-    private readonly IServiceProvider serviceProvider;
     private readonly ConcurrentDictionary<long, ChatService> chatServices = new();
-
-    public ChatServiceFactory(IServiceProvider serviceProvider)
-    {
-        this.serviceProvider = serviceProvider;
-    }
 
     public ChatService GetChatService(long chatId)
     {
@@ -27,13 +27,7 @@ public class ChatServiceFactory
     private ChatService CreateChatService(long chatId)
     {
         return new ChatService(chatId,
-            serviceProvider.GetRequiredService<AudioExtractService>(),
-            serviceProvider.GetRequiredService<MediaDownloadService>(),
-            serviceProvider.GetRequiredService<TranslateService>(),
-            serviceProvider.GetRequiredService<ISpeechService>(),
-            serviceProvider.GetRequiredService<ReelSubmissionService>(),
-            serviceProvider.GetRequiredService<ITelegramBotClient>(),
-            serviceProvider.GetRequiredService<ServerOptions>(),
-            serviceProvider.GetRequiredService<TelegramWorkingMessageService>());
+            audioExtractService, mediaDownloadService, translateService, speechService,
+            reelSubmissionService, botClient, serverOptions, workingMessageService);
     }
 }

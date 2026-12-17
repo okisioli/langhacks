@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Core.Configuration;
 
@@ -11,15 +11,14 @@ public static class LanguagePrompts
     public const string ReelTranscription = "reel-transcription";
     public const string ReelTranslation = "reel-translation";
 
-    public static IServiceCollection AddLanguagePrompts(this IServiceCollection services)
+    public static void Configure(PromptBuilder prompts)
     {
-        return services.AddPrompts(prompts => prompts
+        prompts
             .WithPrompt($"Prompts/{DetectLanguage}.md")
             .WithPrompt($"Prompts/{ProfanityOverride}.md")
             .WithPrompt($"Prompts/{Reformulate}.md")
             .WithPrompt($"Prompts/{Translate}.md")
             .WithPrompt($"Prompts/{ReelTranscription}.md")
-            .WithPrompt($"Prompts/{ReelTranslation}.md"),
-            assembly: typeof(LanguagePrompts).Assembly);
+            .WithPrompt($"Prompts/{ReelTranslation}.md");
     }
 }

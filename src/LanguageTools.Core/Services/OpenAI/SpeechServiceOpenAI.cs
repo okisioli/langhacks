@@ -3,49 +3,38 @@ using System.IO;
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 using OpenAI.Audio;
 
 namespace LanguageTools.Core.Services.OpenAI;
 
 public class SpeechServiceOpenAI : ISpeechService
 {
-    private readonly string? systemPrompt;
     private readonly AudioClient speechToTextClient;
     private readonly AudioClient textToSpeechClient;
-    
-    public bool Timestamps { get; set; }
+    private readonly ILogger logger;
 
-    public SpeechServiceOpenAI(string apiKey, string? systemPrompt = null)
-        : this(apiKey, OpenAiOptions.DefaultTranscriptionModel, OpenAiOptions.DefaultTextToSpeechModel, systemPrompt)
+    public SpeechServiceOpenAI(OpenAiOptions options, ILoggerFactory loggerFactory)
     {
+        speechToTextClient = new(options.TranscriptionModel, options.ApiKey);
+        textToSpeechClient = new(options.TextToSpeechModel, options.ApiKey);
+        logger = loggerFactory.CreateLogger<SpeechServiceOpenAI>();
     }
 
-    public SpeechServiceOpenAI(
-        string apiKey,
-        string transcriptionModel,
-        string textToSpeechModel,
-        string? systemPrompt = null)
+    public async Task<string> TranscribeFile(string audioFilePath, bool timestamps = false)
     {
-        this.systemPrompt = systemPrompt ?? string.Empty;
-        
-        speechToTextClient = new(transcriptionModel, apiKey);
-        textToSpeechClient = new(textToSpeechModel, apiKey);
-    }
-
-    public async Task<string> TranscribeFile(string audioFilePath)
-    {
-        Console.WriteLine($"Uploading audio for transcription; timestamps? {Timestamps} ({new FileInfo(audioFilePath).Length / 1024:0.00} kB)...");
+        logger.LogInformation("Uploading {AudioSizeBytes} bytes for transcription. Timestamps: {Timestamps}.",
+            new FileInfo(audioFilePath).Length, timestamps);
         
         var options = new AudioTranscriptionOptions
         { 
-            ResponseFormat = Timestamps
+            ResponseFormat = timestamps
                 ? AudioTranscriptionFormat.Srt
                 : AudioTranscriptionFormat.Text,
         };
         
         var result = await speechToTextClient.TranscribeAudioAsync(audioFilePath, options);
-        Console.WriteLine("Transcription received:");
-        Console.WriteLine(result.Value.Text);
+        logger.LogInformation("Transcription received.");
         return result.Value.Text;
     }
 

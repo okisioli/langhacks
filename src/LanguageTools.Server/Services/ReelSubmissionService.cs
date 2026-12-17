@@ -1,21 +1,18 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
-using LanguageTools.Core.Services.OpenAI;
+using LanguageTools.Core.Services.Interfaces;
 using LanguageTools.Reels.Services;
 using Microsoft.Extensions.Logging;
-using Okisioli.Teacups.Prompts;
 
 namespace LanguageTools.Server.Services;
 
 public sealed class ReelSubmissionService(
-    OpenAiOptions options,
     AudioExtractService audioExtractService,
     ReelTranslateService translateService,
     ReelDownloadService downloadService,
-    IPromptProvider prompts,
+    ISpeechService speechService,
     ILogger<ReelSubmissionService> logger)
 {
     private const string FailureMessage =
@@ -51,16 +48,7 @@ public sealed class ReelSubmissionService(
             audioFile = await audioExtractService.ExtractAudio(videoFile);
 
             job.Update(new(ReelJobStage.Transcribing));
-            // Timestamp options belong to this operation, not the bot's shared speech client.
-            var speechService = new SpeechServiceOpenAI(
-                options.ApiKey,
-                options.TranscriptionModel,
-                options.TextToSpeechModel,
-                prompts.Get(LanguagePrompts.ReelTranscription))
-            {
-                Timestamps = true
-            };
-            string transcript = await speechService.TranscribeFile(audioFile);
+            string transcript = await speechService.TranscribeFile(audioFile, timestamps: true);
             job.Update(new(ReelJobStage.Translating));
             string translation = await translateService.TranslateReel(transcript, language);
 

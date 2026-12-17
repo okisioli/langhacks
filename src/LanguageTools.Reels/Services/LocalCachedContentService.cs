@@ -3,7 +3,6 @@ using System.IO;
 using System.Threading.Tasks;
 using LanguageTools.Core.Services;
 using LanguageTools.Core.Services.Interfaces;
-using LanguageTools.Core.Services.OpenAI;
 using LanguageTools.Reels.Services.Interfaces;
 
 namespace LanguageTools.Reels.Services;
@@ -18,19 +17,19 @@ public class LocalCachedContentService : ICachedContentService
 
     private readonly AudioExtractService audioExtractService;
     private readonly ReelDownloadService reelDownloadService;
-    private readonly SpeechServiceOpenAI speechServiceOpenAi;
+    private readonly ISpeechService speechService;
     private readonly TranslateService translateService;
 
     public LocalCachedContentService(
         AudioExtractService audioExtractService,
         ReelDownloadService reelDownloadService,
-        SpeechServiceOpenAI speechServiceOpenAi,
+        ISpeechService speechService,
         TranslateService translateService,
         string publicFolderPath)
     {
         this.audioExtractService = audioExtractService;
         this.reelDownloadService = reelDownloadService;
-        this.speechServiceOpenAi = speechServiceOpenAi;
+        this.speechService = speechService;
         this.translateService = translateService;
 
         this.publicFolderPath = publicFolderPath;
@@ -81,7 +80,7 @@ public class LocalCachedContentService : ICachedContentService
     {
         if (!File.Exists(GetPath()))
         {
-            string transcript = await speechServiceOpenAi.TranscribeFile(GetAudioUrl(mediaId));
+            string transcript = await speechService.TranscribeFile(GetAudioUrl(mediaId));
             await File.WriteAllTextAsync(GetPath(), transcript);
         }
         
