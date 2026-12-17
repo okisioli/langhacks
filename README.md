@@ -23,10 +23,11 @@ The container listens on port `8080`, mapped to host port `9001`. For IDE or `do
 ## Logging
 
 - **Location** - `logs/` relative to the server binaries (`/app/logs/` in Docker)
-- **Log files**
-  - `app.log` - One JSON object per line, with named event fields. Includes application events at `Info` and above, plus errors and fatal events from any logger.
+- **Log files** - All three use one JSON object per line, with named event fields
+  - `app.log` - Application events at `Info` and above, plus errors and fatal events from any logger
   - `app.debug.log` - Application and `System.*` events at `Trace` and above
   - `server.log` - ASP.NET Core events at `Info` and above
+- **Console** - Text output with level-based highlighting in interactive terminals
 
 ## Deployment
 
