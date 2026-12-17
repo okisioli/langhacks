@@ -7,7 +7,7 @@ services:
       context: ../..
       dockerfile: src/LanguageTools.Server/Dockerfile
     ports:
-      - "9001:8080"
+      - "127.0.0.1:${LANGHACKS_PORT:-19001}:8080"
     env_file:
       - .env
     restart: unless-stopped
