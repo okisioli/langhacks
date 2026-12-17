@@ -10,12 +10,4 @@
     <Nullable>enable</Nullable>
     <UserSecretsId>languagetools-dev-secrets</UserSecretsId>
   </PropertyGroup>
-
-  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').EndsWith('LanguageTools.Subs.WPF')) == 'true'">
-    <TargetFramework>net9.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
-    <OutputType>WinExe</OutputType>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-  </PropertyGroup>
 </Project>
