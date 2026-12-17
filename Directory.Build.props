@@ -11,8 +11,8 @@
     <UserSecretsId>languagetools-dev-secrets</UserSecretsId>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').EndsWith('LanguageTools.Subs.WPF')) == 'true'">
-    <TargetFramework>net9.0-windows</TargetFramework>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'LanguageTools.Editor.WPF'">
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <OutputType>WinExe</OutputType>
