@@ -10,9 +10,9 @@ An ASP.NET Core playground for using LLM APIs for all sorts of simple, yet **fun
 
 - [Open the web app](https://apps-lnghx.okisioli.xyz) to translate videos
 - Message [@LangHacksBot](https://telegram.me/LangHacksBot) directly
-- Try out the CLI tool (coming soon)
+- ~~Try out the CLI tool~~ (coming soon)
 
-> 💡 Tip: On **Telegram**, type `/` to see the list of available commands.
+💡 Tip: On **Telegram**, type `/` to see the list of available commands.
 
 ## 💾 Development
 
