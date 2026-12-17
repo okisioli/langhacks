@@ -70,9 +70,3 @@ Currently, the program outputs its log into the following file targets, all loca
 - `app.log` - Application events at `Info` and above, plus errors and fatal events from any logger
 - `app.debug.log` - Application and `System.*` events at `Trace` and above
 - `server.log` - ASP.NET Core events at `Info` and above
-
-```powershell
-./scripts/set-telegram-webhook.ps1
-```
-
-When prompted, enter the public tunnel hostname. The script registers the `/api/telegram/webhook` path.
