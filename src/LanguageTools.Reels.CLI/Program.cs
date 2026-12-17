@@ -16,9 +16,18 @@ namespace LanguageTools.Reels;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static async Task<int> Main(string[] args)
     {
+        if (!CliDependencies.CheckPath())
+            return 1;
+
         OpenAiOptions openAiOptions = CliConfiguration.ReadOpenAiOptions(args);
+        if (string.IsNullOrWhiteSpace(openAiOptions.ApiKey))
+        {
+            Console.Error.WriteLine("Error: Missing OpenAI API key. Set the OpenAI__ApiKey environment variable and try again.");
+            return 1;
+        }
+
         string outputDirectory = Directory.GetCurrentDirectory();
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "LanguageTools.Reels.CLI");
 
@@ -59,10 +68,11 @@ class Program
 
         Console.WriteLine("Enter the reel's URL:");
         if (Console.ReadLine() is not { } url)
-            return;
+            return 0;
 
         var processingService = host.Services.GetRequiredService<ReelProcessingService>();
         string videoFile = await processingService.ProcessAsync(url);
         Console.WriteLine($"Video saved to '{videoFile}'.");
+        return 0;
     }
 }

@@ -21,12 +21,7 @@ internal static class CliConfiguration
             .AddCommandLine(args)
             .Build();
 
-        OpenAiOptions options = configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>()
+        return configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>()
             ?? new OpenAiOptions();
-
-        if (string.IsNullOrWhiteSpace(options.ApiKey))
-            throw new InvalidOperationException($"Missing required configuration value '{OpenAiOptions.SectionName}:ApiKey'.");
-
-        return options;
     }
 }
