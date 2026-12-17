@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Threading.Tasks;
 using LanguageTools.Core.Configuration;
 using LanguageTools.Core.Services;
@@ -15,11 +16,11 @@ namespace LanguageTools.Reels;
 
 class Program
 {
-    private const string OutputPath = "C:\\Users\\olive\\Reels";
-    
     static async Task Main(string[] args)
     {
         OpenAiOptions openAiOptions = CliConfiguration.ReadOpenAiOptions(args);
+        string outputDirectory = Directory.GetCurrentDirectory();
+        string temporaryDirectory = Path.Combine(Path.GetTempPath(), "LanguageTools.Reels.CLI");
 
         using var host = new HostBuilder()
             .ConfigureLogging(logging => logging.AddConsole())
@@ -33,7 +34,7 @@ class Program
                 .AddSingleton<LatinRewriteService>()
                 .AddSingleton<ReelTranslateService>()
                 .AddSingleton(provider => new ReelDownloadService(
-                    OutputPath, provider.GetRequiredService<ILoggerFactory>()))
+                    outputDirectory, provider.GetRequiredService<ILoggerFactory>(), temporaryDirectory))
                 .AddSingleton(provider =>
                 {
                     var detectionOptions = new OpenAiOptions
