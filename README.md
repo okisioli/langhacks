@@ -1,42 +1,75 @@
-# LanguageTools Server
+# LNGHX
 
-ASP.NET Core serves the Welcome page at `/`, the reel translation API, the Telegram webhook, and the Razor video player at `/view/{id}`. The Welcome page and its assets live in `src/LanguageTools.Server/wwwroot`.
+An ASP.NET Core playground for using LLM APIs for all sorts of simple, yet **fun experiments around language and translation**, including:
+- A Telegram bot that **translates text and voice**, provides alternatives and speaks
+- A web UI for adding **subtitles to social media video** (actually, the bot does that too)
+- In-progress toggles for different "styles" of transcripts (and different sources of truth) based on the type of content (movie trailer, karaoke, street conversation)
+- A very alpha WIP desktop UI for all of the above
 
-## Local development
+## 🚀  Getting Started
 
-From the repository root, copy the environment template:
+A few steps to get up and running. This is for starting up the ASP.NET Core Server. Telegram integration is optional (see below), and the desktop apps are intentionally left out for now.
+
+First, copy `.env.example` into `.env` and fill out the values.
+   - `OpenAI__ApiKey` - your API key for OpenAI calls
+   - `Telegram__BotToken` - token of your Telegram bot (optional, see below)
+   - `Server__PublicBaseUrl` - leave the default for local development / playback
+
+Now, you have two options how to start the application.
+
+### Docker Compose
+Start with `docker compose up` from the `src/LanguageTools.Server` folder, or...
+
+### Local Build and Run
+
+These tools need to be installed on your system and available on your PATH:
+
+- [FFmpeg](https://github.com/ffmpeg/ffmpeg) to split out audio from video
+- [yt-dlp](github.com/yt-dlp/yt-dlp) to get the video in the first place
+
+Once installed, you can just `dotnet run` or debug from your favorite IDE.
+
+👉 The app should now be up and running at [localhost:9001](http://localhost:9001).
+
+## 💬 Connect With Telegram (Optional)
+
+To use Telegram as the UI for the app, a "target" bot needs to be registered on the platform. No shared dev bot is provided, you need to create your own. Pick any (unique) name you like; you can dispose of the bot later.
+
+### Set Up a Telegram bot
+
+1. Message Telegram's [@BotFather](https://telegram.me/BotFather) and take note of the provided token
+2. Assign the token as an `Telegram__BotToken` environment variable
+
+### Set Up an HTTPS tunnel
+
+The app's Telegram webhook needs to be reachable over HTTPS. If running locally, you have two options:
+- A free [ngrok](ngrok.com) tunnel (simpler)
+- A free CloudFlare tunnel using [cloudflared](github.com/cloudflare/cloudflared) (recommended)
+
+> _Note:_ Both are temporary unless you own a domain that can be routed long-term.
+
+1. Set up a tunnel and forward it to `http://localhost:9001` - now Telegram can talk to us
+2. Update `Server__PublicBaseUrl` to the **_tunnel's public address_** for video playback
+
+### Point the Bot Our Way
+
+Run the following PowerShell script, which will ask you for the hostname. Use the public HTTPS URL (your tunnel) and the script will point the bot to our `/api/telegram/webhook` endpoint.
 
 ```powershell
-Copy-Item .\src\LanguageTools.Server\.env.example .\src\LanguageTools.Server\.env
+./scripts/set-telegram-webhook.ps1
 ```
 
-Set `OpenAI__ApiKey` and `Telegram__BotToken` in the server's `.env`. Leave `Server__PublicBaseUrl` as `http://localhost:9001` for local playback.
+It might take a couple of seconds for the connection to take effect. Then, in Telegram, you can type `/` to see the list of available commands. From this point onwards, the bot should be responding and forwarding your requests and responses through the app.
 
-Start the server with Docker Compose and open [Welcome](http://localhost:9001):
+## 🚧 Dev Notes
 
-```powershell
-docker compose -f .\src\LanguageTools.Server\docker-compose.yml up --build
-```
+### Logging
 
-The container listens on port `8080`, mapped to host port `9001`. For IDE or `dotnet run` launches, supply the same settings through the process environment and match `Server__PublicBaseUrl` to the server's listening URL. Direct local runs require **FFmpeg** and **yt-dlp** on `PATH`.
+Currently, the program outputs its log into the following file targets, all located under `logs/` relative to the server binaries:
 
-## Logging
-
-- **Location** - `logs/` relative to the server binaries (`/app/logs/` in Docker)
-- **Log files**
-  - `app.log` - Application events at `Info` and above, plus errors and fatal events from any logger
-  - `app.debug.log` - Application and `System.*` events at `Trace` and above
-  - `server.log` - ASP.NET Core events at `Info` and above
-
-## Deployment
-
-Keep the Cloudflare tunnel forwarding to `http://localhost:9001` and set `Server__PublicBaseUrl` in the server's `.env` to the public tunnel URL. Use that URL to open the Welcome page and share Telegram playback links. Recreate the container after changing the settings or site assets:
-
-```powershell
-docker compose -f ./src/LanguageTools.Server/docker-compose.yml up -d --build
-```
-
-Register the Telegram webhook:
+- `app.log` - Application events at `Info` and above, plus errors and fatal events from any logger
+- `app.debug.log` - Application and `System.*` events at `Trace` and above
+- `server.log` - ASP.NET Core events at `Info` and above
 
 ```powershell
 ./scripts/set-telegram-webhook.ps1
