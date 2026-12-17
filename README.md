@@ -39,7 +39,7 @@ Publish the CLI for your platform with the .NET 10 SDK. This example targets 64-
 dotnet publish src/LanguageTools.Reels.CLI -c Release -r win-x64 -m:1
 ```
 
-Find `LanguageTools.Reels.CLI.exe` under `build/bin/LanguageTools.Reels.CLI/Release/win-x64/publish/`. Make FFmpeg and yt-dlp available on your PATH and set the `OpenAI__ApiKey` environment variable. Run the executable from the folder where you want the MP4 and SRT files, then paste the reel URL at the prompt.
+Find `LanguageTools.Reels.CLI.exe` under `publish/LanguageTools.Reels.CLI/win-x64/`. Make FFmpeg and yt-dlp available on your PATH and set the `OpenAI__ApiKey` environment variable. Run the executable from the folder where you want the MP4 and SRT files, then paste the reel URL at the prompt.
 
 ## 💬 Connect With Telegram (Optional)
 
