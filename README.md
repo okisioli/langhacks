@@ -20,26 +20,26 @@ An ASP.NET Core playground for using LLM APIs for all sorts of simple, yet **fun
 
 A few steps to get up and running. This is for starting up the ASP.NET Core Server. Telegram integration is optional (see below), and the desktop apps are intentionally left out for now.
 
-First, copy `.env.example` into `.env` and fill out the values.
+The server requires the following environment variables to operate:
    - `OpenAI__ApiKey` - your API key for OpenAI calls
    - `Telegram__BotToken` - token of your Telegram bot (optional, see below)
    - `Server__PublicBaseUrl` - leave the default for local development / playback
 
-Now, you have two options how to start the application.
+You have several options on how to provide them and/or how to start the app.
 
 #### Docker Compose
-Start with `docker compose up` from the `src/LanguageTools.Server` folder, or...
+1. Copy `.env.example` into `.env` and fill out the values
+2. Start the container with `docker compose up` from the `src/LanguageTools.Server` folder
 
 #### Local build and run
 
-These tools need to be installed on your system and available on your PATH:
+1. **Set the environment variables** mentioned above , for example using [dotnet user-secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets).
+2. **Install the dependencies** and make sure they're **available on your PATH**
+   - [FFmpeg](https://github.com/ffmpeg/ffmpeg) to split out audio from video
+   - [yt-dlp](github.com/yt-dlp/yt-dlp) to get the video in the first place
+3. Execute `dotnet run` from the "Server" project (or just launch/debug from your favorite IDE)
 
-- [FFmpeg](https://github.com/ffmpeg/ffmpeg) to split out audio from video
-- [yt-dlp](github.com/yt-dlp/yt-dlp) to get the video in the first place
-
-Once installed, you can just `dotnet run` or debug from your favorite IDE.
-
-The app should now be up and running at 👉 [localhost:9001](http://localhost:9001).
+No matter the path chosen above, the app should now be up and running at 👉 [localhost:9001](http://localhost:9001).
 
 ### 💬 Connect with Telegram (Optional)
 
