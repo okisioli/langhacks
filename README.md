@@ -6,6 +6,8 @@ An ASP.NET Core playground for using LLM APIs for all sorts of simple, yet **fun
 - In-progress toggles for different "styles" of transcripts (and different sources of truth) based on the type of content (movie trailer, karaoke, street conversation)
 - A very alpha WIP desktop UI for all of the above
 
+<img src="https://github.com/user-attachments/assets/390e6886-65c9-46ed-b162-82b4e56412f0" />
+
 ## 🚀 Try it out
 
 - [Open the web app](https://apps-lnghx.okisioli.xyz) to translate videos
