@@ -1,4 +1,4 @@
-# LNGHX
+# 🔵 LNGHX 🟡
 
 An ASP.NET Core playground for using LLM APIs for all sorts of simple, yet **fun experiments around language and translation**, including:
 - A Telegram bot that **translates text and voice**, provides alternatives and speaks
